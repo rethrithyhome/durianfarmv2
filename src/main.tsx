@@ -8,6 +8,7 @@ import { DarkModeProvider } from "@/contexts/DarkModeContext";
 import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
 import { ToastProvider } from "@/components/ui/Toast";
 import { applyThemeVars, DEFAULT_THEME } from "@/lib/theme";
+import "@/lib/install"; // catch the install prompt before React mounts
 
 // Apply a default theme's CSS variables immediately, before the first
 // paint, so every screen (including the loading spinner and login page,

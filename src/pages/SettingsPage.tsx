@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Building2, Palette, Coins, Users as UsersIcon, Eye, FileText, Printer, History,
-  KeyRound, AlertTriangle, LogOut, ChevronRight, ArrowLeft, Map, Bell,
+  KeyRound, AlertTriangle, LogOut, ChevronRight, ArrowLeft, Map, Bell, Smartphone,
   type LucideIcon,
 } from "lucide-react";
 import * as api from "@/api";
@@ -20,10 +20,11 @@ import { DarkModeToggle } from "@/components/settings/DarkModeToggle";
 import { PasswordCard } from "@/components/settings/PasswordCard";
 import { NotificationSettings } from "@/components/settings/NotificationSettings";
 import { ReportsHub } from "@/components/settings/ReportsHub";
+import { InstallAppCard } from "@/components/ui/InstallApp";
 import type { FarmSettings, Role } from "@/types/domain";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 
-type SectionKey = "farm" | "theme" | "currency" | "users" | "visibility" | "plots" | "password" | "notifications" | "reports" | "danger";
+type SectionKey = "install" | "farm" | "theme" | "currency" | "users" | "visibility" | "plots" | "password" | "notifications" | "reports" | "danger";
 
 interface SectionDef {
   key: SectionKey;
@@ -42,6 +43,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
   const [open, setOpen] = useState<SectionKey | null>(null);
 
   const allSections: SectionDef[] = [
+    { key: "install", label: "ដំឡើង App លើទូរស័ព្ទ", desc: "បន្ថែម icon ទៅអេក្រង់ដើម", icon: Smartphone, show: true },
     { key: "farm", label: "ព័ត៌មានចម្ការ", desc: "ឈ្មោះ, Logo, PIN", icon: Building2, show: true },
     { key: "theme", label: "ពណ៌ Interface", desc: "ជ្រើសរើសរចនាបថពណ៌", icon: Palette, show: can(role, "settings") },
     { key: "currency", label: "រូបិយប័ណ្ណ & ខួបប្រាក់ឈ្នួល", desc: "អត្រាប្តូរប្រាក់, ថ្ងៃចាប់ផ្តើមខួប", icon: Coins, show: can(role, "settings") },
@@ -75,6 +77,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
           </div>
         </div>
 
+        {open === "install" && <InstallAppCard />}
         {open === "farm" && <FarmInfoSection role={role} farm={farm} />}
         {open === "theme" && <><DarkModeToggle /><ThemePicker current={farm.theme} onChange={(key) => updateFarmM.mutate({ theme: key })} /></>}
         {open === "currency" && <CurrencySection farm={farm} />}

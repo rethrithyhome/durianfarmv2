@@ -20,6 +20,7 @@ import { C, tint } from "@/lib/tokens";
 import { StatCard, Badge } from "@/components/ui/primitives";
 import { SkeletonStatGrid, SkeletonBlock } from "@/components/ui/Skeleton";
 import { YearlyComparisonChart } from "@/components/home/YearlyComparisonChart";
+import { InstallAppCard } from "@/components/ui/InstallApp";
 import type { Role } from "@/types/domain";
 
 const AUDIT_ACTION_ICON: Record<AuditAction, typeof Plus> = { INSERT: Plus, UPDATE: Pencil, DELETE: Trash2 };
@@ -115,6 +116,7 @@ export function HomePage({ role }: { role: Role }) {
 
   return (
     <div className="pt-1 pb-4 space-y-4">
+      <div className="lg:hidden"><InstallAppCard dismissible /></div>
       {showFarm && treesQ.isPending ? (
         <SkeletonStatGrid count={4} />
       ) : showFarm && (
