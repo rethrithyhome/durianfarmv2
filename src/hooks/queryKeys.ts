@@ -13,6 +13,7 @@ export const qk = {
   users: ["users"] as const,
   farm: ["farm"] as const,
   audit: ["audit"] as const,
-  tasks: ["tasks"] as const,
+  vendors: ["vendors"] as const,
+  expenseCategories: ["expenseCategories"] as const,
   batches: ["batches"] as const,
 };

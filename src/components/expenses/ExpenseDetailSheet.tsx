@@ -1,24 +1,28 @@
-import { Calendar, Store, FileText, ExternalLink, Pencil, Trash2, TreePine } from "lucide-react";
+import { Calendar, Store, FileText, ExternalLink, Pencil, Trash2, TreePine, Hash, Phone } from "lucide-react";
 import { SheetModal } from "@/components/ui/SheetModal";
 import { Badge } from "@/components/ui/primitives";
-import { expenseInfo } from "@/lib/constants";
 import { fmtCurrency } from "@/lib/currency";
 import { fmtDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { C, tint } from "@/lib/tokens";
-import type { Expense, Role, Tree } from "@/types/domain";
+import type { Expense, Role, Tree, Vendor } from "@/types/domain";
 
 export function ExpenseDetailSheet({
-  expense, role, trees, onClose, onEdit, onDelete,
+  expense, role, trees, vendors, categoryLabel, onClose, onEdit, onDelete, onShowVendor,
 }: {
   expense: Expense;
   role: Role;
   trees: Tree[];
+  vendors: Vendor[];
+  categoryLabel: (key: string) => string;
+  onShowVendor?: (vendorId: string) => void;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   const tree = trees.find((t) => t.id === expense.treeId);
+  const vendor = vendors.find((v) => v.id === expense.vendorId);
+  const vendorName = vendor?.name ?? expense.vendor;
 
   return (
     <SheetModal title="ព័ត៌មានចំណាយ" onClose={onClose}>
@@ -27,7 +31,7 @@ export function ExpenseDetailSheet({
           <FileText size={20} color={expense.paid ? C.red : C.goldDeep} />
         </div>
         <div className="min-w-0">
-          <div className="text-base font-bold" style={{ color: C.green }}>{expenseInfo(expense.category).label}</div>
+          <div className="text-base font-bold" style={{ color: C.green }}>{categoryLabel(expense.category)}</div>
           <div className="text-lg font-bold" style={{ color: expense.paid ? C.red : C.goldDeep }}>{fmtCurrency(expense.amount, expense.currency)}</div>
         </div>
         <div className="ml-auto">
@@ -40,8 +44,19 @@ export function ExpenseDetailSheet({
         {expense.paid && expense.paidDate && (
           <div className="flex items-center gap-2.5 text-xs" style={{ color: C.ink }}><Calendar size={14} color={C.inkSoft} /> ទូទាត់ថ្ងៃ {fmtDate(expense.paidDate)}</div>
         )}
-        {expense.vendor && (
-          <div className="flex items-center gap-2.5 text-xs" style={{ color: C.ink }}><Store size={14} color={C.inkSoft} /> {expense.vendor}</div>
+        {vendorName && (
+          <div className="flex items-center gap-2.5 text-xs" style={{ color: C.ink }}>
+            <Store size={14} color={C.inkSoft} />
+            {vendor && onShowVendor
+              ? <button onClick={() => onShowVendor(vendor.id)} className="font-semibold underline" style={{ color: C.greenMid }}>{vendorName}</button>
+              : vendorName}
+          </div>
+        )}
+        {vendor?.phone && (
+          <a href={`tel:${vendor.phone}`} className="flex items-center gap-2.5 text-xs" style={{ color: C.greenMid }}><Phone size={14} color={C.inkSoft} /> {vendor.phone}</a>
+        )}
+        {expense.invoiceNo && (
+          <div className="flex items-center gap-2.5 text-xs" style={{ color: C.ink }}><Hash size={14} color={C.inkSoft} /> វិក័យបត្រលេខ <b>{expense.invoiceNo}</b></div>
         )}
         {tree && (
           <div className="flex items-center gap-2.5 text-xs" style={{ color: C.ink }}><TreePine size={14} color={C.inkSoft} /> ភ្ជាប់ជាមួយដើម {tree.code}</div>

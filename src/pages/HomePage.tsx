@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { AlertTriangle, TreePine, Package, TrendingDown, TrendingUp, DollarSign, Store, ClipboardList, Wallet, Receipt, History, Plus, Pencil, Trash2 } from "lucide-react";
+import { AlertTriangle, TreePine, Package, TrendingDown, TrendingUp, DollarSign, Store, Wallet, Receipt, History, Plus, Pencil, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTrees } from "@/hooks/useTrees";
@@ -7,14 +7,13 @@ import { useWorkers } from "@/hooks/useWorkers";
 import { useEvents, useCareLogs } from "@/hooks/useYield";
 import { useExpenses } from "@/hooks/useExpenses";
 import { useSales, useLocations } from "@/hooks/useSales";
-import { useTasks } from "@/hooks/useTasks";
 import { useWorkLogs, usePayrollPayments } from "@/hooks/usePayroll";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useAuditLogs } from "@/hooks/useAudit";
 import { AUDIT_TABLE_LABELS, AUDIT_ACTION_LABELS, type AuditAction } from "@/api/audit";
 import { can } from "@/lib/permissions";
 import { healthInfo, careInfo } from "@/lib/constants";
-import { fmtDate, thisYear, todayISO } from "@/lib/format";
+import { fmtDate, thisYear } from "@/lib/format";
 import { fmtCurrency, toKhr } from "@/lib/currency";
 import { cycleFor, cycleWorkedFraction } from "@/lib/payroll";
 import { C, tint } from "@/lib/tokens";
@@ -41,7 +40,6 @@ export function HomePage({ role }: { role: Role }) {
   const enabled = !!profile?.farmId;
   const showFarm = can(role, "farm");
   const showSales = can(role, "sales");
-  const showTasks = can(role, "tasks");
   const showPayroll = can(role, "payWages");
   const showDebt = can(role, "addExpense") || can(role, "viewReports");
   const showActivity = can(role, "viewUsers");
@@ -54,7 +52,6 @@ export function HomePage({ role }: { role: Role }) {
   const expensesQ = useExpenses(enabled && (showFarm || showSales || showDebt));
   const salesQ = useSales(enabled && showSales);
   const locationsQ = useLocations(enabled && showSales);
-  const tasksQ = useTasks(enabled && showTasks);
   const workLogsQ = useWorkLogs(enabled && showPayroll);
   const paymentsQ = usePayrollPayments(enabled && showPayroll);
   const auditQ = useAuditLogs(enabled && showActivity);
@@ -66,7 +63,6 @@ export function HomePage({ role }: { role: Role }) {
   const expenses = expensesQ.data ?? [];
   const sales = salesQ.data ?? [];
   const locations = locationsQ.data ?? [];
-  const tasks = tasksQ.data ?? [];
   const workLogs = workLogsQ.data ?? [];
   const payments = paymentsQ.data ?? [];
   const auditLogs = auditQ.data ?? [];
@@ -87,13 +83,6 @@ export function HomePage({ role }: { role: Role }) {
   const yearExpenses = expenses.filter((e) => new Date(e.date).getFullYear() === thisYear).reduce((s, e) => s + e.amountKhr, 0);
   const yearRevenue = sales.filter((s) => new Date(s.date).getFullYear() === thisYear).reduce((s, r) => s + r.totalRevenueKhr, 0);
   const netProfit = yearRevenue - yearExpenses;
-
-  const myOpenTasks = useMemo(
-    () => tasks.filter((t) => t.status === "open" && (!t.assigneeId || t.assigneeId === profile?.id))
-      .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")),
-    [tasks, profile?.id]
-  );
-  const overdueCount = myOpenTasks.filter((t) => t.dueDate && t.dueDate < todayISO()).length;
 
   const unpaidDebtKhr = useMemo(() => expenses.filter((e) => !e.paid).reduce((s, e) => s + e.amountKhr, 0), [expenses]);
 
@@ -137,14 +126,11 @@ export function HomePage({ role }: { role: Role }) {
         </div>
       )}
 
-      {/* Live operational widgets — tasks, payroll owed, and debt, so Home
+      {/* Live operational widgets — payroll owed and debt, so Home
           reflects what actually needs attention right now, not just
           year-to-date farm stats. */}
-      {(showTasks || showPayroll || showDebt) && (
+      {(showPayroll || showDebt) && (
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-          {showTasks && (
-            <StatCard icon={ClipboardList} label="ការងាររបស់ខ្ញុំ" value={myOpenTasks.length} accent={overdueCount > 0 ? C.red : C.blue} sub={overdueCount > 0 ? `${overdueCount} ហួសកំណត់` : "កំពុងរង់ចាំ"} onClick={() => navigate("/tasks")} />
-          )}
           {showPayroll && (
             <StatCard icon={Wallet} label="ប្រាក់ឈ្នួលត្រូវបង់" value={fmtCurrency(payrollDueKhr, "KHR")} accent={payrollDueKhr > 0 ? C.goldDeep : C.greenMid} onClick={() => navigate("/payroll")} />
           )}
@@ -179,26 +165,6 @@ export function HomePage({ role }: { role: Role }) {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {showTasks && myOpenTasks.length > 0 && (
-          <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-1.5"><ClipboardList size={15} color={C.blue} /><span className="text-sm font-semibold" style={{ color: C.green }}>ការងារជិតដល់កំណត់</span></div>
-              <button onClick={() => navigate("/tasks")} className="text-[11px] font-semibold" style={{ color: C.greenMid }}>មើលទាំងអស់</button>
-            </div>
-            <div className="space-y-1.5">
-              {myOpenTasks.slice(0, 4).map((t) => {
-                const late = t.dueDate && t.dueDate < todayISO();
-                return (
-                  <button key={t.id} onClick={() => navigate("/tasks")} className="w-full flex items-center justify-between text-xs py-1">
-                    <span className="truncate flex-1 text-left" style={{ color: C.ink }}>{t.title}</span>
-                    {t.dueDate && <Badge label={late ? "ហួសកំណត់" : fmtDate(t.dueDate)} color={late ? C.red : C.inkSoft} />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         {showFarm && needsAttention.length > 0 && (
           <div className="rounded-2xl p-4" style={{ background: tint(C.red, 8), border: `1px solid ${tint(C.red, 20)}` }}>
             <div className="flex items-center gap-2 mb-2"><AlertTriangle size={16} color={C.red} /><span className="text-sm font-semibold" style={{ color: C.red }}>ដើមត្រូវការការថែទាំបន្ទាន់</span></div>

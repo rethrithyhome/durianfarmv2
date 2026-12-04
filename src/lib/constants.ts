@@ -49,8 +49,13 @@ export const EXPENSE_CATEGORIES: ExpenseCategoryInfo[] = [
   { key: "services", label: "សេវាកម្ម" },
   { key: "other", label: "ផ្សេងៗ" },
 ];
+/** Built-in defaults only — screens should use useCategoryOptions(),
+ * which reads the farm's own (editable) category list. */
 export const expenseInfo = (k: ExpenseCategory): ExpenseCategoryInfo =>
   EXPENSE_CATEGORIES.find((e) => e.key === k) ?? EXPENSE_CATEGORIES[EXPENSE_CATEGORIES.length - 1];
+/** Categories the app itself depends on: payroll records wages as
+ * "labor", and "other" is the fallback. Rename-only, never deleted. */
+export const LOCKED_EXPENSE_CATEGORIES: string[] = ["labor", "other"];
 
 export const SALE_TYPES: { key: SaleType; label: string }[] = [
   { key: "retail", label: "លក់រាយ" },

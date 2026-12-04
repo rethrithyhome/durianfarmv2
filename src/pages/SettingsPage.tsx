@@ -49,7 +49,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
     { key: "visibility", label: "ការបង្ហាញតាមតួនាទី", desc: "កំណត់អ្វីដែលនីមួយៗឃើញ", icon: Eye, show: can(role, "manageVisibility") },
     { key: "plots", label: "តំបន់ដែលអ្នកគ្រប់គ្រង", desc: "ចម្រៀកដែលបានចាត់តាំង", icon: Map, show: SCOPED_ROLES.includes(role) },
     { key: "password", label: "ពាក្យសម្ងាត់របស់ខ្ញុំ", desc: "ប្តូរដោយខ្លួនឯង", icon: KeyRound, show: true },
-    { key: "notifications", label: "ការជូនដំណឹង", desc: "ជូនដំណឹងការងារថ្មីៗ", icon: Bell, show: true },
+    { key: "notifications", label: "ការជូនដំណឹង", desc: "ជូនដំណឹងការងារថ្មីៗ", icon: Bell, show: false }, // only fed by tasks, which were removed
     { key: "reports", label: "របាយការណ៍ទាំងអស់", desc: "ព្រីន, CSV, ប្រវត្តិកែប្រែ", icon: FileText, show: can(role, "viewReports") || can(role, "viewUsers") },
     { key: "danger", label: "តំបន់គ្រោះថ្នាក់", desc: "លុបទិន្នន័យទាំងអស់", icon: AlertTriangle, show: can(role, "resetData"), tone: C.red },
   ];

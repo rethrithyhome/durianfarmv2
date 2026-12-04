@@ -43,7 +43,7 @@ export async function updateFarm(patch: Partial<FarmSettings>, farmId: string = 
  * explicit, typed confirmation from the owner.
  */
 export async function resetFarmData(farmId: string = DEFAULT_FARM_ID): Promise<void> {
-  const tables = ["trees", "workers", "expenses", "sales", "customers", "sale_locations"];
+  const tables = ["trees", "workers", "expenses", "vendors", "sales", "customers", "sale_locations"];
   for (const table of tables) {
     const res = await supabase.from(table).delete().eq("farm_id", farmId);
     if (res.error) throw res.error;

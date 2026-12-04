@@ -1,57 +1,91 @@
 import { useState } from "react";
-import type { Currency, Expense, Tree } from "@/types/domain";
+import { Settings2 } from "lucide-react";
+import type { Currency, Expense, Tree, Vendor } from "@/types/domain";
 import { SheetModal } from "@/components/ui/SheetModal";
 import { Field, PrimaryButton, inputCls, inputStyle } from "@/components/ui/primitives";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
-import { EXPENSE_CATEGORIES } from "@/lib/constants";
+import type { CategoryOption } from "@/hooks/useVendors";
 import { toKhr } from "@/lib/currency";
 import { C, tint } from "@/lib/tokens";
 import { DocumentPicker } from "@/components/ui/DocumentPicker";
 import { todayISO } from "@/lib/format";
+import { errorMessage } from "@/lib/errors";
+import { VendorForm } from "./VendorForm";
 
 interface Props {
   initial?: Expense;
   trees: Tree[];
+  vendors: Vendor[];
+  categories: CategoryOption[];
   exchangeRate: number;
+  onManageCategories?: () => void;
   onClose: () => void;
   onSubmit: (e: Partial<Expense>) => Promise<void>;
 }
 
-export function ExpenseForm({ initial, trees, exchangeRate, onClose, onSubmit }: Props) {
-  const [category, setCategory] = useState<Expense["category"]>(initial?.category ?? "fertilizer");
+const NEW_VENDOR = "__new__";
+
+export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate, onManageCategories, onClose, onSubmit }: Props) {
+  const [category, setCategory] = useState<string>(initial?.category ?? (categories.find((c) => c.key === "fertilizer")?.key ?? categories[0]?.key ?? "other"));
   const [amount, setAmount] = useState(initial?.amount?.toString() ?? "");
   const [currency, setCurrency] = useState<Currency>(initial?.currency ?? "KHR");
   const [date, setDate] = useState(initial?.date ?? todayISO());
   const [paid, setPaid] = useState(initial?.paid ?? true);
-  const [vendor, setVendor] = useState(initial?.vendor ?? "");
+  const [vendorId, setVendorId] = useState(initial?.vendorId ?? "");
+  const [invoiceNo, setInvoiceNo] = useState(initial?.invoiceNo ?? "");
   const [receiptUrl, setReceiptUrl] = useState<string | null>(initial?.receiptUrl ?? null);
   const [receiptName, setReceiptName] = useState<string | null>(initial?.receiptName ?? null);
   const [treeId, setTreeId] = useState(initial?.treeId ?? "");
   const [note, setNote] = useState(initial?.note ?? "");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [addingVendor, setAddingVendor] = useState(false);
+  // A vendor created from this form may not be in `vendors` until the
+  // parent re-renders, so remember it locally for the dropdown.
+  const [justAdded, setJustAdded] = useState<Vendor | null>(null);
+
+  const vendorList = justAdded && !vendors.some((v) => v.id === justAdded.id) ? [...vendors, justAdded] : vendors;
+  const vendor = vendorList.find((v) => v.id === vendorId);
+  // Keep a category that was deleted/renamed away still selectable on old records.
+  const categoryList = categories.some((c) => c.key === category) ? categories : [...categories, { key: category, label: "ផ្សេងៗ (ចាស់)" }];
 
   const submit = async () => {
-    if (!amount) return;
-    setBusy(true);
+    const numeric = Number(amount);
+    if (!amount || !(numeric > 0)) { setError("សូមបញ្ចូលចំនួនទឹកប្រាក់"); return; }
+    if (!paid && !vendorId) { setError("សូមជ្រើសរើសអ្នកលក់/ដេប៉ូ សម្រាប់ចំណាយជំពាក់ — ដើម្បីតាមដានបំណុលតាមដេប៉ូនីមួយៗ"); return; }
+    setBusy(true); setError("");
     try {
-      const numeric = Number(amount);
       await onSubmit({
         ...(initial ?? {}),
         category, amount: numeric, currency,
         amountKhr: toKhr(numeric, currency, exchangeRate),
         exchangeRate,
         date, paid, paidDate: paid ? (initial?.paidDate ?? date) : null,
-        vendor: vendor.trim() || null, receiptUrl, receiptName,
+        vendorId: vendorId || null,
+        vendor: vendor?.name ?? (vendorId ? initial?.vendor ?? null : null),
+        invoiceNo: invoiceNo.trim() || null,
+        receiptUrl, receiptName,
         treeId: treeId || null, note: note.trim(),
       });
       onClose();
+    } catch (err) {
+      setError(errorMessage(err));
     } finally { setBusy(false); }
   };
 
   return (
     <SheetModal title={initial ? "កែសម្រួលចំណាយ" : "កត់ត្រាចំណាយថ្មី"} onClose={onClose}>
       <Field label="ប្រភេទចំណាយ">
-        <select value={category} onChange={(e) => setCategory(e.target.value as Expense["category"])} className={inputCls} style={inputStyle}>{EXPENSE_CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
+        <div className="flex gap-2">
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} style={inputStyle}>
+            {categoryList.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+          </select>
+          {onManageCategories && (
+            <button type="button" onClick={(e) => { e.preventDefault(); onManageCategories(); }} title="គ្រប់គ្រងប្រភេទ" className="shrink-0 rounded-xl px-3 flex items-center" style={{ background: C.bgAlt, border: `1px solid ${C.line}` }}>
+              <Settings2 size={16} color={C.greenMid} />
+            </button>
+          )}
+        </div>
       </Field>
       <CurrencyInput
         label="ចំនួនទឹកប្រាក់ *"
@@ -64,36 +98,58 @@ export function ExpenseForm({ initial, trees, exchangeRate, onClose, onSubmit }:
       <Field label="កាលបរិច្ឆេទ"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} style={inputStyle} /></Field>
       <Field label="ស្ថានភាពទូទាត់">
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => setPaid(true)} className="rounded-xl px-3 py-2 text-xs font-medium"
+          <button type="button" onClick={(e) => { e.preventDefault(); setPaid(true); }} className="rounded-xl px-3 py-2 text-xs font-medium"
             style={{ background: paid ? tint(C.greenMid, 12) : C.bgAlt, border: `1.5px solid ${paid ? C.greenMid : "transparent"}`, color: paid ? C.greenMid : C.ink }}>
             បង់ភ្លាមៗ
           </button>
-          <button onClick={() => setPaid(false)} className="rounded-xl px-3 py-2 text-xs font-medium"
+          <button type="button" onClick={(e) => { e.preventDefault(); setPaid(false); }} className="rounded-xl px-3 py-2 text-xs font-medium"
             style={{ background: !paid ? tint(C.goldDeep, 14) : C.bgAlt, border: `1.5px solid ${!paid ? C.goldDeep : "transparent"}`, color: !paid ? C.goldDeep : C.ink }}>
             ជំពាក់ (ទូទាត់ក្រោយ)
           </button>
         </div>
       </Field>
-      {!paid && (
-        <Field label="ទិញពី/អ្នកលក់ (ស្រេចចិត្ត)">
-          <input value={vendor} onChange={(e) => setVendor(e.target.value)} placeholder="ឧ. ហាងលោកតា សុខ" className={inputCls} style={inputStyle} />
-        </Field>
-      )}
+      <Field label={paid ? "ទិញពី អ្នកលក់/ដេប៉ូ (ស្រេចចិត្ត)" : "ជំពាក់ អ្នកលក់/ដេប៉ូ *"}>
+        <select
+          value={vendorId}
+          onChange={(e) => { if (e.target.value === NEW_VENDOR) setAddingVendor(true); else setVendorId(e.target.value); }}
+          className={inputCls}
+          style={{ ...inputStyle, borderColor: !paid && !vendorId ? C.goldDeep : C.line }}
+        >
+          <option value="">— ជ្រើសរើស —</option>
+          {vendorList.map((v) => <option key={v.id} value={v.id}>{v.name}{v.phone ? ` · ${v.phone}` : ""}</option>)}
+          <option value={NEW_VENDOR}>＋ បន្ថែមអ្នកលក់/ដេប៉ូថ្មី...</option>
+        </select>
+        {initial?.vendor && !initial.vendorId && !vendorId && (
+          <div className="text-[10.5px] mt-1" style={{ color: C.inkSoft }}>ឈ្មោះចាស់៖ {initial.vendor}</div>
+        )}
+      </Field>
+      <Field label="លេខវិក័យបត្រ (ស្រេចចិត្ត)">
+        <input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} placeholder="ឧ. INV-00123" className={inputCls} style={inputStyle} />
+      </Field>
+      <DocumentPicker
+        url={receiptUrl}
+        name={receiptName}
+        onChange={(u, n) => { setReceiptUrl(u); setReceiptName(n); }}
+        label="រូបវិក័យបត្រ/បង្កាន់ដៃ (ស្រេចចិត្ត)"
+        folder="expense-receipts"
+      />
       <Field label="ភ្ជាប់ជាមួយដើម (ស្រេចចិត្ត)">
         <select value={treeId} onChange={(e) => setTreeId(e.target.value)} className={inputCls} style={inputStyle}>
           <option value="">មិនភ្ជាប់</option>
           {trees.map((t) => <option key={t.id} value={t.id}>{t.code}</option>)}
         </select>
       </Field>
-      <DocumentPicker
-        url={receiptUrl}
-        name={receiptName}
-        onChange={(u, n) => { setReceiptUrl(u); setReceiptName(n); }}
-        label="វិក័យបត្រ/បង្កាន់ដៃ (ស្រេចចិត្ត)"
-        folder="expense-receipts"
-      />
       <Field label="កំណត់ចំណាំ"><textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className={inputCls} style={inputStyle} /></Field>
+      {error && <div className="text-[11px] mb-3" style={{ color: C.red }}>{error}</div>}
       <PrimaryButton full onClick={submit} disabled={busy}>{busy ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : "កត់ត្រាចំណាយ"}</PrimaryButton>
+
+      {addingVendor && (
+        <VendorForm
+          existing={vendorList}
+          onClose={() => setAddingVendor(false)}
+          onSaved={(v) => { setJustAdded(v); setVendorId(v.id); }}
+        />
+      )}
     </SheetModal>
   );
 }

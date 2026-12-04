@@ -6,7 +6,8 @@ import { useTrees } from "@/hooks/useTrees";
 import { useEvents } from "@/hooks/useYield";
 import { useExpenses } from "@/hooks/useExpenses";
 import { useLocations, useCustomers, useSales } from "@/hooks/useSales";
-import { HEALTH_LEVELS, YIELD_EVENT_TYPES, EXPENSE_CATEGORIES, expenseInfo } from "@/lib/constants";
+import { HEALTH_LEVELS, YIELD_EVENT_TYPES } from "@/lib/constants";
+import { useCategoryOptions } from "@/hooks/useVendors";
 import { fmtDate, thisYear } from "@/lib/format";
 import { fmtCurrency } from "@/lib/currency";
 import { downloadCSV } from "@/lib/csv";
@@ -21,6 +22,7 @@ export function ReportPage() {
   const treesQ = useTrees(enabled);
   const eventsQ = useEvents(enabled);
   const expensesQ = useExpenses(enabled);
+  const cats = useCategoryOptions(enabled);
   const locationsQ = useLocations(enabled);
   const customersQ = useCustomers(enabled);
   const salesQ = useSales(enabled);
@@ -40,7 +42,9 @@ export function ReportPage() {
   const yearSales = sales.filter((s) => new Date(s.date).getFullYear() === thisYear);
   const totalRevenue = yearSales.reduce((s, r) => s + r.totalRevenueKhr, 0);
   const healthCounts = HEALTH_LEVELS.map((h) => ({ ...h, count: trees.filter((t) => t.health === h.key).length }));
-  const expenseByCat = EXPENSE_CATEGORIES.map((c) => ({ ...c, total: yearExpenses.filter((e) => e.category === c.key).reduce((s, e) => s + e.amountKhr, 0) })).filter((c) => c.total > 0);
+  const expenseByCat = [...new Set(yearExpenses.map((e) => e.category))]
+    .map((key) => ({ key, label: cats.label(key), total: yearExpenses.filter((e) => e.category === key).reduce((s, e) => s + e.amountKhr, 0) }))
+    .filter((c) => c.total > 0).sort((a, b) => b.total - a.total);
   const topCustomers = customers
     .map((cu) => {
       const purchases = yearSales.filter((s) => s.customerId === cu.id);
@@ -55,7 +59,7 @@ export function ReportPage() {
         <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
         <div className="flex items-center gap-2">
           <button onClick={() => downloadCSV(`customers-${thisYear}.csv`, [["អតិថិជន", "ប្រភេទ", "ចំនួនផ្លែ", "ចំណូល"], ...topCustomers.map((cu) => [cu.name, SALE_TYPES.find((t) => t.key === cu.type)?.label ?? "", cu.qty, cu.revenue])])} className="rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV អតិថិជន</button>
-          <button onClick={() => downloadCSV(`expenses-${thisYear}.csv`, [["កាលបរិច្ឆេទ", "ប្រភេទ", "ចំនួន", "កំណត់ចំណាំ"], ...yearExpenses.map((e) => [e.date, expenseInfo(e.category).label, e.amountKhr, e.note ?? ""])])} className="rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV ចំណាយ</button>
+          <button onClick={() => downloadCSV(`expenses-${thisYear}.csv`, [["កាលបរិច្ឆេទ", "ប្រភេទ", "ចំនួន (៛)", "ស្ថានភាព", "អ្នកលក់/ដេប៉ូ", "លេខវិក័យបត្រ", "កំណត់ចំណាំ"], ...yearExpenses.map((e) => [e.date, cats.label(e.category), Math.round(e.amountKhr), e.paid ? "បង់រួច" : "ជំពាក់", e.vendor ?? "", e.invoiceNo ?? "", e.note ?? ""])])} className="rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV ចំណាយ</button>
           <button onClick={() => window.print()} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Printer size={13} /> បោះពុម្ព</button>
         </div>
       </div>

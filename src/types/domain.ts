@@ -9,9 +9,25 @@ export type CareType = "watering" | "fertilizing" | "pesticide" | "pruning" | "t
 
 export type YieldEventType = "fallen" | "rotten" | "harvested" | "ripeFallen";
 
-export type ExpenseCategory =
-  | "seedling" | "fertilizer" | "pesticide" | "labor" | "equipment"
-  | "transport" | "packaging" | "salesCost" | "food" | "fuel" | "services" | "other";
+/** Built-in category keys ("seedling", "labor", …) or the key of a
+ * category the farm added itself — categories are editable per farm. */
+export type ExpenseCategory = string;
+
+export interface ExpenseCategoryDef {
+  id: string;
+  key: string;
+  name: string;
+  sortOrder: number;
+}
+
+/** A shop, depot or supplier that expenses are bought from (and owed to). */
+export interface Vendor {
+  id: string;
+  name: string;
+  phone?: string | null;
+  address?: string | null;
+  notes?: string | null;
+}
 
 export type SaleType = "retail" | "wholesale";
 
@@ -129,7 +145,9 @@ export interface Expense {
   date: string;              // when the expense was incurred
   paid: boolean;             // false = bought on credit, not yet settled
   paidDate?: string | null;  // when it was actually settled (null if unpaid)
-  vendor?: string | null;    // who it's owed to, e.g. a shop or supplier
+  vendorId?: string | null;  // vendors.id — the shop/depot it was bought from
+  vendor?: string | null;    // vendor name (legacy free text, kept in sync)
+  invoiceNo?: string | null; // supplier's invoice / receipt number
   receiptUrl?: string | null;  // scanned receipt/invoice (PDF or image)
   receiptName?: string | null; // original filename, for display
   treeId?: string | null;
@@ -182,12 +200,11 @@ export interface UserProfile {
   notes?: string | null;
 }
 
-export type TabKey = "home" | "workers" | "tasks" | "payroll" | "trees" | "expenses" | "sales" | "settings";
+export type TabKey = "home" | "workers" | "payroll" | "trees" | "expenses" | "sales" | "settings";
 
 export interface RoleVisibility {
   home: boolean;
   workers: boolean;
-  tasks: boolean;
   payroll: boolean;
   trees: boolean;
   expenses: boolean;
@@ -203,26 +220,6 @@ export interface FarmSettings {
   exchangeRate: number;          // ៛ per $1, set manually by the owner
   payrollCycleStartDay: number;  // 1–28; e.g. 15 means the 15th–14th
   visibility: Partial<Record<Role, Partial<RoleVisibility>>>;
-}
-
-export type TaskStatus = "open" | "done" | "cancelled";
-export type TaskPriority = "low" | "normal" | "high";
-
-export interface Task {
-  id: string;
-  title: string;
-  description?: string | null;
-  careType?: CareType | null;
-  plot?: string | null;
-  treeId?: string | null;
-  workerId?: string | null;
-  assigneeId?: string | null;
-  dueDate?: string | null;
-  priority: TaskPriority;
-  status: TaskStatus;
-  completedAt?: string | null;
-  completedBy?: string | null;
-  createdBy?: string | null;
 }
 
 export interface HarvestBatch {

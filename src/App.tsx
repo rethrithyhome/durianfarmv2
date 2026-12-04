@@ -9,7 +9,6 @@ import { PendingApprovalPage } from "@/pages/PendingApprovalPage";
 import { HomePage } from "@/pages/HomePage";
 import { WorkersPage } from "@/pages/WorkersPage";
 import { PayrollPage } from "@/pages/PayrollPage";
-import { TasksPage } from "@/pages/TasksPage";
 import { TreesPage } from "@/pages/TreesPage";
 import { TreeDetailPage } from "@/pages/TreeDetailPage";
 import { ExpensesPage } from "@/pages/ExpensesPage";
@@ -195,7 +194,6 @@ function AuthedShell() {
               <Routes>
                 <Route path="/" element={<HomePage role={role} />} />
                 <Route path="/workers" element={<WorkersPage role={role} farm={farm} />} />
-                <Route path="/tasks" element={<TasksPage role={role} />} />
                 <Route path="/payroll" element={<PayrollPage role={role} farm={farm} />} />
                 <Route path="/trees" element={<TreesPage role={role} scopedPlots={profile.plots} />} />
                 <Route path="/trees/:id" element={<TreeDetailPage role={role} scopedPlots={profile.plots} />} />

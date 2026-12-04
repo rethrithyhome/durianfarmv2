@@ -43,6 +43,9 @@ export const AUDIT_TABLE_LABELS: Record<string, string> = {
   payroll_payments: "ការបើកប្រាក់",
   profiles: "អ្នកប្រើប្រាស់",
   farms: "ការកំណត់ចម្ការ",
+  vendors: "អ្នកលក់/ដេប៉ូ",
+  expense_categories: "ប្រភេទចំណាយ",
+  tasks: "ការងារ",
 };
 
 export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {

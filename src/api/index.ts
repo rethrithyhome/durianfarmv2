@@ -8,6 +8,6 @@ export * from "./expenses";
 export * from "./sales";
 export * from "./payroll";
 export * from "./batches";
-export * from "./tasks";
+export * from "./vendors";
 export * from "./audit";
 export * from "./misc";

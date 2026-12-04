@@ -1,4 +1,4 @@
-import { Shield, Briefcase, Map, User, Store, Home, Users, TreePine, Wallet, Receipt, ClipboardList, Calculator, Settings as SettingsIcon, type LucideIcon } from "lucide-react";
+import { Shield, Briefcase, Map, User, Store, Home, Users, TreePine, Wallet, Receipt, Calculator, Settings as SettingsIcon, type LucideIcon } from "lucide-react";
 import type { CareLog, Role, RoleVisibility, Tree, TabKey, YieldCycle, YieldEvent } from "@/types/domain";
 
 export interface RoleInfo { key: Role; label: string; icon: LucideIcon; desc: string }
@@ -23,8 +23,7 @@ export type Perm =
   | "addCustomer" | "editCustomer" | "deleteCustomer"
   | "addSale" | "editSale" | "deleteSale"
   | "settings" | "resetData" | "viewUsers" | "manageUsers" | "manageVisibility" | "viewReports"
-  | "payroll" | "logWork" | "setWage" | "payWages"
-  | "tasks" | "assignTask" | "deleteTask";
+  | "payroll" | "logWork" | "setWage" | "payWages";
 
 const PERMS: Record<Role, Perm[]> = {
   owner: [
@@ -32,29 +31,29 @@ const PERMS: Record<Role, Perm[]> = {
     "addCare", "addYieldCycle", "addYieldEvent", "addExpense", "editExpense", "deleteExpense",
     "addLocation", "editLocation", "deleteLocation", "addCustomer", "editCustomer", "deleteCustomer",
     "addSale", "editSale", "deleteSale", "settings", "resetData", "viewUsers", "manageUsers", "manageVisibility", "viewReports",
-    "payroll", "logWork", "setWage", "payWages", "tasks", "assignTask", "deleteTask",
+    "payroll", "logWork", "setWage", "payWages",
   ],
   general_manager: [
     "view", "farm", "sales", "addWorker", "editWorker", "addTree", "editTree",
     "addCare", "addYieldCycle", "addYieldEvent", "addExpense", "editExpense",
     "addLocation", "editLocation", "addCustomer", "editCustomer", "addSale", "editSale", "viewUsers", "viewReports",
-    "payroll", "logWork", "setWage", "payWages", "tasks", "assignTask", "deleteTask",
+    "payroll", "logWork", "setWage", "payWages",
   ],
   // Money-focused counterpart to the general manager: full control of
   // expenses, sales and payroll, but no authority over farm operations
-  // (trees, workers, tasks) — those stay with the general manager.
+  // (trees, workers) — those stay with the general manager.
   finance_manager: [
     "view", "sales",
     "addExpense", "editExpense", "deleteExpense",
     "addLocation", "editLocation", "addCustomer", "editCustomer", "addSale", "editSale", "deleteSale",
     "payroll", "setWage", "payWages",
-    "viewReports", "tasks",
+    "viewReports",
   ],
   // Team leads are with the crew daily, so they record hours — but they
   // don't see or set wage amounts.
-  team_lead: ["view", "farm", "addTree", "editTree", "addCare", "addYieldCycle", "addYieldEvent", "payroll", "logWork", "tasks", "assignTask"],
-  skilled_worker: ["view", "farm", "addCare", "addYieldEvent", "tasks"],
-  sales: ["view", "sales", "addLocation", "editLocation", "addCustomer", "editCustomer", "addSale", "editSale", "tasks"],
+  team_lead: ["view", "farm", "addTree", "editTree", "addCare", "addYieldCycle", "addYieldEvent", "payroll", "logWork"],
+  skilled_worker: ["view", "farm", "addCare", "addYieldEvent"],
+  sales: ["view", "sales", "addLocation", "editLocation", "addCustomer", "editCustomer", "addSale", "editSale"],
 };
 export const can = (role: Role, action: Perm): boolean => PERMS[role]?.includes(action) ?? false;
 
@@ -82,7 +81,6 @@ export interface TabDef { key: TabKey; label: string; icon: LucideIcon; need: Pe
 export const APP_TABS: TabDef[] = [
   { key: "home", label: "ទំព័រដើម", icon: Home, need: "view" },
   { key: "trees", label: "ដើមទុរេន", icon: TreePine, need: "farm" },
-  { key: "tasks", label: "ការងារ", icon: ClipboardList, need: "tasks" },
   { key: "workers", label: "កម្មករ", icon: Users, need: "farm" },
   { key: "payroll", label: "ប្រាក់ឈ្នួល", icon: Wallet, need: "payroll" },
   { key: "expenses", label: "ចំណាយ", icon: Receipt, need: "addExpense" },
@@ -91,11 +89,11 @@ export const APP_TABS: TabDef[] = [
 ];
 export const VISIBILITY_ROLES: Role[] = ["general_manager", "finance_manager", "team_lead", "skilled_worker", "sales"];
 export const defaultVisibility = (): Record<string, Partial<RoleVisibility>> => ({
-  general_manager: { home: true, workers: true, tasks: true, payroll: true, trees: true, expenses: true, sales: true, settings: true },
-  finance_manager: { home: true, workers: false, tasks: true, payroll: true, trees: false, expenses: true, sales: true, settings: true },
-  team_lead: { home: true, workers: false, tasks: true, payroll: true, trees: true, expenses: false, sales: false, settings: true },
-  skilled_worker: { home: true, workers: false, tasks: true, payroll: false, trees: true, expenses: false, sales: false, settings: true },
-  sales: { home: true, workers: false, tasks: true, payroll: false, trees: false, expenses: false, sales: true, settings: true },
+  general_manager: { home: true, workers: true, payroll: true, trees: true, expenses: true, sales: true, settings: true },
+  finance_manager: { home: true, workers: false, payroll: true, trees: false, expenses: true, sales: true, settings: true },
+  team_lead: { home: true, workers: false, payroll: true, trees: true, expenses: false, sales: false, settings: true },
+  skilled_worker: { home: true, workers: false, payroll: false, trees: true, expenses: false, sales: false, settings: true },
+  sales: { home: true, workers: false, payroll: false, trees: false, expenses: false, sales: true, settings: true },
 });
 export function getVisibleTabs(role: Role, visibility: Record<string, Partial<RoleVisibility>>): TabDef[] {
   const base = APP_TABS.filter((t) => can(role, t.need));
