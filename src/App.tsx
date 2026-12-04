@@ -19,6 +19,7 @@ import { ReportPage } from "@/pages/ReportPage";
 import { AuditLogPage } from "@/pages/AuditLogPage";
 import { PayrollReportPage } from "@/pages/PayrollReportPage";
 import { ExpenseReportPage } from "@/pages/ExpenseReportPage";
+import { VendorReceiptPage } from "@/pages/VendorReceiptPage";
 import { WorkerReportPage } from "@/pages/WorkerReportPage";
 import { TreeReportPage } from "@/pages/TreeReportPage";
 import { TreeMapPage } from "@/pages/TreeMapPage";
@@ -205,6 +206,7 @@ function AuthedShell() {
                 <Route path="/audit" element={<AuditLogPage />} />
                 <Route path="/payroll-report" element={<PayrollReportPage />} />
                 <Route path="/expense-report" element={<ExpenseReportPage />} />
+                <Route path="/vendor-receipt" element={<VendorReceiptPage />} />
                 <Route path="/worker-report" element={<WorkerReportPage />} />
                 <Route path="/tree-report" element={<TreeReportPage />} />
                 <Route path="/tree-map" element={<TreeMapPage />} />

@@ -40,15 +40,15 @@ export function PrintHeader({
 
 /** Standard signature block — same two-column layout at the bottom of
  * every report that needs sign-off (payroll, expenses, worker roster). */
-export function PrintFooter() {
+export function PrintFooter({ left = "អ្នករៀបចំ", right = "អ្នកអនុម័ត" }: { left?: string; right?: string } = {}) {
   return (
     <div className="grid grid-cols-2 gap-8 mt-10 text-[11px]" style={{ color: C.inkSoft }}>
       <div>
-        <div className="mb-10">អ្នករៀបចំ</div>
+        <div className="mb-10">{left}</div>
         <div style={{ borderTop: `1px solid ${C.line}`, paddingTop: 4 }}>ហត្ថលេខា និងឈ្មោះ</div>
       </div>
       <div>
-        <div className="mb-10">អ្នកអនុម័ត</div>
+        <div className="mb-10">{right}</div>
         <div style={{ borderTop: `1px solid ${C.line}`, paddingTop: 4 }}>ហត្ថលេខា និងឈ្មោះ</div>
       </div>
     </div>

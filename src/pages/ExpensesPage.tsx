@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Pencil, Trash2, Receipt, Wallet, Check, FileText, Store, Search, Settings2, Phone, X, ChevronRight } from "lucide-react";
+import { Plus, Pencil, Trash2, Receipt, Wallet, Check, FileText, Store, Search, Settings2, Phone, X, ChevronRight, Printer, CheckCircle2 } from "lucide-react";
 import { MultiSelectFilter } from "@/components/ui/MultiSelectFilter";
 import { useAuth } from "@/contexts/AuthContext";
 import { useExpenses, useCreateExpense, useUpdateExpense, useDeleteExpense, useSettleExpenses } from "@/hooks/useExpenses";
@@ -75,6 +75,8 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const [managingCats, setManagingCats] = useState(false);
   const [vendorModal, setVendorModal] = useState<{ vendor?: Vendor } | null>(null);
   const [vendorSearch, setVendorSearch] = useState("");
+  // After settling: one receipt per vendor among the items just paid.
+  const [justSettled, setJustSettled] = useState<{ date: string; groups: { key: string; name: string; ids: string[]; totalKhr: number }[] } | null>(null);
 
   const expenses = useMemo(() => expensesQ.data ?? [], [expensesQ.data]);
   const trees = treesQ.data ?? [];
@@ -158,6 +160,13 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const selectedTotalKhr = unpaid.filter((e) => selected[e.id]).reduce((s, e) => s + e.amountKhr, 0);
   const anyListFilter = catFilter.size > 0 || vendorFilter.size > 0 || statusFilter !== "all" || !!monthFilter || !!search.trim();
 
+  const openReceipt = (vendor: string, opts: { mode: "paid" | "statement"; date?: string; ids?: string[] }) => {
+    const q = new URLSearchParams({ vendor, mode: opts.mode });
+    if (opts.date) q.set("date", opts.date);
+    if (opts.ids?.length) q.set("ids", opts.ids.join(","));
+    navigate(`/vendor-receipt?${q.toString()}`);
+  };
+
   const showVendorDebts = (vendorId: string) => {
     setSettleVendor(vendorId);
     setSelected({});
@@ -168,8 +177,17 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const settleSelected = async () => {
     setBusy(true);
     try {
-      await settleM.mutateAsync({ ids: selectedIds, paidDate: todayISO() });
-      toast.success(`ទូទាត់ជោគជ័យ ${selectedIds.length} ធាតុ`);
+      const paidDate = todayISO();
+      const paidItems = unpaid.filter((e) => selected[e.id]);
+      await settleM.mutateAsync({ ids: selectedIds, paidDate });
+      const groups = new Map<string, { key: string; name: string; ids: string[]; totalKhr: number }>();
+      for (const e of paidItems) {
+        const key = vendorKey(e);
+        const g = groups.get(key) ?? { key, name: key === NO_VENDOR ? "គ្មានអ្នកលក់/ដេប៉ូ" : vendorName(e) || "—", ids: [], totalKhr: 0 };
+        g.ids.push(e.id); g.totalKhr += e.amountKhr;
+        groups.set(key, g);
+      }
+      setJustSettled({ date: paidDate, groups: [...groups.values()] });
       setSelected({});
       setConfirmSettle(false);
     } catch (err) {
@@ -319,6 +337,11 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
             <div className="flex items-center gap-2 mb-2">
               <MultiSelectFilter label="ប្រភេទ" options={cats.options} selected={settleCatFilter} onChange={setSettleCatFilter} />
               <SortMenu value={settleSort} options={SETTLE_SORT_OPTIONS} onChange={setSettleSort} />
+              {settleVendor && (
+                <button onClick={() => openReceipt(settleVendor, { mode: "statement" })} className="ml-auto flex items-center gap-1 rounded-xl px-3 py-2 text-[11px] font-semibold shrink-0" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.greenMid }}>
+                  <Printer size={12} /> ព្រីនបំណុល
+                </button>
+              )}
             </div>
             <div className="rounded-xl p-2.5 text-[10.5px] mb-3" style={{ background: tint(C.blue, 8), color: C.brown }}>
               ជ្រើសរើសតែធាតុដែលចង់បង់ឥឡូវ — ទុកអ្វីមិនទាន់ត្រៀម សម្រាប់បង់នៅពេលក្រោយវិញបាន
@@ -404,6 +427,11 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                         {!!st?.debt && <ChevronRight size={14} color={C.goldDeep} />}
                       </button>
                     </div>
+                    {!!st?.debt && (
+                      <button onClick={() => openReceipt(v.id, { mode: "statement" })} className="w-full flex items-center justify-center gap-1.5 rounded-xl py-1.5 mt-2 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}>
+                        <Printer size={12} /> ព្រីនរបាយការណ៍បំណុល
+                      </button>
+                    )}
                   </div>
                 );
               })}
@@ -420,6 +448,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
           vendors={vendors}
           categoryLabel={catLabel}
           onShowVendor={(id) => { setVendorFilter(new Set([id])); setDetailExpense(null); setSub("list"); }}
+          onPrintReceipt={() => detailExpense.paidDate && openReceipt(vendorKey(detailExpense), { mode: "paid", date: detailExpense.paidDate })}
           onClose={() => setDetailExpense(null)}
           onEdit={() => { setModal({ mode: "edit", expense: detailExpense }); setDetailExpense(null); }}
           onDelete={async () => { if (await removeExpense(detailExpense)) setDetailExpense(null); }}
@@ -446,6 +475,29 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
       {managingCats && <CategoryManager expenses={expenses} canDelete={can(role, "deleteExpense")} onClose={() => setManagingCats(false)} />}
 
       {vendorModal && <VendorForm initial={vendorModal.vendor} existing={vendors} onClose={() => setVendorModal(null)} />}
+
+      {justSettled && (
+        <SheetModal title="ទូទាត់ជោគជ័យ" onClose={() => setJustSettled(null)}>
+          <div className="flex flex-col items-center text-center mb-4">
+            <CheckCircle2 size={40} color={C.greenMid} />
+            <div className="text-sm font-semibold mt-2" style={{ color: C.ink }}>បានកត់ត្រាការទូទាត់ថ្ងៃ {fmtDate(justSettled.date)}</div>
+            <div className="text-[11px]" style={{ color: C.inkSoft }}>ព្រីនបង្កាន់ដៃ ឲ្យដេប៉ូចុះហត្ថលេខាទទួលប្រាក់</div>
+          </div>
+          <div className="space-y-2 mb-3">
+            {justSettled.groups.map((g) => (
+              <button key={g.key} onClick={() => openReceipt(g.key, { mode: "paid", date: justSettled.date, ids: g.ids })} className="w-full flex items-center gap-3 rounded-xl p-3 text-left" style={{ background: C.bgAlt }}>
+                <Printer size={16} color={C.greenMid} />
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs font-semibold truncate" style={{ color: C.ink }}>{g.name}</div>
+                  <div className="text-[10.5px]" style={{ color: C.inkSoft }}>{g.ids.length} ធាតុ · {fmtCurrency(g.totalKhr, "KHR")}</div>
+                </div>
+                <ChevronRight size={14} color={C.inkSoft} />
+              </button>
+            ))}
+          </div>
+          <button onClick={() => setJustSettled(null)} className="w-full rounded-xl py-2.5 text-sm font-semibold" style={{ background: C.bgAlt, color: C.ink }}>បិទ</button>
+        </SheetModal>
+      )}
 
       {confirmSettle && (
         <SheetModal title="បញ្ជាក់ការទូទាត់" onClose={() => setConfirmSettle(false)}>

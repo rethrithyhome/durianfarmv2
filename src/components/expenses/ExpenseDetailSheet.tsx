@@ -1,4 +1,4 @@
-import { Calendar, Store, FileText, ExternalLink, Pencil, Trash2, TreePine, Hash, Phone } from "lucide-react";
+import { Calendar, Store, FileText, ExternalLink, Pencil, Trash2, TreePine, Hash, Phone, Printer } from "lucide-react";
 import { SheetModal } from "@/components/ui/SheetModal";
 import { Badge } from "@/components/ui/primitives";
 import { fmtCurrency } from "@/lib/currency";
@@ -8,7 +8,7 @@ import { C, tint } from "@/lib/tokens";
 import type { Expense, Role, Tree, Vendor } from "@/types/domain";
 
 export function ExpenseDetailSheet({
-  expense, role, trees, vendors, categoryLabel, onClose, onEdit, onDelete, onShowVendor,
+  expense, role, trees, vendors, categoryLabel, onClose, onEdit, onDelete, onShowVendor, onPrintReceipt,
 }: {
   expense: Expense;
   role: Role;
@@ -16,6 +16,7 @@ export function ExpenseDetailSheet({
   vendors: Vendor[];
   categoryLabel: (key: string) => string;
   onShowVendor?: (vendorId: string) => void;
+  onPrintReceipt?: () => void;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -77,6 +78,12 @@ export function ExpenseDetailSheet({
 
       {expense.note && (
         <div className="text-xs rounded-xl p-3 mb-4" style={{ background: C.bgAlt, color: C.ink }}>{expense.note}</div>
+      )}
+
+      {expense.paid && expense.paidDate && (expense.vendorId || expense.vendor) && onPrintReceipt && (
+        <button onClick={onPrintReceipt} className="w-full flex items-center justify-center gap-1.5 rounded-xl py-2.5 mb-2 text-xs font-semibold" style={{ background: tint(C.greenMid, 12), color: C.greenMid }}>
+          <Printer size={13} /> ព្រីនបង្កាន់ដៃទូទាត់ (ថ្ងៃ {fmtDate(expense.paidDate)})
+        </button>
       )}
 
       {can(role, "editExpense") && (
