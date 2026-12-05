@@ -73,7 +73,7 @@ export function TreesPage({ role, scopedPlots }: { role: Role; scopedPlots: stri
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ស្វែងរកលេខដើម ចម្រៀក ឬពូជ..." className="flex-1 bg-transparent text-xs outline-none" style={{ color: C.ink }} />
         </div>
         <button onClick={() => setScanOpen(true)} className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: C.bgAlt, border: `1px solid ${C.line}` }} title="ស្កេន QR"><ScanLine size={16} color={C.green} /></button>
-        {can(role, "addTree") && <button onClick={() => setAddOpen(true)} className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: C.green }}><Plus size={18} color="#fff" /></button>}
+        {can(role, "addTree") && <button onClick={() => setAddOpen(true)} className="h-9 rounded-xl px-3 flex items-center justify-center gap-1 shrink-0 text-xs font-bold" style={{ background: C.green, color: "#fff" }}><Plus size={16} strokeWidth={2.5} /> ដើមថ្មី</button>}
       </div>
 
       <div className="flex items-center gap-2 mb-3">

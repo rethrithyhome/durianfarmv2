@@ -190,7 +190,7 @@ function AuthedShell() {
           <MobileHeader farm={farm} role={role} profile={profile} online={online} pending={pending} />
           <DesktopTopBar />
 
-          <main className="flex-1 px-4 lg:px-8 py-1 lg:py-6 pb-24 lg:pb-10 rise" key={location.pathname}>
+          <main className="flex-1 px-4 lg:px-8 py-1 lg:py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 rise" key={location.pathname}>
             <div className="max-w-6xl mx-auto">
               <Routes>
                 <Route path="/" element={<HomePage role={role} />} />

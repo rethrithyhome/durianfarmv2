@@ -134,8 +134,8 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
 
       {sub === "revenue" && (
         <>
-          <div className="flex items-center justify-between mb-3">
-            {can(role, "addSale") && <button onClick={() => setSaleModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Plus size={13} /> ការលក់ថ្មី</button>}
+          <div className="flex items-stretch justify-end gap-2 mb-3">
+            {can(role, "addSale") && <button onClick={() => setSaleModal({ mode: "add" })} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold" style={{ background: `linear-gradient(135deg, ${C.green}, ${C.greenMid})`, color: "#fff", boxShadow: "var(--shadow-float)" }}><Plus size={18} strokeWidth={2.5} /> ការលក់ថ្មី</button>}
             <SortMenu value={sort} options={SORT_OPTIONS} onChange={setSort} />
           </div>
           {salesQ.isPending ? (

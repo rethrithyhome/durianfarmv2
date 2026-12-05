@@ -383,7 +383,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                 })}
               </div>
 
-              <div className="sticky bottom-20 lg:bottom-4 rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}`, boxShadow: "var(--shadow-float)" }}>
+              <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-4 rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}`, boxShadow: "var(--shadow-float)" }}>
                 <div className="flex items-center justify-between mb-2">
                   <div className="text-[11px]" style={{ color: C.inkSoft }}>សរុបត្រូវបង់</div>
                   <div className="text-base font-bold" style={{ color: C.green }}>{fmtCurrency(batchTotalKhr, "KHR")}</div>

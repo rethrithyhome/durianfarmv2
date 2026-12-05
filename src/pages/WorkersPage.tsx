@@ -88,7 +88,7 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
           <Search size={15} color={C.inkSoft} />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ស្វែងរកកម្មករ..." className="flex-1 bg-transparent text-xs outline-none" style={{ color: C.ink }} />
         </div>
-        {can(role, "addWorker") && <button onClick={() => setModal({ mode: "add" })} className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: C.green }}><Plus size={18} color="#fff" /></button>}
+        {can(role, "addWorker") && <button onClick={() => setModal({ mode: "add" })} className="h-9 rounded-xl px-3 flex items-center justify-center gap-1 shrink-0 text-xs font-bold" style={{ background: C.green, color: "#fff" }}><Plus size={16} strokeWidth={2.5} /> កម្មករថ្មី</button>}
       </div>
 
       <div className="grid grid-cols-3 gap-3 mb-3">

@@ -40,6 +40,7 @@ type SubTab = "list" | "settle" | "vendors";
 /** Filter key for expenses with no vendor attached. */
 const NO_VENDOR = "__none__";
 const vendorKey = (e: Expense) => e.vendorId || NO_VENDOR;
+const monthLabel = (ym: string) => new Date(`${ym}-01T00:00:00`).toLocaleDateString("km", { year: "numeric", month: "long" });
 
 export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
   const confirm = useConfirm();
@@ -157,6 +158,15 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
     return [...list].sort((a, b) => (vendorStats.get(b.id)?.debtKhr ?? 0) - (vendorStats.get(a.id)?.debtKhr ?? 0) || a.name.localeCompare(b.name));
   }, [vendors, vendorSearch, vendorStats]);
 
+  // Months that actually have expenses (newest first) — plus the current
+  // month, so "this month" is always one tap away.
+  const monthOptions = useMemo(() => {
+    const set = new Set(expenses.map((e) => e.date.slice(0, 7)));
+    set.add(todayISO().slice(0, 7));
+    if (monthFilter) set.add(monthFilter);
+    return [...set].sort().reverse();
+  }, [expenses, monthFilter]);
+
   const total = sumTotals(sorted);
   const selectedIds = Object.keys(selected).filter((id) => selected[id]);
   const selectedTotal = sumTotals(unpaid.filter((e) => selected[e.id]));
@@ -232,7 +242,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
       )}
 
       <div className="grid grid-cols-2 gap-3 mb-3">
-        <StatCard icon={Wallet} label={anyListFilter ? "ចំណាយ (តាមតម្រង)" : "ចំណាយសរុប"} value={<TotalsLines t={total} />} accent={C.green} sub={monthFilter ? new Date(monthFilter + "-01").toLocaleDateString("km", { year: "numeric", month: "long" }) : `${sorted.length} ធាតុ`} />
+        <StatCard icon={Wallet} label={anyListFilter ? "ចំណាយ (តាមតម្រង)" : "ចំណាយសរុប"} value={<TotalsLines t={total} />} accent={C.green} sub={monthFilter ? monthLabel(monthFilter) : `${sorted.length} ធាតុ`} />
         <StatCard icon={Store} label="នៅជំពាក់" value={<TotalsLines t={totalDebt} />} accent={unpaid.length ? C.goldDeep : C.greenMid} sub={`${unpaid.length} ធាតុ · ${debtByVendor.length} ដេប៉ូ`} onClick={() => { setSettleVendor(""); setSub("settle"); }} />
       </div>
 
@@ -244,13 +254,18 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
 
       {sub === "list" && (
         <>
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <div className="flex items-center gap-2">
-              {can(role, "addExpense") && <button onClick={() => setModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Plus size={13} /> ថ្មី</button>}
-              {can(role, "editExpense") && <button onClick={() => setManagingCats(true)} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.greenMid }}><Settings2 size={12} /> ប្រភេទ</button>}
+          {can(role, "addExpense") && (
+            <div className="flex items-stretch gap-2 mb-3">
+              <button onClick={() => setModal({ mode: "add" })} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold" style={{ background: `linear-gradient(135deg, ${C.green}, ${C.greenMid})`, color: "#fff", boxShadow: "var(--shadow-float)" }}>
+                <Plus size={18} strokeWidth={2.5} /> ចំណាយថ្មី
+              </button>
+              {can(role, "editExpense") && (
+                <button onClick={() => setManagingCats(true)} className="shrink-0 flex flex-col items-center justify-center gap-0.5 rounded-2xl px-3 text-[10px] font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.greenMid }}>
+                  <Settings2 size={15} /> កែប្រភេទ
+                </button>
+              )}
             </div>
-            <SortMenu value={sort} options={SORT_OPTIONS} onChange={setSort} />
-          </div>
+          )}
           <div className="relative mb-2">
             <Search size={14} color={C.inkSoft} className="absolute left-3 top-1/2 -translate-y-1/2" />
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ស្វែងរក លេខវិក័យបត្រ, ដេប៉ូ, កំណត់ចំណាំ..." className={inputCls} style={{ ...inputStyle, paddingLeft: 34 }} />
@@ -267,13 +282,17 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
           <div className="flex items-center gap-2 mb-3 overflow-x-auto pb-0.5">
             <MultiSelectFilter label="ប្រភេទ" options={cats.options} selected={catFilter} onChange={setCatFilter} />
             <MultiSelectFilter label="ដេប៉ូ" options={vendorOptions} selected={vendorFilter} onChange={setVendorFilter} />
-            <input
-              type="month"
+            <select
               value={monthFilter}
               onChange={(e) => setMonthFilter(e.target.value)}
-              className="rounded-xl px-3 py-2 text-[11px] font-medium outline-none shrink-0"
-              style={{ background: monthFilter ? tint(C.greenMid, 12) : C.card, border: `1px solid ${monthFilter ? C.greenMid : C.line}`, color: monthFilter ? C.greenMid : C.inkSoft }}
-            />
+              aria-label="ខែ"
+              className="rounded-xl px-2.5 py-2 text-[11px] font-medium outline-none shrink-0"
+              style={{ background: monthFilter ? tint(C.greenMid, 12) : C.card, border: `1px solid ${monthFilter ? C.greenMid : C.line}`, color: monthFilter ? C.greenMid : C.ink }}
+            >
+              <option value="">គ្រប់ខែ</option>
+              {monthOptions.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
+            </select>
+            <SortMenu value={sort} options={SORT_OPTIONS} onChange={setSort} />
             {anyListFilter && (
               <button onClick={() => { setMonthFilter(""); setCatFilter(new Set()); setVendorFilter(new Set()); setStatusFilter("all"); setCurrencyFilter(""); setSearch(""); }} className="text-[11px] font-semibold shrink-0" style={{ color: C.red }}>សម្អាត</button>
             )}
@@ -295,8 +314,8 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                         <span className="truncate">{catLabel(e.category)}</span>
                         {!e.paid && <Badge label="ជំពាក់" color={C.goldDeep} />}
                       </div>
-                      <div className="text-[10.5px] flex items-center gap-1 min-w-0" style={{ color: C.inkSoft }}>
-                        <span className="truncate">
+                      <div className="text-[10.5px] flex items-start gap-1 min-w-0" style={{ color: C.inkSoft }}>
+                        <span className="line-clamp-2 break-words">
                           {fmtDate(e.date)}{vn ? ` · ${vn}` : ""}{e.invoiceNo ? ` · #${e.invoiceNo}` : ""}{e.note ? ` · ${e.note}` : ""}
                         </span>
                         {e.receiptUrl && <FileText size={11} className="shrink-0" />}
@@ -368,7 +387,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-semibold truncate" style={{ color: C.ink }}>{catLabel(e.category)}</div>
-                      <div className="text-[10.5px] truncate" style={{ color: C.inkSoft }}>{fmtDate(e.date)}{vn ? ` · ${vn}` : ""}{e.invoiceNo ? ` · #${e.invoiceNo}` : ""}{e.note ? ` · ${e.note}` : ""}</div>
+                      <div className="text-[10.5px] line-clamp-2 break-words" style={{ color: C.inkSoft }}>{fmtDate(e.date)}{vn ? ` · ${vn}` : ""}{e.invoiceNo ? ` · #${e.invoiceNo}` : ""}{e.note ? ` · ${e.note}` : ""}</div>
                     </div>
                     <div className="text-sm font-bold shrink-0" style={{ color: C.goldDeep }}>{fmtCurrency(e.amount, e.currency)}</div>
                   </button>
@@ -376,7 +395,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
               })}
               {visibleUnpaid.length === 0 && <div className="text-[11px] text-center py-6" style={{ color: C.inkSoft }}>គ្មានធាតុជំពាក់តាមតម្រងនេះទេ</div>}
             </div>
-            <div className="sticky bottom-20 lg:bottom-4 rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}`, boxShadow: "var(--shadow-float)" }}>
+            <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-4 rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}`, boxShadow: "var(--shadow-float)" }}>
               <div className="flex items-center justify-between mb-2">
                 <div className="text-[11px]" style={{ color: C.inkSoft }}>សរុបត្រូវទូទាត់</div>
                 <div className="text-base font-bold" style={{ color: C.green }}>{fmtTotals(selectedTotal)}</div>
@@ -394,7 +413,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
               <Search size={14} color={C.inkSoft} className="absolute left-3 top-1/2 -translate-y-1/2" />
               <input value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} placeholder="ស្វែងរកដេប៉ូ..." className={inputCls} style={{ ...inputStyle, paddingLeft: 34 }} />
             </div>
-            {can(role, "addExpense") && <button onClick={() => setVendorModal({})} className="shrink-0 flex items-center gap-1 rounded-full px-3 py-2 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Plus size={13} /> ថ្មី</button>}
+            {can(role, "addExpense") && <button onClick={() => setVendorModal({})} className="shrink-0 flex items-center gap-1 rounded-full px-3 py-2 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Plus size={13} /> ដេប៉ូថ្មី</button>}
           </div>
           {vendorsQ.isPending ? (
             <SkeletonList count={4} />
