@@ -6,7 +6,7 @@ import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useExpenses } from "@/hooks/useExpenses";
 import { useCategoryOptions, useVendors } from "@/hooks/useVendors";
 import { fmtCurrency, fmtTotals, sumTotals, addTotals, emptyTotals, type Totals } from "@/lib/currency";
-import { fmtDate, todayISO } from "@/lib/format";
+import { fmtDate, monthRange } from "@/lib/format";
 import { downloadCSV } from "@/lib/csv";
 import { C } from "@/lib/tokens";
 import { PrintHeader, PrintFooter } from "@/components/ui/PrintLayout";
@@ -22,9 +22,15 @@ export function ExpenseReportPage() {
   const cats = useCategoryOptions(enabled);
 
   const farm = farmQ.data;
-  const monthAgo = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
-  const [start, setStart] = useState(monthAgo);
-  const [end, setEnd] = useState(todayISO());
+  // Default: the current calendar month, 1st to last day.
+  const [start, setStart] = useState(() => monthRange(0).start);
+  const [end, setEnd] = useState(() => monthRange(0).end);
+  const yr = new Date().getFullYear();
+  const presets = [
+    { label: "ខែនេះ", ...monthRange(0) },
+    { label: "ខែមុន", ...monthRange(-1) },
+    { label: `ឆ្នាំ ${yr}`, start: `${yr}-01-01`, end: `${yr}-12-31` },
+  ];
   const [vendorId, setVendorId] = useState(""); // "" = all vendors
   const [onlyUnpaid, setOnlyUnpaid] = useState(false);
 
@@ -96,12 +102,20 @@ export function ExpenseReportPage() {
             <button onClick={() => window.print()} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Printer size={13} /> បោះពុម្ព</button>
           </div>
         </div>
+        <div className="flex gap-1.5 mb-2">
+          {presets.map((p) => {
+            const on = p.start === start && p.end === end;
+            return (
+              <button key={p.label} onClick={() => { setStart(p.start); setEnd(p.end); }} className="rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: on ? C.green : C.bgAlt, color: on ? "#fff" : C.ink }}>{p.label}</button>
+            );
+          })}
+        </div>
         <div className="grid grid-cols-2 gap-2">
-          <div>
+          <div className="min-w-0">
             <div className="text-[10.5px] mb-1" style={{ color: C.inkSoft }}>ពីថ្ងៃ</div>
             <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={inputCls} style={inputStyle} />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="text-[10.5px] mb-1" style={{ color: C.inkSoft }}>ដល់ថ្ងៃ</div>
             <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className={inputCls} style={inputStyle} />
           </div>

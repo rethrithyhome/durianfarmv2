@@ -14,6 +14,20 @@ export function fmtMoney(n?: number | null): string {
   return `$${Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 }
 
+/** YYYY-MM-DD in the phone's own time zone. (toISOString() is UTC, which
+ * in Cambodia (UTC+7) gives yesterday's date before 7am.) */
+export function localISO(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
 export function todayISO(): string {
-  return new Date().toISOString().slice(0, 10);
+  return localISO(new Date());
+}
+/** First and last day of the month `offset` months from now (0 = this month). */
+export function monthRange(offset = 0): { start: string; end: string } {
+  const now = new Date();
+  return {
+    start: localISO(new Date(now.getFullYear(), now.getMonth() + offset, 1)),
+    end: localISO(new Date(now.getFullYear(), now.getMonth() + offset + 1, 0)),
+  };
 }

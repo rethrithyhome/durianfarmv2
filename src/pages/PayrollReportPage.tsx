@@ -7,7 +7,7 @@ import { useWorkers } from "@/hooks/useWorkers";
 import { useWorkLogs, usePayrollPayments } from "@/hooks/usePayroll";
 import { cycleFor, shiftCycle, cycleWorkedFraction } from "@/lib/payroll";
 import { fmtCurrency, toKhr } from "@/lib/currency";
-import { fmtDate, todayISO } from "@/lib/format";
+import { fmtDate, todayISO, localISO } from "@/lib/format";
 import { downloadCSV } from "@/lib/csv";
 import { C } from "@/lib/tokens";
 import { PrintHeader, PrintFooter } from "@/components/ui/PrintLayout";
@@ -26,7 +26,7 @@ export function PayrollReportPage() {
 
   const farm = farmQ.data;
   const [mode, setMode] = useState<Mode>("daily");
-  const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+  const weekAgo = localISO(new Date(Date.now() - 6 * 86400000));
   const [start, setStart] = useState(weekAgo);
   const [end, setEnd] = useState(todayISO());
   const [cycleRef, setCycleRef] = useState(new Date());

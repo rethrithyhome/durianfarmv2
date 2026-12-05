@@ -1,3 +1,4 @@
+import { todayISO } from "@/lib/format";
 import { supabase, DEFAULT_FARM_ID } from "@/lib/supabaseClient";
 import { must } from "./_shared";
 import type { HarvestBatch, TraceBatchResult } from "@/types/domain";
@@ -17,7 +18,7 @@ export async function listBatches(farmId: string = DEFAULT_FARM_ID): Promise<Har
 /** Generates a readable, farm-scoped batch code, e.g. PS-20260903-01. */
 function nextBatchCode(farmName: string, existing: string[]): string {
   const prefix = (farmName || "FARM").replace(/[^A-Za-z\u1780-\u17FF]/g, "").slice(0, 2).toUpperCase() || "FM";
-  const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const datePart = todayISO().replace(/-/g, "");
   const todays = existing.filter((c) => c.includes(datePart));
   const seq = String(todays.length + 1).padStart(2, "0");
   return `${prefix}-${datePart}-${seq}`;

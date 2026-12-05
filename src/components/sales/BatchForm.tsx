@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { SheetModal } from "@/components/ui/SheetModal";
 import { Field, PrimaryButton, inputCls, inputStyle } from "@/components/ui/primitives";
-import { fmtDate, todayISO } from "@/lib/format";
+import { fmtDate, todayISO, localISO } from "@/lib/format";
 import { C } from "@/lib/tokens";
 import type { Tree, YieldEvent } from "@/types/domain";
 
@@ -15,7 +15,7 @@ interface Props {
 }
 
 export function BatchForm({ events, trees, farmName, onClose, onSubmit }: Props) {
-  const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+  const weekAgo = localISO(new Date(Date.now() - 6 * 86400000));
   const [start, setStart] = useState(weekAgo);
   const [end, setEnd] = useState(todayISO());
   const [selected, setSelected] = useState<Record<string, boolean>>({});

@@ -6,7 +6,7 @@ import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useExpenses } from "@/hooks/useExpenses";
 import { useCategoryOptions, useVendors } from "@/hooks/useVendors";
 import { fmtCurrency, fmtTotals, sumTotals, totalsIsZero } from "@/lib/currency";
-import { fmtDate } from "@/lib/format";
+import { fmtDate, todayISO } from "@/lib/format";
 import { C } from "@/lib/tokens";
 import { PrintHeader, PrintFooter } from "@/components/ui/PrintLayout";
 import { inputCls, inputStyle } from "@/components/ui/primitives";
@@ -77,7 +77,7 @@ export function VendorReceiptPage() {
   const vendorName = vendor?.name ?? rows.find((e) => e.vendor)?.vendor ?? (vendorParam === NO_VENDOR ? "គ្មានអ្នកលក់/ដេប៉ូ" : "—");
   const isPaid = mode === "paid";
   const title = isPaid ? "បង្កាន់ដៃទូទាត់បំណុល" : "របាយការណ៍បំណុលនៅជំពាក់";
-  const docNo = isPaid ? receiptCode(date, rows.map((e) => e.id)) : `STM-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}`;
+  const docNo = isPaid ? receiptCode(date, rows.map((e) => e.id)) : `STM-${todayISO().replace(/-/g, "")}`;
 
   const th = { border: `1px solid ${C.line}`, background: C.bgAlt } as const;
   const td = { border: `1px solid ${C.line}` } as const;
@@ -119,7 +119,7 @@ export function VendorReceiptPage() {
               </>
             ) : (
               <>
-                <div style={{ color: C.ink }}><span style={{ color: C.inkSoft }}>គិតត្រឹមថ្ងៃ៖ </span><b>{fmtDate(new Date().toISOString().slice(0, 10))}</b></div>
+                <div style={{ color: C.ink }}><span style={{ color: C.inkSoft }}>គិតត្រឹមថ្ងៃ៖ </span><b>{fmtDate(todayISO())}</b></div>
                 <div style={{ color: C.ink }}><span style={{ color: C.inkSoft }}>ចំនួនវិក័យបត្រ៖ </span>{rows.length}</div>
               </>
             )}

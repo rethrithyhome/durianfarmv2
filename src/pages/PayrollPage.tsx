@@ -8,7 +8,7 @@ import { useCreateExpense } from "@/hooks/useExpenses";
 import { can } from "@/lib/permissions";
 import { cycleFor, shiftCycle, isInCycle, cycleWorkedFraction, type PayrollCycle } from "@/lib/payroll";
 import { fmtCurrency, toKhr } from "@/lib/currency";
-import { fmtDate, todayISO } from "@/lib/format";
+import { fmtDate, todayISO, localISO } from "@/lib/format";
 import { errorMessage } from "@/lib/errors";
 import { C, tint } from "@/lib/tokens";
 import { GENDER_LABELS, genderColor } from "@/lib/constants";
@@ -61,7 +61,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
   const matchesSearch = (name: string) => !search || name.toLowerCase().includes(search.toLowerCase());
 
   // Flexible payout range for hourly workers — defaults to the last 7 days.
-  const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+  const weekAgo = localISO(new Date(Date.now() - 6 * 86400000));
   const [rangeStart, setRangeStart] = useState(weekAgo);
   const [rangeEnd, setRangeEnd] = useState(todayISO());
   const [selected, setSelected] = useState<Record<string, boolean>>({});
