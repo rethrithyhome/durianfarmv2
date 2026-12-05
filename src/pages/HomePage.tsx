@@ -14,10 +14,10 @@ import { AUDIT_TABLE_LABELS, AUDIT_ACTION_LABELS, type AuditAction } from "@/api
 import { can } from "@/lib/permissions";
 import { healthInfo, careInfo } from "@/lib/constants";
 import { fmtDate, thisYear } from "@/lib/format";
-import { fmtCurrency, toKhr } from "@/lib/currency";
+import { fmtCurrency, sumTotals, totalsIsZero, toKhr } from "@/lib/currency";
 import { cycleFor, cycleWorkedFraction } from "@/lib/payroll";
 import { C, tint } from "@/lib/tokens";
-import { StatCard, Badge } from "@/components/ui/primitives";
+import { StatCard, Badge, TotalsLines } from "@/components/ui/primitives";
 import { SkeletonStatGrid, SkeletonBlock } from "@/components/ui/Skeleton";
 import { YearlyComparisonChart } from "@/components/home/YearlyComparisonChart";
 import { InstallAppCard } from "@/components/ui/InstallApp";
@@ -85,7 +85,7 @@ export function HomePage({ role }: { role: Role }) {
   const yearRevenue = sales.filter((s) => new Date(s.date).getFullYear() === thisYear).reduce((s, r) => s + r.totalRevenueKhr, 0);
   const netProfit = yearRevenue - yearExpenses;
 
-  const unpaidDebtKhr = useMemo(() => expenses.filter((e) => !e.paid).reduce((s, e) => s + e.amountKhr, 0), [expenses]);
+  const unpaidDebt = useMemo(() => sumTotals(expenses.filter((e) => !e.paid)), [expenses]);
 
   const payrollDueKhr = useMemo(() => {
     if (!farmQ.data) return 0;
@@ -137,7 +137,7 @@ export function HomePage({ role }: { role: Role }) {
             <StatCard icon={Wallet} label="ប្រាក់ឈ្នួលត្រូវបង់" value={fmtCurrency(payrollDueKhr, "KHR")} accent={payrollDueKhr > 0 ? C.goldDeep : C.greenMid} onClick={() => navigate("/payroll")} />
           )}
           {showDebt && (
-            <StatCard icon={Receipt} label="ចំណាយជំពាក់" value={fmtCurrency(unpaidDebtKhr, "KHR")} accent={unpaidDebtKhr > 0 ? C.red : C.greenMid} onClick={() => navigate("/expenses")} />
+            <StatCard icon={Receipt} label="ចំណាយជំពាក់" value={<TotalsLines t={unpaidDebt} />} accent={!totalsIsZero(unpaidDebt) ? C.red : C.greenMid} onClick={() => navigate("/expenses")} />
           )}
         </div>
       )}

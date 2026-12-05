@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useExpenses } from "@/hooks/useExpenses";
 import { useCategoryOptions, useVendors } from "@/hooks/useVendors";
-import { fmtCurrency } from "@/lib/currency";
+import { fmtCurrency, fmtTotals, sumTotals, addTotals, emptyTotals, type Totals } from "@/lib/currency";
 import { fmtDate, todayISO } from "@/lib/format";
 import { downloadCSV } from "@/lib/csv";
 import { C } from "@/lib/tokens";
@@ -42,38 +42,44 @@ export function ExpenseReportPage() {
     return inRange;
   }, [expenses, start, end, vendorId, onlyUnpaid, cats]);
 
-  const total = rows.reduce((s, e) => s + e.amountKhr, 0);
-  const totalUnpaid = rows.filter((e) => !e.paid).reduce((s, e) => s + e.amountKhr, 0);
+  const total = sumTotals(rows);
+  const totalUnpaid = sumTotals(rows.filter((e) => !e.paid));
 
   const byCategory = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const e of rows) map.set(e.category, (map.get(e.category) ?? 0) + e.amountKhr);
-    return [...map.entries()].map(([key, total]) => ({ key, label: cats.label(key), total })).sort((a, b) => b.total - a.total);
+    const map = new Map<string, { t: Totals; khr: number }>();
+    for (const e of rows) {
+      const cur = map.get(e.category) ?? { t: emptyTotals(), khr: 0 };
+      addTotals(cur.t, e.amount, e.currency); cur.khr += e.amountKhr;
+      map.set(e.category, cur);
+    }
+    return [...map.entries()].map(([key, v]) => ({ key, label: cats.label(key), total: v.t, khr: v.khr })).sort((a, b) => b.khr - a.khr);
   }, [rows, cats]);
 
   const byVendor = useMemo(() => {
-    const map = new Map<string, { name: string; total: number; unpaid: number }>();
+    const map = new Map<string, { name: string; total: Totals; unpaid: Totals; unpaidKhr: number; khr: number }>();
     for (const e of rows) {
       const name = vendorName(e.vendorId, e.vendor) || "គ្មានអ្នកលក់/ដេប៉ូ";
-      const cur = map.get(name) ?? { name, total: 0, unpaid: 0 };
-      cur.total += e.amountKhr;
-      if (!e.paid) cur.unpaid += e.amountKhr;
+      const cur = map.get(name) ?? { name, total: emptyTotals(), unpaid: emptyTotals(), unpaidKhr: 0, khr: 0 };
+      addTotals(cur.total, e.amount, e.currency); cur.khr += e.amountKhr;
+      if (!e.paid) { addTotals(cur.unpaid, e.amount, e.currency); cur.unpaidKhr += e.amountKhr; }
       map.set(name, cur);
     }
-    return [...map.values()].sort((a, b) => b.unpaid - a.unpaid || b.total - a.total);
+    return [...map.values()].sort((a, b) => b.unpaidKhr - a.unpaidKhr || b.khr - a.khr);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, vendors]);
 
   const exportCSV = () => {
     downloadCSV(`expenses-${start}_${end}.csv`, [
-      ["ថ្ងៃ", "ប្រភេទ", "ចំនួនទឹកប្រាក់", "រូបិយប័ណ្ណ", "សរុប (៛)", "ស្ថានភាព", "ថ្ងៃទូទាត់", "អ្នកលក់/ដេប៉ូ", "លេខវិក័យបត្រ", "កំណត់ចំណាំ"],
+      ["ថ្ងៃ", "ប្រភេទ", "ចំនួនទឹកប្រាក់", "រូបិយប័ណ្ណ", "ស្មើជារៀល (ឯកសារយោង)", "ស្ថានភាព", "ថ្ងៃទូទាត់", "អ្នកលក់/ដេប៉ូ", "លេខវិក័យបត្រ", "កំណត់ចំណាំ"],
       ...rows.map((e) => [
         e.date, cats.label(e.category), e.amount, e.currency, Math.round(e.amountKhr),
         e.paid ? "បង់រួច" : "ជំពាក់", e.paidDate ?? "", vendorName(e.vendorId, e.vendor), e.invoiceNo ?? "", e.note ?? "",
       ]),
       ["", "", "", "", "", "", "", "", "", ""],
-      ["", "សរុប", "", "", Math.round(total), "", "", "", "", ""],
-      ["", "នៅជំពាក់", "", "", Math.round(totalUnpaid), "", "", "", "", ""],
+      ["", "សរុប (រៀល)", Math.round(total.KHR), "KHR", "", "", "", "", "", ""],
+      ["", "សរុប (ដុល្លារ)", total.USD.toFixed(2), "USD", "", "", "", "", "", ""],
+      ["", "នៅជំពាក់ (រៀល)", Math.round(totalUnpaid.KHR), "KHR", "", "", "", "", "", ""],
+      ["", "នៅជំពាក់ (ដុល្លារ)", totalUnpaid.USD.toFixed(2), "USD", "", "", "", "", "", ""],
     ]);
   };
 
@@ -115,8 +121,8 @@ export function ExpenseReportPage() {
         <PrintHeader farmName={farm?.farmName} farmLogo={farm?.logo} title={selectedVendor ? `តារាងចំណាយ · ${selectedVendor.name}` : "តារាងចំណាយ"} subtitle={`${fmtDate(start)} – ${fmtDate(end)}${onlyUnpaid ? " · តែជំពាក់" : ""}`} />
 
         <div className="grid grid-cols-2 gap-2 mb-4">
-          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: C.red }}>{fmtCurrency(total, "KHR")}</div><div className="text-[10px]" style={{ color: C.inkSoft }}>ចំណាយសរុប</div></div>
-          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: C.goldDeep }}>{fmtCurrency(totalUnpaid, "KHR")}</div><div className="text-[10px]" style={{ color: C.inkSoft }}>នៅជំពាក់</div></div>
+          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: C.red }}>{fmtTotals(total)}</div><div className="text-[10px]" style={{ color: C.inkSoft }}>ចំណាយសរុប</div></div>
+          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: C.goldDeep }}>{fmtTotals(totalUnpaid)}</div><div className="text-[10px]" style={{ color: C.inkSoft }}>នៅជំពាក់</div></div>
         </div>
 
         {rows.length === 0 ? (
@@ -130,7 +136,7 @@ export function ExpenseReportPage() {
                   <tr key={e.id}>
                     <td className="p-1.5" style={td}>{fmtDate(e.date)}</td>
                     <td className="p-1.5" style={td}>{cats.label(e.category)}</td>
-                    <td className="p-1.5" style={td}>{fmtCurrency(e.amount, e.currency)}{e.currency === "USD" ? ` (≈${fmtCurrency(e.amountKhr, "KHR")})` : ""}</td>
+                    <td className="p-1.5" style={td}>{fmtCurrency(e.amount, e.currency)}</td>
                     <td className="p-1.5" style={td}>{e.paid ? "បង់រួច" : "ជំពាក់"}</td>
                     <td className="p-1.5" style={td}>{vendorName(e.vendorId, e.vendor)}</td>
                     <td className="p-1.5" style={td}>{e.invoiceNo ?? ""}</td>
@@ -138,19 +144,19 @@ export function ExpenseReportPage() {
                 ))}
                 <tr>
                   <td className="p-1.5 font-semibold" style={{ ...td, background: C.bgAlt }} colSpan={2}>សរុប</td>
-                  <td className="p-1.5 font-semibold" style={{ ...td, background: C.bgAlt }} colSpan={4}>{fmtCurrency(total, "KHR")}</td>
+                  <td className="p-1.5 font-semibold" style={{ ...td, background: C.bgAlt }} colSpan={4}>{fmtTotals(total)}</td>
                 </tr>
               </tbody>
             </table>
 
             <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>សង្ខេបតាមប្រភេទ</h2>
             <table className="w-full text-[11px]" style={{ borderCollapse: "collapse" }}>
-              <thead><tr>{["ប្រភេទ", "សរុប (៛)"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
+              <thead><tr>{["ប្រភេទ", "សរុប"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
               <tbody>
                 {byCategory.map((c) => (
                   <tr key={c.key}>
                     <td className="p-1.5" style={td}>{c.label}</td>
-                    <td className="p-1.5" style={td}>{fmtCurrency(c.total, "KHR")}</td>
+                    <td className="p-1.5" style={td}>{fmtTotals(c.total)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -160,13 +166,13 @@ export function ExpenseReportPage() {
               <>
                 <h2 className="text-sm font-bold mb-2 mt-5" style={{ color: C.green }}>សង្ខេបតាមអ្នកលក់/ដេប៉ូ</h2>
                 <table className="w-full text-[11px]" style={{ borderCollapse: "collapse" }}>
-                  <thead><tr>{["អ្នកលក់/ដេប៉ូ", "សរុប (៛)", "នៅជំពាក់ (៛)"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
+                  <thead><tr>{["អ្នកលក់/ដេប៉ូ", "សរុប", "នៅជំពាក់"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
                   <tbody>
                     {byVendor.map((v) => (
                       <tr key={v.name}>
                         <td className="p-1.5" style={td}>{v.name}</td>
-                        <td className="p-1.5" style={td}>{fmtCurrency(v.total, "KHR")}</td>
-                        <td className="p-1.5" style={{ ...td, color: v.unpaid ? C.goldDeep : undefined }}>{fmtCurrency(v.unpaid, "KHR")}</td>
+                        <td className="p-1.5" style={td}>{fmtTotals(v.total)}</td>
+                        <td className="p-1.5" style={{ ...td, color: v.unpaidKhr ? C.goldDeep : undefined }}>{fmtTotals(v.unpaid)}</td>
                       </tr>
                     ))}
                   </tbody>

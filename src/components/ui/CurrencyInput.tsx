@@ -11,9 +11,11 @@ interface Props {
   onCurrencyChange: (c: Currency) => void;
   placeholder?: string;
   step?: string;
+  /** Show the "≈ ៛…" hint for $ amounts. Off for expenses, which stay in $. */
+  showConversion?: boolean;
 }
 
-export function CurrencyInput({ label, amount, currency, exchangeRate, onAmountChange, onCurrencyChange, placeholder, step = "0.01" }: Props) {
+export function CurrencyInput({ label, amount, currency, exchangeRate, onAmountChange, onCurrencyChange, placeholder, step = "0.01", showConversion = true }: Props) {
   const numeric = Number(amount) || 0;
   const khr = toKhr(numeric, currency, exchangeRate);
 
@@ -34,16 +36,17 @@ export function CurrencyInput({ label, amount, currency, exchangeRate, onAmountC
           {CURRENCIES.map((c) => (
             <button
               key={c.key}
-              onClick={() => onCurrencyChange(c.key)}
+              type="button"
+              onClick={(e) => { e.preventDefault(); onCurrencyChange(c.key); }}
               className="px-3 text-sm font-semibold"
               style={{ background: currency === c.key ? C.green : C.bgAlt, color: currency === c.key ? "#fff" : C.inkSoft }}
             >
-              {c.symbol}
+              {c.symbol} {c.label}
             </button>
           ))}
         </div>
       </div>
-      {currency === "USD" && numeric > 0 && (
+      {showConversion && currency === "USD" && numeric > 0 && (
         <div className="text-[11px] mt-1.5 rounded-lg px-2 py-1 inline-block" style={{ background: tint(C.greenMid, 10), color: C.greenMid }}>
           ≈ {fmtCurrency(khr, "KHR")} (អត្រា ៛{exchangeRate.toLocaleString()})
         </div>

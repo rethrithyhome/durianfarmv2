@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useExpenses } from "@/hooks/useExpenses";
 import { useCategoryOptions, useVendors } from "@/hooks/useVendors";
-import { fmtCurrency } from "@/lib/currency";
+import { fmtCurrency, fmtTotals, sumTotals, totalsIsZero } from "@/lib/currency";
 import { fmtDate } from "@/lib/format";
 import { C } from "@/lib/tokens";
 import { PrintHeader, PrintFooter } from "@/components/ui/PrintLayout";
@@ -67,14 +67,13 @@ export function VendorReceiptPage() {
   }, [expensesQ.data, vendorParam, mode, date, idsParam]);
 
   const stillOwed = useMemo(
-    () => (expensesQ.data ?? []).filter((e) => matchesVendor(e) && !e.paid).reduce((s, e) => s + e.amountKhr, 0),
+    () => sumTotals((expensesQ.data ?? []).filter((e) => matchesVendor(e) && !e.paid)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [expensesQ.data, vendorParam]
   );
 
-  const totalKhr = rows.reduce((s, e) => s + e.amountKhr, 0);
-  const byCurrency = rows.reduce<Partial<Record<Currency, number>>>((m, e) => { m[e.currency] = (m[e.currency] ?? 0) + e.amount; return m; }, {});
-  const mixed = Object.keys(byCurrency).length > 1 || rows.some((e) => e.currency === "USD");
+  const total = sumTotals(rows);
+  const mixed = total.KHR > 0 && total.USD > 0;
   const vendorName = vendor?.name ?? rows.find((e) => e.vendor)?.vendor ?? (vendorParam === NO_VENDOR ? "គ្មានអ្នកលក់/ដេប៉ូ" : "—");
   const isPaid = mode === "paid";
   const title = isPaid ? "បង្កាន់ដៃទូទាត់បំណុល" : "របាយការណ៍បំណុលនៅជំពាក់";
@@ -135,7 +134,7 @@ export function VendorReceiptPage() {
           <>
             <table className="w-full text-[11px] mb-3" style={{ borderCollapse: "collapse" }}>
               <thead>
-                <tr>{["ល.រ", "ថ្ងៃទិញ", "លេខវិក័យបត្រ", "ប្រភេទ / ចំណាំ", "ចំនួនទឹកប្រាក់", ...(mixed ? ["ស្មើ (៛)"] : [])].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr>
+                <tr>{["ល.រ", "ថ្ងៃទិញ", "លេខវិក័យបត្រ", "ប្រភេទ / ចំណាំ", "ចំនួនទឹកប្រាក់"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr>
               </thead>
               <tbody>
                 {rows.map((e, i) => (
@@ -145,29 +144,23 @@ export function VendorReceiptPage() {
                     <td className="p-1.5" style={td}>{e.invoiceNo ?? "—"}</td>
                     <td className="p-1.5" style={td}>{cats.label(e.category)}{e.note ? ` — ${e.note}` : ""}</td>
                     <td className="p-1.5 text-right whitespace-nowrap" style={td}>{fmtCurrency(e.amount, e.currency)}</td>
-                    {mixed && <td className="p-1.5 text-right whitespace-nowrap" style={td}>{fmtCurrency(e.amountKhr, "KHR")}</td>}
                   </tr>
                 ))}
-                {mixed && (Object.entries(byCurrency) as [Currency, number][]).map(([cur, amt]) => (
+                {(["KHR", "USD"] as Currency[]).filter((cur) => total[cur] > 0).map((cur) => (
                   <tr key={cur}>
-                    <td className="p-1.5" style={{ ...td, background: C.bgAlt }} colSpan={4}>សរុបជា {cur === "USD" ? "ដុល្លារ" : "រៀល"}</td>
-                    <td className="p-1.5 text-right" style={{ ...td, background: C.bgAlt }}>{fmtCurrency(amt, cur)}</td>
-                    <td className="p-1.5" style={{ ...td, background: C.bgAlt }} />
+                    <td className="p-1.5 font-bold" style={{ ...td, background: C.bgAlt }} colSpan={4}>{isPaid ? "សរុបបានទូទាត់" : "សរុបនៅជំពាក់"}{mixed ? ` (${cur === "USD" ? "ដុល្លារ" : "រៀល"})` : ""}</td>
+                    <td className="p-1.5 font-bold text-right whitespace-nowrap" style={{ ...td, background: C.bgAlt, color: isPaid ? C.green : C.goldDeep }}>{fmtCurrency(total[cur], cur)}</td>
                   </tr>
                 ))}
-                <tr>
-                  <td className="p-1.5 font-bold" style={{ ...td, background: C.bgAlt }} colSpan={mixed ? 5 : 4}>{isPaid ? "សរុបបានទូទាត់" : "សរុបនៅជំពាក់"}</td>
-                  <td className="p-1.5 font-bold text-right whitespace-nowrap" style={{ ...td, background: C.bgAlt, color: isPaid ? C.green : C.goldDeep }}>{fmtCurrency(totalKhr, "KHR")}</td>
-                </tr>
               </tbody>
             </table>
 
-            {mixed && <div className="text-[10px] mb-3" style={{ color: C.inkSoft }}>* ចំនួនជាដុល្លារ ប្តូរជារៀលតាមអត្រានៅថ្ងៃទិញនីមួយៗ</div>}
+            {mixed && <div className="text-[10px] mb-3" style={{ color: C.inkSoft }}>* រៀល និងដុល្លារ គិតដាច់ដោយឡែក — មិនប្តូរអត្រាទេ</div>}
 
             {isPaid && (
               <div className="rounded-xl p-3 text-[11.5px] mb-2 flex items-center justify-between" style={{ border: `1px solid ${C.line}` }}>
                 <span style={{ color: C.inkSoft }}>នៅជំពាក់ {vendorName} បន្ត (គិតត្រឹមថ្ងៃនេះ)</span>
-                <b style={{ color: stillOwed > 0 ? C.goldDeep : C.green }}>{stillOwed > 0 ? fmtCurrency(stillOwed, "KHR") : "សងរួចទាំងអស់"}</b>
+                <b style={{ color: !totalsIsZero(stillOwed) ? C.goldDeep : C.green }}>{!totalsIsZero(stillOwed) ? fmtTotals(stillOwed) : "សងរួចទាំងអស់"}</b>
               </div>
             )}
           </>

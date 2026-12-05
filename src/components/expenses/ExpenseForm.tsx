@@ -94,6 +94,7 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
         exchangeRate={exchangeRate}
         onAmountChange={setAmount}
         onCurrencyChange={setCurrency}
+        showConversion={false}
       />
       <Field label="កាលបរិច្ឆេទ"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} style={inputStyle} /></Field>
       <Field label="ស្ថានភាពទូទាត់">

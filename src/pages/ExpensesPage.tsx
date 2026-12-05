@@ -8,10 +8,10 @@ import { useCategoryOptions, useDeleteVendor, useVendors } from "@/hooks/useVend
 import { useTrees } from "@/hooks/useTrees";
 import { can } from "@/lib/permissions";
 import { fmtDate, todayISO } from "@/lib/format";
-import { fmtCurrency } from "@/lib/currency";
+import { fmtCurrency, fmtTotals, sumTotals, addTotals, emptyTotals, totalsIsZero, type Totals, type Currency } from "@/lib/currency";
 import { errorMessage } from "@/lib/errors";
 import { C, tint } from "@/lib/tokens";
-import { EmptyState, FilterChip, StatCard, PrimaryButton, Badge, inputCls, inputStyle } from "@/components/ui/primitives";
+import { EmptyState, FilterChip, StatCard, PrimaryButton, Badge, TotalsLines, inputCls, inputStyle } from "@/components/ui/primitives";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { SortMenu, type SortValue } from "@/components/ui/SortMenu";
 import { SheetModal } from "@/components/ui/SheetModal";
@@ -76,7 +76,8 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const [vendorModal, setVendorModal] = useState<{ vendor?: Vendor } | null>(null);
   const [vendorSearch, setVendorSearch] = useState("");
   // After settling: one receipt per vendor among the items just paid.
-  const [justSettled, setJustSettled] = useState<{ date: string; groups: { key: string; name: string; ids: string[]; totalKhr: number }[] } | null>(null);
+  const [justSettled, setJustSettled] = useState<{ date: string; groups: { key: string; name: string; ids: string[]; total: Totals }[] } | null>(null);
+  const [currencyFilter, setCurrencyFilter] = useState<Currency | "">("");
 
   const expenses = useMemo(() => expensesQ.data ?? [], [expensesQ.data]);
   const trees = treesQ.data ?? [];
@@ -94,15 +95,15 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
 
   // Outstanding debt grouped per vendor/depot — biggest first.
   const debtByVendor = useMemo(() => {
-    const map = new Map<string, { key: string; name: string; total: number; count: number; oldest: string }>();
+    const map = new Map<string, { key: string; name: string; total: Totals; sortKhr: number; count: number; oldest: string }>();
     for (const e of unpaid) {
       const key = vendorKey(e);
-      const cur = map.get(key) ?? { key, name: key === NO_VENDOR ? "គ្មានអ្នកលក់/ដេប៉ូ" : vendorName(e) || "—", total: 0, count: 0, oldest: e.date };
-      cur.total += e.amountKhr; cur.count += 1;
+      const cur = map.get(key) ?? { key, name: key === NO_VENDOR ? "គ្មានអ្នកលក់/ដេប៉ូ" : vendorName(e) || "—", total: emptyTotals(), sortKhr: 0, count: 0, oldest: e.date };
+      addTotals(cur.total, e.amount, e.currency); cur.sortKhr += e.amountKhr; cur.count += 1;
       if (e.date < cur.oldest) cur.oldest = e.date;
       map.set(key, cur);
     }
-    return [...map.values()].sort((a, b) => b.total - a.total);
+    return [...map.values()].sort((a, b) => b.sortKhr - a.sortKhr);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unpaid, vendorById]);
 
@@ -115,12 +116,13 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
     else list.sort((a, b) => (a.amountKhr - b.amountKhr) * dirMul);
     return list;
   }, [unpaid, settleCatFilter, settleVendor, settleSort]);
-  const totalDebtKhr = unpaid.reduce((s, e) => s + e.amountKhr, 0);
+  const totalDebt = sumTotals(unpaid);
 
   const sorted = useMemo(() => {
     let list = catFilter.size === 0 ? expenses : expenses.filter((e) => catFilter.has(e.category));
     if (vendorFilter.size > 0) list = list.filter((e) => vendorFilter.has(vendorKey(e)));
     if (statusFilter !== "all") list = list.filter((e) => (statusFilter === "paid" ? e.paid : !e.paid));
+    if (currencyFilter) list = list.filter((e) => e.currency === currencyFilter);
     if (monthFilter) list = list.filter((e) => e.date.startsWith(monthFilter));
     const q = search.trim().toLowerCase();
     if (q) {
@@ -135,16 +137,16 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
     else if (sort.key === "category") list.sort((a, b) => catLabel(a.category).localeCompare(catLabel(b.category)) * dirMul);
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expenses, catFilter, vendorFilter, statusFilter, monthFilter, sort, search, vendorById, catLabel]);
+  }, [expenses, catFilter, vendorFilter, statusFilter, currencyFilter, monthFilter, sort, search, vendorById, catLabel]);
 
   // Per-vendor totals for the vendors tab.
   const vendorStats = useMemo(() => {
-    const map = new Map<string, { spent: number; debt: number; count: number; debtCount: number }>();
+    const map = new Map<string, { spent: Totals; debt: Totals; debtKhr: number; count: number; debtCount: number }>();
     for (const e of expenses) {
       if (!e.vendorId) continue;
-      const s = map.get(e.vendorId) ?? { spent: 0, debt: 0, count: 0, debtCount: 0 };
-      s.spent += e.amountKhr; s.count += 1;
-      if (!e.paid) { s.debt += e.amountKhr; s.debtCount += 1; }
+      const s = map.get(e.vendorId) ?? { spent: emptyTotals(), debt: emptyTotals(), debtKhr: 0, count: 0, debtCount: 0 };
+      addTotals(s.spent, e.amount, e.currency); s.count += 1;
+      if (!e.paid) { addTotals(s.debt, e.amount, e.currency); s.debtKhr += e.amountKhr; s.debtCount += 1; }
       map.set(e.vendorId, s);
     }
     return map;
@@ -152,13 +154,13 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const shownVendors = useMemo(() => {
     const q = vendorSearch.trim().toLowerCase();
     const list = q ? vendors.filter((v) => [v.name, v.phone, v.address].some((f) => (f ?? "").toLowerCase().includes(q))) : vendors;
-    return [...list].sort((a, b) => (vendorStats.get(b.id)?.debt ?? 0) - (vendorStats.get(a.id)?.debt ?? 0) || a.name.localeCompare(b.name));
+    return [...list].sort((a, b) => (vendorStats.get(b.id)?.debtKhr ?? 0) - (vendorStats.get(a.id)?.debtKhr ?? 0) || a.name.localeCompare(b.name));
   }, [vendors, vendorSearch, vendorStats]);
 
-  const total = sorted.reduce((s, e) => s + e.amountKhr, 0);
+  const total = sumTotals(sorted);
   const selectedIds = Object.keys(selected).filter((id) => selected[id]);
-  const selectedTotalKhr = unpaid.filter((e) => selected[e.id]).reduce((s, e) => s + e.amountKhr, 0);
-  const anyListFilter = catFilter.size > 0 || vendorFilter.size > 0 || statusFilter !== "all" || !!monthFilter || !!search.trim();
+  const selectedTotal = sumTotals(unpaid.filter((e) => selected[e.id]));
+  const anyListFilter = catFilter.size > 0 || vendorFilter.size > 0 || statusFilter !== "all" || !!currencyFilter || !!monthFilter || !!search.trim();
 
   const openReceipt = (vendor: string, opts: { mode: "paid" | "statement"; date?: string; ids?: string[] }) => {
     const q = new URLSearchParams({ vendor, mode: opts.mode });
@@ -180,11 +182,11 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
       const paidDate = todayISO();
       const paidItems = unpaid.filter((e) => selected[e.id]);
       await settleM.mutateAsync({ ids: selectedIds, paidDate });
-      const groups = new Map<string, { key: string; name: string; ids: string[]; totalKhr: number }>();
+      const groups = new Map<string, { key: string; name: string; ids: string[]; total: Totals }>();
       for (const e of paidItems) {
         const key = vendorKey(e);
-        const g = groups.get(key) ?? { key, name: key === NO_VENDOR ? "គ្មានអ្នកលក់/ដេប៉ូ" : vendorName(e) || "—", ids: [], totalKhr: 0 };
-        g.ids.push(e.id); g.totalKhr += e.amountKhr;
+        const g = groups.get(key) ?? { key, name: key === NO_VENDOR ? "គ្មានអ្នកលក់/ដេប៉ូ" : vendorName(e) || "—", ids: [], total: emptyTotals() };
+        g.ids.push(e.id); addTotals(g.total, e.amount, e.currency);
         groups.set(key, g);
       }
       setJustSettled({ date: paidDate, groups: [...groups.values()] });
@@ -230,8 +232,8 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
       )}
 
       <div className="grid grid-cols-2 gap-3 mb-3">
-        <StatCard icon={Wallet} label={anyListFilter ? "ចំណាយ (តាមតម្រង)" : "ចំណាយសរុប"} value={fmtCurrency(total, "KHR")} accent={C.green} sub={monthFilter ? new Date(monthFilter + "-01").toLocaleDateString("km", { year: "numeric", month: "long" }) : `${sorted.length} ធាតុ`} />
-        <StatCard icon={Store} label="នៅជំពាក់" value={fmtCurrency(totalDebtKhr, "KHR")} accent={unpaid.length ? C.goldDeep : C.greenMid} sub={`${unpaid.length} ធាតុ · ${debtByVendor.length} ដេប៉ូ`} onClick={() => { setSettleVendor(""); setSub("settle"); }} />
+        <StatCard icon={Wallet} label={anyListFilter ? "ចំណាយ (តាមតម្រង)" : "ចំណាយសរុប"} value={<TotalsLines t={total} />} accent={C.green} sub={monthFilter ? new Date(monthFilter + "-01").toLocaleDateString("km", { year: "numeric", month: "long" }) : `${sorted.length} ធាតុ`} />
+        <StatCard icon={Store} label="នៅជំពាក់" value={<TotalsLines t={totalDebt} />} accent={unpaid.length ? C.goldDeep : C.greenMid} sub={`${unpaid.length} ធាតុ · ${debtByVendor.length} ដេប៉ូ`} onClick={() => { setSettleVendor(""); setSub("settle"); }} />
       </div>
 
       <div className="flex rounded-xl p-1 mb-3" style={{ background: C.bgAlt }}>
@@ -258,6 +260,9 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
             <FilterChip active={statusFilter === "all"} onClick={() => setStatusFilter("all")} label="ស្ថានភាពទាំងអស់" />
             <FilterChip active={statusFilter === "paid"} onClick={() => setStatusFilter("paid")} label="បង់រួច" color={C.greenMid} />
             <FilterChip active={statusFilter === "unpaid"} onClick={() => setStatusFilter("unpaid")} label="ជំពាក់" color={C.goldDeep} />
+            <span className="w-px shrink-0 mx-0.5" style={{ background: C.line }} />
+            <FilterChip active={currencyFilter === "KHR"} onClick={() => setCurrencyFilter(currencyFilter === "KHR" ? "" : "KHR")} label="៛ រៀល" color={C.blue} />
+            <FilterChip active={currencyFilter === "USD"} onClick={() => setCurrencyFilter(currencyFilter === "USD" ? "" : "USD")} label="$ ដុល្លារ" color={C.blue} />
           </div>
           <div className="flex items-center gap-2 mb-3 overflow-x-auto pb-0.5">
             <MultiSelectFilter label="ប្រភេទ" options={cats.options} selected={catFilter} onChange={setCatFilter} />
@@ -270,7 +275,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
               style={{ background: monthFilter ? tint(C.greenMid, 12) : C.card, border: `1px solid ${monthFilter ? C.greenMid : C.line}`, color: monthFilter ? C.greenMid : C.inkSoft }}
             />
             {anyListFilter && (
-              <button onClick={() => { setMonthFilter(""); setCatFilter(new Set()); setVendorFilter(new Set()); setStatusFilter("all"); setSearch(""); }} className="text-[11px] font-semibold shrink-0" style={{ color: C.red }}>សម្អាត</button>
+              <button onClick={() => { setMonthFilter(""); setCatFilter(new Set()); setVendorFilter(new Set()); setStatusFilter("all"); setCurrencyFilter(""); setSearch(""); }} className="text-[11px] font-semibold shrink-0" style={{ color: C.red }}>សម្អាត</button>
             )}
           </div>
 
@@ -320,7 +325,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
             <div className="flex gap-2 overflow-x-auto pb-1 mb-3">
               <button onClick={() => { setSettleVendor(""); setSelected({}); }} className="shrink-0 rounded-xl px-3 py-2 text-left" style={{ background: settleVendor === "" ? tint(C.goldDeep, 14) : C.card, border: `1.5px solid ${settleVendor === "" ? C.goldDeep : C.line}` }}>
                 <div className="text-[11px] font-semibold" style={{ color: C.ink }}>ទាំងអស់</div>
-                <div className="text-xs font-bold" style={{ color: C.goldDeep }}>{fmtCurrency(totalDebtKhr, "KHR")}</div>
+                <div className="text-xs font-bold" style={{ color: C.goldDeep }}>{fmtTotals(totalDebt)}</div>
                 <div className="text-[10px]" style={{ color: C.inkSoft }}>{unpaid.length} ធាតុ</div>
               </button>
               {debtByVendor.map((d) => {
@@ -328,7 +333,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                 return (
                   <button key={d.key} onClick={() => { setSettleVendor(on ? "" : d.key); setSelected({}); }} className="shrink-0 rounded-xl px-3 py-2 text-left max-w-[170px]" style={{ background: on ? tint(C.goldDeep, 14) : C.card, border: `1.5px solid ${on ? C.goldDeep : C.line}` }}>
                     <div className="text-[11px] font-semibold truncate" style={{ color: C.ink }}>{d.name}</div>
-                    <div className="text-xs font-bold" style={{ color: C.goldDeep }}>{fmtCurrency(d.total, "KHR")}</div>
+                    <div className="text-xs font-bold" style={{ color: C.goldDeep }}>{fmtTotals(d.total)}</div>
                     <div className="text-[10px]" style={{ color: C.inkSoft }}>{d.count} ធាតុ · ចាប់ពី {fmtDate(d.oldest)}</div>
                   </button>
                 );
@@ -374,7 +379,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
             <div className="sticky bottom-20 lg:bottom-4 rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}`, boxShadow: "var(--shadow-float)" }}>
               <div className="flex items-center justify-between mb-2">
                 <div className="text-[11px]" style={{ color: C.inkSoft }}>សរុបត្រូវទូទាត់</div>
-                <div className="text-base font-bold" style={{ color: C.green }}>{fmtCurrency(selectedTotalKhr, "KHR")}</div>
+                <div className="text-base font-bold" style={{ color: C.green }}>{fmtTotals(selectedTotal)}</div>
               </div>
               <PrimaryButton full onClick={() => setConfirmSettle(true)} disabled={selectedIds.length === 0}>ទូទាត់ {selectedIds.length} ធាតុ</PrimaryButton>
             </div>
@@ -400,7 +405,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
               {shownVendors.map((v) => {
                 const st = vendorStats.get(v.id);
                 return (
-                  <div key={v.id} className="rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${st?.debt ? tint(C.goldDeep, 35) : C.line}` }}>
+                  <div key={v.id} className="rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${st && !totalsIsZero(st.debt) ? tint(C.goldDeep, 35) : C.line}` }}>
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ background: tint(C.greenMid, 12) }}><Store size={15} color={C.greenMid} /></div>
                       <div className="flex-1 min-w-0">
@@ -417,17 +422,17 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                     <div className="grid grid-cols-2 gap-2 mt-2.5">
                       <div className="rounded-xl px-2.5 py-1.5" style={{ background: C.bgAlt }}>
                         <div className="text-[10px]" style={{ color: C.inkSoft }}>ទិញសរុប ({st?.count ?? 0})</div>
-                        <div className="text-xs font-bold" style={{ color: C.ink }}>{fmtCurrency(st?.spent ?? 0, "KHR")}</div>
+                        <div className="text-xs font-bold" style={{ color: C.ink }}>{fmtTotals(st?.spent ?? emptyTotals())}</div>
                       </div>
-                      <button disabled={!st?.debt} onClick={() => showVendorDebts(v.id)} className="rounded-xl px-2.5 py-1.5 text-left flex items-center justify-between disabled:cursor-default" style={{ background: st?.debt ? tint(C.goldDeep, 12) : C.bgAlt }}>
+                      <button disabled={!st || totalsIsZero(st.debt)} onClick={() => showVendorDebts(v.id)} className="rounded-xl px-2.5 py-1.5 text-left flex items-center justify-between disabled:cursor-default" style={{ background: st && !totalsIsZero(st.debt) ? tint(C.goldDeep, 12) : C.bgAlt }}>
                         <div>
                           <div className="text-[10px]" style={{ color: C.inkSoft }}>នៅជំពាក់ ({st?.debtCount ?? 0})</div>
-                          <div className="text-xs font-bold" style={{ color: st?.debt ? C.goldDeep : C.greenMid }}>{fmtCurrency(st?.debt ?? 0, "KHR")}</div>
+                          <div className="text-xs font-bold" style={{ color: st && !totalsIsZero(st.debt) ? C.goldDeep : C.greenMid }}>{fmtTotals(st?.debt ?? emptyTotals())}</div>
                         </div>
-                        {!!st?.debt && <ChevronRight size={14} color={C.goldDeep} />}
+                        {!!st && !totalsIsZero(st.debt) && <ChevronRight size={14} color={C.goldDeep} />}
                       </button>
                     </div>
-                    {!!st?.debt && (
+                    {!!st && !totalsIsZero(st.debt) && (
                       <button onClick={() => openReceipt(v.id, { mode: "statement" })} className="w-full flex items-center justify-center gap-1.5 rounded-xl py-1.5 mt-2 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}>
                         <Printer size={12} /> ព្រីនរបាយការណ៍បំណុល
                       </button>
@@ -489,7 +494,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                 <Printer size={16} color={C.greenMid} />
                 <div className="flex-1 min-w-0">
                   <div className="text-xs font-semibold truncate" style={{ color: C.ink }}>{g.name}</div>
-                  <div className="text-[10.5px]" style={{ color: C.inkSoft }}>{g.ids.length} ធាតុ · {fmtCurrency(g.totalKhr, "KHR")}</div>
+                  <div className="text-[10.5px]" style={{ color: C.inkSoft }}>{g.ids.length} ធាតុ · {fmtTotals(g.total)}</div>
                 </div>
                 <ChevronRight size={14} color={C.inkSoft} />
               </button>
@@ -514,7 +519,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
             })}
             <div className="flex items-center justify-between px-3 py-2.5" style={{ background: C.bgAlt }}>
               <span className="text-xs font-semibold" style={{ color: C.ink }}>សរុប</span>
-              <b className="text-sm" style={{ color: C.green }}>{fmtCurrency(selectedTotalKhr, "KHR")}</b>
+              <b className="text-sm" style={{ color: C.green }}>{fmtTotals(selectedTotal)}</b>
             </div>
           </div>
           <div className="flex gap-2">

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { C, tint, R, SHADOW } from "@/lib/tokens";
+import { fmtCurrency, type Totals } from "@/lib/currency";
 
 export function Badge({ label, color, size = "sm" }: { label?: string; color: string; size?: "sm" | "md" }) {
   return (
@@ -13,7 +14,7 @@ export function Badge({ label, color, size = "sm" }: { label?: string; color: st
   );
 }
 
-export function StatCard({ label, value, sub, accent, icon: Icon, onClick }: { label: string; value: string | number; sub?: string; accent?: string; icon?: LucideIcon; onClick?: () => void }) {
+export function StatCard({ label, value, sub, accent, icon: Icon, onClick }: { label: string; value: ReactNode; sub?: string; accent?: string; icon?: LucideIcon; onClick?: () => void }) {
   const tone = accent || C.green;
   const Tag = onClick ? "button" : "div";
   return (
@@ -86,4 +87,14 @@ export function FilterChip({ active, onClick, label, color }: { active: boolean;
       {label}
     </button>
   );
+}
+
+/** A per-currency total as stacked lines (៛ on top, $ below), so a card
+ * never wraps "៛… + $…" awkwardly. Shows ៛0 when both are empty. */
+export function TotalsLines({ t }: { t: Totals }) {
+  const lines: string[] = [];
+  if (Math.abs(t.KHR) >= 0.5) lines.push(fmtCurrency(t.KHR, "KHR"));
+  if (Math.abs(t.USD) >= 0.005) lines.push(fmtCurrency(t.USD, "USD"));
+  if (lines.length === 0) lines.push(fmtCurrency(0, "KHR"));
+  return <>{lines.map((l, i) => <div key={i} className={i > 0 ? "text-lg" : undefined}>{l}</div>)}</>;
 }
