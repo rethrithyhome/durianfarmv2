@@ -1,5 +1,5 @@
 import { supabase, DEFAULT_FARM_ID } from "@/lib/supabaseClient";
-import { must } from "./_shared";
+import { must, withClientId } from "./_shared";
 import type { Health, Tree } from "@/types/domain";
 
 interface TreeRow {
@@ -22,7 +22,7 @@ export async function listTrees(farmId: string = DEFAULT_FARM_ID): Promise<Tree[
   return (rows as TreeRow[]).map(fromRow);
 }
 export async function createTree(t: Partial<Tree>, farmId: string = DEFAULT_FARM_ID): Promise<Tree> {
-  return fromRow(must(await supabase.from("trees").insert(toRow(t, farmId)).select().single<TreeRow>()));
+  return fromRow(must(await supabase.from("trees").insert(withClientId(toRow(t, farmId), t.id)).select().single<TreeRow>()));
 }
 export async function updateTree(t: Tree, farmId: string = DEFAULT_FARM_ID): Promise<Tree> {
   return fromRow(must(await supabase.from("trees").update(toRow(t, farmId)).eq("id", t.id).select().single<TreeRow>()));

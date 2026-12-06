@@ -22,6 +22,10 @@ applyThemeVars(DEFAULT_THEME, initialDark);
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: 1, staleTime: 30_000 },
+    // Writes handle being offline themselves (useOfflineMutation queues
+    // them in IndexedDB), so never let React Query pause them while the
+    // phone has no signal — that left the save button spinning forever.
+    mutations: { networkMode: "always" },
   },
 });
 

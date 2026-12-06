@@ -1,5 +1,6 @@
 import * as api from "@/api";
-import { listQueue, removeMutation, type QueuedMutation } from "./offlineQueue";
+import { listQueue, removeMutation, saveMutation, type QueuedMutation } from "./offlineQueue";
+import { errorMessage } from "./errors";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Executor = (payload: any) => Promise<unknown>;
@@ -31,12 +32,25 @@ const executors: Record<string, Executor> = {
   "sales:delete": (p) => api.deleteSale(p.id),
 };
 
+function isNetworkError(err: unknown): boolean {
+  if (typeof navigator !== "undefined" && !navigator.onLine) return true;
+  const msg = err instanceof Error ? err.message : String((err as { message?: string })?.message ?? err);
+  return /fetch|network|Load failed|TIMEOUT|timed out/i.test(msg);
+}
+const code = (err: unknown) => (err as { code?: string })?.code;
+
 /**
  * Replays queued offline mutations against Supabase, in the order they
- * were made. Stops at the first failure (keeping it and everything after
- * it queued) so a later retry doesn't apply things out of order.
- * Calls onFlushed(resource) for every resource that had something synced,
- * so the caller knows which React Query caches to invalidate.
+ * were made.
+ * - A network failure stops the run (everything stays queued, in order,
+ *   for the next attempt).
+ * - A create that already reached the server earlier (same id → unique
+ *   violation 23505) counts as done, so nothing is saved twice.
+ * - An update whose row no longer exists (PGRST116) is dropped.
+ * - Any other rejection (e.g. no permission) is recorded on the item and
+ *   the run carries on, so one bad write can't block everything after it.
+ *   Failed items stay in the queue for the person to retry or discard.
+ * Calls onFlushed(resource) for every resource that had something synced.
  */
 export async function flushQueue(onFlushed?: (resource: string) => void): Promise<void> {
   const items: QueuedMutation[] = (await listQueue()).sort((a, b) => a.createdAt - b.createdAt);
@@ -49,8 +63,11 @@ export async function flushQueue(onFlushed?: (resource: string) => void): Promis
       await removeMutation(item.id);
       onFlushed?.(item.resource);
     } catch (err) {
-      console.error("offline sync failed for", key, err);
-      break;
+      if (item.action === "create" && code(err) === "23505") { await removeMutation(item.id); onFlushed?.(item.resource); continue; }
+      if (item.action === "update" && code(err) === "PGRST116") { await removeMutation(item.id); onFlushed?.(item.resource); continue; }
+      if (isNetworkError(err)) break;
+      console.error("offline sync rejected for", key, err);
+      await saveMutation({ ...item, error: errorMessage(err), attempts: (item.attempts ?? 0) + 1 });
     }
   }
 }
