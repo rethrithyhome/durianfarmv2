@@ -1,5 +1,5 @@
 import { supabase, DEFAULT_FARM_ID } from "@/lib/supabaseClient";
-import { must } from "./_shared";
+import { must, withClientId } from "./_shared";
 import type { Currency, DailyRateMode, Gender, Status, WageType, Worker } from "@/types/domain";
 
 interface WorkerRow {
@@ -41,7 +41,7 @@ export async function listWorkers(farmId: string = DEFAULT_FARM_ID): Promise<Wor
   } as WorkerRow));
 }
 export async function createWorker(w: Partial<Worker>, farmId: string = DEFAULT_FARM_ID): Promise<Worker> {
-  return fromRow(must(await supabase.from("workers").insert(toRow(w, farmId)).select().single<WorkerRow>()));
+  return fromRow(must(await supabase.from("workers").insert(withClientId(toRow(w, farmId), w.id)).select().single<WorkerRow>()));
 }
 export async function updateWorker(w: Worker, farmId: string = DEFAULT_FARM_ID): Promise<Worker> {
   return fromRow(must(await supabase.from("workers").update(toRow(w, farmId)).eq("id", w.id).select().single<WorkerRow>()));

@@ -60,9 +60,9 @@ export default defineConfig({
             if (id.includes("react-router") || id.includes("/react/") || id.includes("/react-dom/")) return "vendor-react";
             if (id.includes("@tanstack")) return "vendor-query";
             if (id.includes("@supabase")) return "vendor-supabase";
-            if (id.includes("recharts")) return "vendor-charts";
+            // recharts / leaflet are left to the bundler so they stay in
+            // the lazily loaded chunks of the screens that use them.
             if (id.includes("lucide-react")) return "vendor-icons";
-            if (id.includes("leaflet")) return "vendor-leaflet";
           }
         },
       },

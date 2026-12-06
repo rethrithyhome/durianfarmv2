@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
@@ -7,33 +7,38 @@ import { useOnlineSync } from "@/hooks/useOnlineSync";
 import { LoginPage } from "@/pages/LoginPage";
 import { PendingApprovalPage } from "@/pages/PendingApprovalPage";
 import { HomePage } from "@/pages/HomePage";
-import { WorkersPage } from "@/pages/WorkersPage";
-import { PayrollPage } from "@/pages/PayrollPage";
-import { TreesPage } from "@/pages/TreesPage";
-import { TreeDetailPage } from "@/pages/TreeDetailPage";
-import { ExpensesPage } from "@/pages/ExpensesPage";
-import { SalesPage } from "@/pages/SalesPage";
-import { SettingsPage } from "@/pages/SettingsPage";
-import { PrintQRPage } from "@/pages/PrintQRPage";
-import { ReportPage } from "@/pages/ReportPage";
-import { AuditLogPage } from "@/pages/AuditLogPage";
-import { PayrollReportPage } from "@/pages/PayrollReportPage";
-import { ExpenseReportPage } from "@/pages/ExpenseReportPage";
-import { VendorReceiptPage } from "@/pages/VendorReceiptPage";
-import { WorkerReportPage } from "@/pages/WorkerReportPage";
-import { TreeReportPage } from "@/pages/TreeReportPage";
-import { TreeMapPage } from "@/pages/TreeMapPage";
-import { BatchesPage } from "@/pages/BatchesPage";
-import { PublicTracePage } from "@/pages/PublicTracePage";
 import { DurianMark } from "@/components/ui/DurianMark";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { SheetModal } from "@/components/ui/SheetModal";
 import { C, R, SHADOW, tint } from "@/lib/tokens";
 import { APP_TABS, getVisibleTabs, roleInfo } from "@/lib/permissions";
-import { LogOut, WifiOff, MoreHorizontal } from "lucide-react";
+import { LogOut, MoreHorizontal } from "lucide-react";
 import * as api from "@/api";
 import type { FarmSettings, Role, TabKey } from "@/types/domain";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { SkeletonList } from "@/components/ui/Skeleton";
+import { SyncStatus } from "@/components/layout/SyncStatus";
+
+// Pages load on first visit, so opening the app only downloads the home
+// screen (charts, maps and PDF tools come later, when needed).
+const WorkersPage = lazy(() => import("@/pages/WorkersPage").then((m) => ({ default: m.WorkersPage })));
+const PayrollPage = lazy(() => import("@/pages/PayrollPage").then((m) => ({ default: m.PayrollPage })));
+const TreesPage = lazy(() => import("@/pages/TreesPage").then((m) => ({ default: m.TreesPage })));
+const TreeDetailPage = lazy(() => import("@/pages/TreeDetailPage").then((m) => ({ default: m.TreeDetailPage })));
+const ExpensesPage = lazy(() => import("@/pages/ExpensesPage").then((m) => ({ default: m.ExpensesPage })));
+const SalesPage = lazy(() => import("@/pages/SalesPage").then((m) => ({ default: m.SalesPage })));
+const SettingsPage = lazy(() => import("@/pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const PrintQRPage = lazy(() => import("@/pages/PrintQRPage").then((m) => ({ default: m.PrintQRPage })));
+const ReportPage = lazy(() => import("@/pages/ReportPage").then((m) => ({ default: m.ReportPage })));
+const AuditLogPage = lazy(() => import("@/pages/AuditLogPage").then((m) => ({ default: m.AuditLogPage })));
+const PayrollReportPage = lazy(() => import("@/pages/PayrollReportPage").then((m) => ({ default: m.PayrollReportPage })));
+const ExpenseReportPage = lazy(() => import("@/pages/ExpenseReportPage").then((m) => ({ default: m.ExpenseReportPage })));
+const VendorReceiptPage = lazy(() => import("@/pages/VendorReceiptPage").then((m) => ({ default: m.VendorReceiptPage })));
+const WorkerReportPage = lazy(() => import("@/pages/WorkerReportPage").then((m) => ({ default: m.WorkerReportPage })));
+const TreeReportPage = lazy(() => import("@/pages/TreeReportPage").then((m) => ({ default: m.TreeReportPage })));
+const TreeMapPage = lazy(() => import("@/pages/TreeMapPage").then((m) => ({ default: m.TreeMapPage })));
+const BatchesPage = lazy(() => import("@/pages/BatchesPage").then((m) => ({ default: m.BatchesPage })));
+const PublicTracePage = lazy(() => import("@/pages/PublicTracePage").then((m) => ({ default: m.PublicTracePage })));
 
 function LoadingScreen() {
   return (
@@ -115,7 +120,7 @@ function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings[
   );
 }
 
-function MobileHeader({ farm, role, profile, online, pending }: { farm: FarmSettings; role: Role; profile: NonNullable<ReturnType<typeof useAuth>["profile"]>; online: boolean; pending: number }) {
+function MobileHeader({ farm, role, profile, sync }: { farm: FarmSettings; role: Role; profile: NonNullable<ReturnType<typeof useAuth>["profile"]>; sync: ReturnType<typeof useOnlineSync> }) {
   const confirm = useConfirm();
   return (
     <div className="sticky top-0 z-30 px-4 pt-4 pb-3 no-print lg:hidden" style={{ background: `color-mix(in srgb, ${C.bg} 86%, transparent)`, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}>
@@ -126,16 +131,7 @@ function MobileHeader({ farm, role, profile, online, pending }: { farm: FarmSett
             <div className="font-extrabold text-[15px] leading-tight" style={{ color: C.green }}>{farm.farmName}</div>
             <div className="text-[11px] flex items-center gap-1.5" style={{ color: C.inkSoft }}>
               {roleInfo(role).label} · {profile.name}
-              {!online && (
-                <span className="flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-semibold" style={{ background: `color-mix(in srgb, ${C.goldDeep} 14%, transparent)`, color: C.goldDeep }}>
-                  <WifiOff size={9} /> គ្មានអ៊ីនធឺណិត{pending > 0 ? ` · ${pending}` : ""}
-                </span>
-              )}
-              {online && pending > 0 && (
-                <span className="flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-semibold" style={{ background: `color-mix(in srgb, ${C.greenMid} 14%, transparent)`, color: C.greenMid }}>
-                  កំពុងបញ្ជូន {pending}...
-                </span>
-              )}
+              <SyncStatus sync={sync} />
             </div>
           </div>
         </div>
@@ -173,7 +169,8 @@ function RestorePendingRedirect() {
 function AuthedShell() {
   const { profile } = useAuth();
   const farmQuery = useFarmSettings(true);
-  const { online, pending } = useOnlineSync();
+  const sync = useOnlineSync();
+  const { online, pending } = sync;
   const location = useLocation();
 
   if (farmQuery.isLoading || !farmQuery.data || !profile) return <LoadingScreen />;
@@ -187,11 +184,12 @@ function AuthedShell() {
         <Sidebar role={role} visibility={farm.visibility} farm={farm} profile={profile} online={online} pending={pending} />
 
         <div className="flex-1 min-w-0 flex flex-col">
-          <MobileHeader farm={farm} role={role} profile={profile} online={online} pending={pending} />
+          <MobileHeader farm={farm} role={role} profile={profile} sync={sync} />
           <DesktopTopBar />
 
           <main className="flex-1 px-4 lg:px-8 py-1 lg:py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 rise" key={location.pathname}>
             <div className="max-w-6xl mx-auto">
+              <Suspense fallback={<SkeletonList count={5} />}>
               <Routes>
                 <Route path="/" element={<HomePage role={role} />} />
                 <Route path="/workers" element={<WorkersPage role={role} farm={farm} />} />
@@ -213,6 +211,7 @@ function AuthedShell() {
                 <Route path="/batches" element={<BatchesPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              </Suspense>
             </div>
           </main>
         </div>
@@ -232,10 +231,12 @@ export default function App() {
   if (window.location.pathname.startsWith("/trace/")) {
     return (
       <BrowserRouter>
-        <Routes>
-          <Route path="/trace/:code" element={<PublicTracePage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/trace/:code" element={<PublicTracePage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     );
   }

@@ -1,5 +1,5 @@
 import { supabase, DEFAULT_FARM_ID } from "@/lib/supabaseClient";
-import { must } from "./_shared";
+import { must, withClientId } from "./_shared";
 import type { Currency, Expense, ExpenseCategory } from "@/types/domain";
 
 interface ExpenseRow {
@@ -32,7 +32,7 @@ export async function listExpenses(farmId: string = DEFAULT_FARM_ID): Promise<Ex
   return (rows as ExpenseRow[]).map(fromRow);
 }
 export async function createExpense(e: Partial<Expense>, farmId: string = DEFAULT_FARM_ID): Promise<Expense> {
-  return fromRow(must(await supabase.from("expenses").insert(toRow(e, farmId)).select().single<ExpenseRow>()));
+  return fromRow(must(await supabase.from("expenses").insert(withClientId(toRow(e, farmId), e.id)).select().single<ExpenseRow>()));
 }
 export async function updateExpense(e: Expense, farmId: string = DEFAULT_FARM_ID): Promise<Expense> {
   return fromRow(must(await supabase.from("expenses").update(toRow(e, farmId)).eq("id", e.id).select().single<ExpenseRow>()));

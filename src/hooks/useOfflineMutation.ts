@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { enqueueMutation, type MutationAction } from "@/lib/offlineQueue";
-import { uid } from "@/lib/format";
+import { uuid } from "@/lib/format";
 
 // If a real network round-trip hasn't finished in this long, treat it as
 // failed rather than let the UI hang — a weak/degrading signal in the
@@ -50,8 +50,11 @@ async function runOrQueue<T>(resource: string, action: MutationAction, payload: 
 
 interface WithId { id: string }
 
-/** Create — on network failure, queues the write and adds an optimistic
- * temp row to the cache (replaced with the real row once synced). */
+/** Create — the row's id is generated here, before the first attempt, so
+ * a write that reached the server but timed out on the way back (and is
+ * then queued and replayed) can't be saved twice. On network failure the
+ * write is queued and the row shown right away with its final id, so it
+ * can be edited or deleted before it has synced. */
 export function useCreateResource<T extends Partial<WithId>>(
   resource: string,
   queryKey: QueryKey,
@@ -59,8 +62,10 @@ export function useCreateResource<T extends Partial<WithId>>(
 ) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (payload: Partial<T>): Promise<T & WithId> =>
-      runOrQueue(resource, "create", payload, () => apiFn(payload), () => ({ ...(payload as T), id: `temp-${uid()}` } as T & WithId)),
+    mutationFn: (input: Partial<T>): Promise<T & WithId> => {
+      const payload = { ...input, id: input.id || uuid() } as Partial<T>;
+      return runOrQueue(resource, "create", payload, () => apiFn(payload), () => payload as T & WithId);
+    },
     onSuccess: (row) => {
       qc.setQueryData<(T & WithId)[]>(queryKey, (prev) => [row, ...(prev ?? [])]);
     },

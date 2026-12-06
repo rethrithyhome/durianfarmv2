@@ -1,5 +1,5 @@
 import { supabase, DEFAULT_FARM_ID } from "@/lib/supabaseClient";
-import { must } from "./_shared";
+import { must, withClientId } from "./_shared";
 import type { Currency, Customer, Sale, SaleLocation, SaleType } from "@/types/domain";
 
 /* ---------------- SALE LOCATIONS ---------------- */
@@ -12,7 +12,7 @@ export async function listLocations(farmId: string = DEFAULT_FARM_ID): Promise<S
   return (rows as LocationRow[]).map(locFromRow);
 }
 export async function createLocation(l: Partial<SaleLocation>, farmId: string = DEFAULT_FARM_ID): Promise<SaleLocation> {
-  return locFromRow(must(await supabase.from("sale_locations").insert(locToRow(l, farmId)).select().single<LocationRow>()));
+  return locFromRow(must(await supabase.from("sale_locations").insert(withClientId(locToRow(l, farmId), l.id)).select().single<LocationRow>()));
 }
 export async function updateLocation(l: SaleLocation, farmId: string = DEFAULT_FARM_ID): Promise<SaleLocation> {
   return locFromRow(must(await supabase.from("sale_locations").update(locToRow(l, farmId)).eq("id", l.id).select().single<LocationRow>()));
@@ -31,7 +31,7 @@ export async function listCustomers(farmId: string = DEFAULT_FARM_ID): Promise<C
   return (rows as CustomerRow[]).map(custFromRow);
 }
 export async function createCustomer(c: Partial<Customer>, farmId: string = DEFAULT_FARM_ID): Promise<Customer> {
-  return custFromRow(must(await supabase.from("customers").insert(custToRow(c, farmId)).select().single<CustomerRow>()));
+  return custFromRow(must(await supabase.from("customers").insert(withClientId(custToRow(c, farmId), c.id)).select().single<CustomerRow>()));
 }
 export async function updateCustomer(c: Customer, farmId: string = DEFAULT_FARM_ID): Promise<Customer> {
   return custFromRow(must(await supabase.from("customers").update(custToRow(c, farmId)).eq("id", c.id).select().single<CustomerRow>()));
@@ -64,7 +64,7 @@ export async function listSales(farmId: string = DEFAULT_FARM_ID): Promise<Sale[
   return (rows as SaleRow[]).map(saleFromRow);
 }
 export async function createSale(s: Partial<Sale>, farmId: string = DEFAULT_FARM_ID): Promise<Sale> {
-  return saleFromRow(must(await supabase.from("sales").insert(saleToRow(s, farmId)).select().single<SaleRow>()));
+  return saleFromRow(must(await supabase.from("sales").insert(withClientId(saleToRow(s, farmId), s.id)).select().single<SaleRow>()));
 }
 export async function updateSale(s: Sale, farmId: string = DEFAULT_FARM_ID): Promise<Sale> {
   return saleFromRow(must(await supabase.from("sales").update(saleToRow(s, farmId)).eq("id", s.id).select().single<SaleRow>()));

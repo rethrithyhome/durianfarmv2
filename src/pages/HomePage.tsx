@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { AlertTriangle, TreePine, Package, TrendingDown, TrendingUp, DollarSign, Store, Wallet, Receipt, History, Plus, Pencil, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -19,7 +19,7 @@ import { cycleFor, cycleWorkedFraction } from "@/lib/payroll";
 import { C, tint } from "@/lib/tokens";
 import { StatCard, Badge, TotalsLines } from "@/components/ui/primitives";
 import { SkeletonStatGrid, SkeletonBlock } from "@/components/ui/Skeleton";
-import { YearlyComparisonChart } from "@/components/home/YearlyComparisonChart";
+const YearlyComparisonChart = lazy(() => import("@/components/home/YearlyComparisonChart").then((m) => ({ default: m.YearlyComparisonChart })));
 import { InstallAppCard } from "@/components/ui/InstallApp";
 import type { Role } from "@/types/domain";
 
@@ -163,7 +163,7 @@ export function HomePage({ role }: { role: Role }) {
       )}
 
       {(showFarm || showSales) && (
-        <YearlyComparisonChart events={events} sales={sales} expenses={expenses} showYield={showFarm} showMoney={can(role, "farm") && showSales} thisYear={thisYear} />
+        <Suspense fallback={<div style={{ height: 260 }} />}><YearlyComparisonChart events={events} sales={sales} expenses={expenses} showYield={showFarm} showMoney={can(role, "farm") && showSales} thisYear={thisYear} /></Suspense>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

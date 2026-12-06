@@ -1,5 +1,5 @@
 import { supabase, DEFAULT_FARM_ID } from "@/lib/supabaseClient";
-import { must } from "./_shared";
+import { must, withClientId } from "./_shared";
 import type { CareLog, CareType, YieldCycle, YieldEvent, YieldEventType } from "@/types/domain";
 
 /* ---------------- CARE LOGS ---------------- */
@@ -12,7 +12,7 @@ export async function listCareLogs(farmId: string = DEFAULT_FARM_ID): Promise<Ca
   return (rows as CareRow[]).map(careFromRow);
 }
 export async function createCareLog(c: Partial<CareLog>, farmId: string = DEFAULT_FARM_ID): Promise<CareLog> {
-  return careFromRow(must(await supabase.from("care_logs").insert(careToRow(c, farmId)).select().single<CareRow>()));
+  return careFromRow(must(await supabase.from("care_logs").insert(withClientId(careToRow(c, farmId), c.id)).select().single<CareRow>()));
 }
 export async function deleteCareLog(id: string): Promise<void> {
   must(await supabase.from("care_logs").delete().eq("id", id));
@@ -28,7 +28,7 @@ export async function listCycles(farmId: string = DEFAULT_FARM_ID): Promise<Yiel
   return (rows as CycleRow[]).map(cycleFromRow);
 }
 export async function createCycle(cy: Partial<YieldCycle>, farmId: string = DEFAULT_FARM_ID): Promise<YieldCycle> {
-  return cycleFromRow(must(await supabase.from("yield_cycles").insert(cycleToRow(cy, farmId)).select().single<CycleRow>()));
+  return cycleFromRow(must(await supabase.from("yield_cycles").insert(withClientId(cycleToRow(cy, farmId), cy.id)).select().single<CycleRow>()));
 }
 export async function deleteCycle(id: string): Promise<void> {
   must(await supabase.from("yield_cycles").delete().eq("id", id));
@@ -50,7 +50,7 @@ export async function listEvents(farmId: string = DEFAULT_FARM_ID): Promise<Yiel
   return (rows as EventRow[]).map(eventFromRow);
 }
 export async function createEvent(ev: Partial<YieldEvent>, farmId: string = DEFAULT_FARM_ID): Promise<YieldEvent> {
-  return eventFromRow(must(await supabase.from("yield_events").insert(eventToRow(ev, farmId)).select().single<EventRow>()));
+  return eventFromRow(must(await supabase.from("yield_events").insert(withClientId(eventToRow(ev, farmId), ev.id)).select().single<EventRow>()));
 }
 export async function deleteEvent(id: string): Promise<void> {
   must(await supabase.from("yield_events").delete().eq("id", id));

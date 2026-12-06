@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Building2, Palette, Coins, Users as UsersIcon, Eye, FileText, Printer, History,
   KeyRound, AlertTriangle, LogOut, ChevronRight, ArrowLeft, Map, Bell, Smartphone,
-  type LucideIcon,
+  DatabaseBackup, type LucideIcon,
 } from "lucide-react";
 import * as api from "@/api";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,6 +15,7 @@ import { CurrencySection } from "@/components/settings/CurrencySection";
 import { UsersSection } from "@/components/settings/UsersSection";
 import { VisibilitySection } from "@/components/settings/VisibilitySection";
 import { DangerSection } from "@/components/settings/DangerSection";
+import { BackupSection } from "@/components/settings/BackupSection";
 import { ThemePicker } from "@/components/settings/ThemePicker";
 import { DarkModeToggle } from "@/components/settings/DarkModeToggle";
 import { PasswordCard } from "@/components/settings/PasswordCard";
@@ -24,7 +25,7 @@ import { InstallAppCard } from "@/components/ui/InstallApp";
 import type { FarmSettings, Role } from "@/types/domain";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 
-type SectionKey = "install" | "farm" | "theme" | "currency" | "users" | "visibility" | "plots" | "password" | "notifications" | "reports" | "danger";
+type SectionKey = "backup" | "install" | "farm" | "theme" | "currency" | "users" | "visibility" | "plots" | "password" | "notifications" | "reports" | "danger";
 
 interface SectionDef {
   key: SectionKey;
@@ -53,6 +54,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
     { key: "password", label: "ពាក្យសម្ងាត់របស់ខ្ញុំ", desc: "ប្តូរដោយខ្លួនឯង", icon: KeyRound, show: true },
     { key: "notifications", label: "ការជូនដំណឹង", desc: "ជូនដំណឹងការងារថ្មីៗ", icon: Bell, show: false }, // only fed by tasks, which were removed
     { key: "reports", label: "របាយការណ៍ទាំងអស់", desc: "ព្រីន, CSV, ប្រវត្តិកែប្រែ", icon: FileText, show: can(role, "viewReports") || can(role, "viewUsers") },
+    { key: "backup", label: "បម្រុងទុកទិន្នន័យ (Backup)", desc: "ទាញយកទិន្នន័យទាំងអស់ជា Excel", icon: DatabaseBackup, show: can(role, "resetData") },
     { key: "danger", label: "តំបន់គ្រោះថ្នាក់", desc: "លុបទិន្នន័យទាំងអស់", icon: AlertTriangle, show: can(role, "resetData"), tone: C.red },
   ];
   const sections = allSections.filter((s) => s.show);
@@ -86,6 +88,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
         {open === "password" && <PasswordCard />}
         {open === "notifications" && <NotificationSettings />}
         {open === "reports" && <ReportsHub role={role} />}
+        {open === "backup" && <BackupSection />}
         {open === "danger" && <DangerSection />}
         {open === "plots" && profile && (
           <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
