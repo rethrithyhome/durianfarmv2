@@ -13,6 +13,7 @@ import { fmtCurrency } from "@/lib/currency";
 import { downloadCSV } from "@/lib/csv";
 import { C } from "@/lib/tokens";
 import { SALE_TYPES } from "@/lib/constants";
+import { PdfButton } from "@/components/ui/PdfButton";
 
 export function ReportPage() {
   const navigate = useNavigate();
@@ -60,6 +61,7 @@ export function ReportPage() {
         <div className="flex items-center gap-2">
           <button onClick={() => downloadCSV(`customers-${thisYear}.csv`, [["អតិថិជន", "ប្រភេទ", "ចំនួនផ្លែ", "ចំណូល"], ...topCustomers.map((cu) => [cu.name, SALE_TYPES.find((t) => t.key === cu.type)?.label ?? "", cu.qty, cu.revenue])])} className="rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV អតិថិជន</button>
           <button onClick={() => downloadCSV(`expenses-${thisYear}.csv`, [["កាលបរិច្ឆេទ", "ប្រភេទ", "ចំនួន (៛)", "ស្ថានភាព", "អ្នកលក់/ដេប៉ូ", "លេខវិក័យបត្រ", "កំណត់ចំណាំ"], ...yearExpenses.map((e) => [e.date, cats.label(e.category), Math.round(e.amountKhr), e.paid ? "បង់រួច" : "ជំពាក់", e.vendor ?? "", e.invoiceNo ?? "", e.note ?? ""])])} className="rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV ចំណាយ</button>
+          <PdfButton filename={"farm-report"} />
           <button onClick={() => window.print()} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Printer size={13} /> បោះពុម្ព</button>
         </div>
       </div>

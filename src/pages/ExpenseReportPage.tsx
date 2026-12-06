@@ -11,6 +11,7 @@ import { downloadCSV } from "@/lib/csv";
 import { C } from "@/lib/tokens";
 import { PrintHeader, PrintFooter } from "@/components/ui/PrintLayout";
 import { inputCls, inputStyle } from "@/components/ui/primitives";
+import { PdfButton } from "@/components/ui/PdfButton";
 
 export function ExpenseReportPage() {
   const navigate = useNavigate();
@@ -99,6 +100,7 @@ export function ExpenseReportPage() {
           <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
           <div className="flex items-center gap-2">
             <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
+            <PdfButton filename={`expenses-${start}_${end}`} dated={false} />
             <button onClick={() => window.print()} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Printer size={13} /> បោះពុម្ព</button>
           </div>
         </div>

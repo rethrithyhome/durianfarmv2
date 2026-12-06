@@ -2,26 +2,14 @@ export type JsQRFn = (data: Uint8ClampedArray, width: number, height: number) =>
 
 let jsQRPromise: Promise<JsQRFn> | null = null;
 
-/** Lazily loads the jsQR decoder from a CDN so it's not in the main bundle
- * (most sessions never open the scanner) and stays cached across scans. */
+/** Lazily loads the bundled jsQR decoder (its own chunk, so it's not in
+ * the main bundle). Bundled rather than fetched from a CDN so scanning
+ * keeps working offline in the field once the app has been opened once. */
 export function loadJsQR(): Promise<JsQRFn> {
   if (!jsQRPromise) {
-    jsQRPromise = new Promise((resolve, reject) => {
-      const w = window as unknown as { jsQR?: JsQRFn };
-      if (w.jsQR) { resolve(w.jsQR); return; }
-      const existing = document.querySelector('script[data-jsqr]');
-      if (existing) {
-        existing.addEventListener("load", () => resolve((window as unknown as { jsQR: JsQRFn }).jsQR));
-        existing.addEventListener("error", reject);
-        return;
-      }
-      const script = document.createElement("script");
-      script.src = "https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.js";
-      script.dataset.jsqr = "1";
-      script.onload = () => resolve((window as unknown as { jsQR: JsQRFn }).jsQR);
-      script.onerror = reject;
-      document.body.appendChild(script);
-    });
+    jsQRPromise = import("jsqr")
+      .then((m) => m.default as unknown as JsQRFn)
+      .catch((err) => { jsQRPromise = null; throw err; });
   }
   return jsQRPromise;
 }
@@ -89,8 +77,11 @@ export function treeDeepLink(treeId: string): string {
   return `${window.location.origin}/trees/${treeId}?scanned=1`;
 }
 
-export function qrImageUrl(value: string, size = 220): string {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&qzone=1&data=${encodeURIComponent(value)}`;
+/** Renders a QR code to a PNG data URL on the device (no network call,
+ * so it works offline and prints reliably). */
+export async function qrDataUrl(value: string, size = 220): Promise<string> {
+  const QR = await import("qrcode");
+  return QR.toDataURL(value, { width: size, margin: 1, errorCorrectionLevel: "M" });
 }
 
 /**

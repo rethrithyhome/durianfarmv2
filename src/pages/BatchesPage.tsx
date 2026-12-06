@@ -7,7 +7,7 @@ import { useTrees } from "@/hooks/useTrees";
 import { useEvents } from "@/hooks/useYield";
 import { useBatches, useCreateBatch, useDeleteBatch } from "@/hooks/useBatches";
 import { traceUrl } from "@/api/batches";
-import { qrImageUrl } from "@/lib/qr";
+import { QrImage } from "@/components/ui/QrImage";
 import { fmtDate } from "@/lib/format";
 import { errorMessage } from "@/lib/errors";
 import { C } from "@/lib/tokens";
@@ -91,7 +91,7 @@ export function BatchesPage() {
       {printBatch && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center" style={{ background: "rgba(0,0,0,0.5)" }} onClick={() => setPrintBatch(null)}>
           <div className="bg-white rounded-2xl p-6 text-center" onClick={(e) => e.stopPropagation()}>
-            <img src={qrImageUrl(traceUrl(printBatch.code), 260)} alt={printBatch.code} className="mx-auto rounded-lg" />
+            <QrImage value={traceUrl(printBatch.code)} size={260} alt={printBatch.code} className="mx-auto rounded-lg" />
             <div className="text-sm font-bold mt-3" style={{ color: C.green }}>{printBatch.code}</div>
             <div className="flex gap-2 mt-4">
               <button onClick={() => setPrintBatch(null)} className="flex-1 rounded-xl py-2 text-xs font-semibold" style={{ background: C.bgAlt, color: C.ink }}>បិទ</button>
