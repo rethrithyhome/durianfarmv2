@@ -44,7 +44,7 @@ export function Sidebar({ role, visibility, farm, profile, online, pending }: Pr
                 `flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? "" : "hover:opacity-80"}`
               }
               style={({ isActive }) => ({
-                background: isActive ? `linear-gradient(135deg, ${C.green}, ${C.greenMid})` : "transparent",
+                background: isActive ? "var(--grad-primary)" : "transparent",
                 color: isActive ? "#fff" : C.ink,
                 borderRadius: R.base,
               })}

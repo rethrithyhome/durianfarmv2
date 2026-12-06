@@ -1,9 +1,12 @@
+import { useEffect } from "react";
 import { Check } from "lucide-react";
-import { THEMES } from "@/lib/theme";
+import { THEMES, ensureFont } from "@/lib/theme";
 import { C, tint } from "@/lib/tokens";
 import { ThemeMark } from "@/components/ui/ThemeMark";
 
 export function ThemePicker({ current, onChange }: { current: string; onChange: (key: string) => void }) {
+  // Load every theme's typeface so each preview shows its real lettering.
+  useEffect(() => { Object.values(THEMES).forEach((t) => ensureFont(t.fontUrl)); }, []);
   return (
     <div className="space-y-2.5">
       <div className="text-[11px]" style={{ color: C.inkSoft }}>
@@ -18,14 +21,15 @@ export function ThemePicker({ current, onChange }: { current: string; onChange: 
               onClick={() => onChange(t.key)}
               className="text-left overflow-hidden"
               style={{
-                background: t.colors.bg,
+                backgroundColor: t.colors.bg,
+                backgroundImage: t.pattern(t.colors, false),
                 border: `2px solid ${active ? t.colors.green : t.colors.line}`,
                 borderRadius: t.radiusLg,
                 boxShadow: active ? t.shadowLg : t.shadow,
               }}
             >
               {/* Preview header — uses the theme's own colors and mark */}
-              <div className="flex items-center gap-2.5 px-3.5 py-3" style={{ background: `linear-gradient(135deg, ${t.colors.green}, ${t.colors.greenMid})` }}>
+              <div className="flex items-center gap-2.5 px-3.5 py-3" style={{ background: t.gradient(t.colors) }}>
                 <ThemeMark style={t.mark} size={30} primary="#fff" accent={t.colors.gold} />
                 <div className="min-w-0 flex-1">
                   <div className="text-[13px] truncate" style={{ color: "#fff", fontFamily: t.font, fontWeight: t.headingWeight }}>{t.label}</div>
@@ -45,7 +49,7 @@ export function ThemePicker({ current, onChange }: { current: string; onChange: 
                   <div className="text-lg leading-tight" style={{ color: t.colors.green, fontFamily: t.font, fontWeight: t.headingWeight }}>128</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="px-2.5 py-1 text-[10px]" style={{ background: `linear-gradient(135deg, ${t.colors.green}, ${t.colors.greenMid})`, color: "#fff", borderRadius: t.radius, fontFamily: t.font, fontWeight: 700 }}>
+                  <div className="px-2.5 py-1 text-[10px]" style={{ background: t.gradient(t.colors), color: "#fff", borderRadius: t.radius, fontFamily: t.font, fontWeight: 700 }}>
                     រក្សាទុក
                   </div>
                   <div className="px-2.5 py-1 text-[10px]" style={{ background: tint(t.colors.gold, 30), color: t.colors.goldDeep, borderRadius: t.radius, fontFamily: t.font }}>

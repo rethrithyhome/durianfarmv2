@@ -72,7 +72,7 @@ function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings[
     <>
       <div className="fixed bottom-0 left-0 right-0 z-30 flex justify-center no-print lg:hidden">
         <div className="w-full max-w-md px-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-          <div className="flex items-center justify-between px-1 py-1.5" style={{ background: `linear-gradient(135deg, ${C.green}, ${C.greenMid})`, borderRadius: R.lg, boxShadow: SHADOW.float }}>
+          <div className="flex items-center justify-between px-1 py-1.5" style={{ background: "var(--grad-primary)", borderRadius: R.lg, boxShadow: SHADOW.float }}>
             {primary.map((it) => {
               const Icon = it.icon;
               const activeItem = currentTab === it.key || (it.key === "home" && location.pathname === "/");
@@ -118,7 +118,7 @@ function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings[
 function MobileHeader({ farm, role, profile, online, pending }: { farm: FarmSettings; role: Role; profile: NonNullable<ReturnType<typeof useAuth>["profile"]>; online: boolean; pending: number }) {
   const confirm = useConfirm();
   return (
-    <div className="sticky top-0 z-30 px-4 pt-4 pb-3 no-print lg:hidden" style={{ background: C.bg }}>
+    <div className="sticky top-0 z-30 px-4 pt-4 pb-3 no-print lg:hidden" style={{ background: `color-mix(in srgb, ${C.bg} 86%, transparent)`, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           {farm.logo ? <img src={farm.logo} alt="logo" className="w-[34px] h-[34px] rounded-full object-cover" style={{ border: `1px solid ${C.line}` }} /> : <DurianMark size={34} />}
@@ -182,7 +182,7 @@ function AuthedShell() {
 
   return (
     <ThemeProvider theme={farm.theme}>
-      <div className="min-h-screen flex" style={{ background: C.bg }}>
+      <div className="min-h-screen flex" style={{ backgroundColor: C.bg, backgroundImage: "var(--bg-pattern)", backgroundAttachment: "fixed" }}>
         <RestorePendingRedirect />
         <Sidebar role={role} visibility={farm.visibility} farm={farm} profile={profile} online={online} pending={pending} />
 

@@ -256,7 +256,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
         <>
           {can(role, "addExpense") && (
             <div className="flex items-stretch gap-2 mb-3">
-              <button onClick={() => setModal({ mode: "add" })} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold" style={{ background: `linear-gradient(135deg, ${C.green}, ${C.greenMid})`, color: "#fff", boxShadow: "var(--shadow-float)" }}>
+              <button onClick={() => setModal({ mode: "add" })} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold" style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: "var(--shadow-float)" }}>
                 <Plus size={18} strokeWidth={2.5} /> ចំណាយថ្មី
               </button>
               {can(role, "editExpense") && (

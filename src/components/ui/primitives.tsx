@@ -55,7 +55,7 @@ export function PrimaryButton({ children, onClick, full, danger, disabled }: { c
       disabled={disabled}
       className={`${full ? "w-full" : ""} px-4 py-2.5 text-sm flex items-center justify-center gap-1.5 disabled:opacity-60`}
       style={{
-        background: danger ? C.red : `linear-gradient(135deg, ${C.green}, ${C.greenMid})`,
+        background: danger ? C.red : "var(--grad-primary)",
         color: "#fff",
         fontWeight: 700,
         borderRadius: R.base,
