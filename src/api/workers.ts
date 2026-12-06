@@ -29,7 +29,16 @@ const toRow = (w: Partial<Worker>, farmId: string) => ({
 
 export async function listWorkers(farmId: string = DEFAULT_FARM_ID): Promise<Worker[]> {
   const rows = must(await supabase.from("workers").select("*").eq("farm_id", farmId).order("created_at", { ascending: false }));
-  return (rows as WorkerRow[]).map(fromRow);
+  if ((rows as WorkerRow[]).length > 0) return (rows as WorkerRow[]).map(fromRow);
+  // Team leads / skilled workers can't read the workers table (it holds
+  // wages and ID documents); they get a basic list — names and plots,
+  // no wage/phone/ID — so they can log their crew's hours.
+  const crew = await supabase.rpc("crew_workers");
+  if (crew.error || !crew.data) return [];
+  return (crew.data as Partial<WorkerRow>[]).map((r) => fromRow({
+    phone: null, notes: null, wage_rate: 0, wage_currency: "KHR", start_date: null, gender: null,
+    birth_date: null, id_doc_url: null, id_doc_name: null, ...r,
+  } as WorkerRow));
 }
 export async function createWorker(w: Partial<Worker>, farmId: string = DEFAULT_FARM_ID): Promise<Worker> {
   return fromRow(must(await supabase.from("workers").insert(toRow(w, farmId)).select().single<WorkerRow>()));
