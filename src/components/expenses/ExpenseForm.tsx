@@ -32,6 +32,7 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
   const [date, setDate] = useState(initial?.date ?? todayISO());
   const [paid, setPaid] = useState(initial?.paid ?? true);
   const [vendorId, setVendorId] = useState(initial?.vendorId ?? "");
+  const [dueDate, setDueDate] = useState(initial?.dueDate ?? "");
   const [invoiceNo, setInvoiceNo] = useState(initial?.invoiceNo ?? "");
   const [receiptUrl, setReceiptUrl] = useState<string | null>(initial?.receiptUrl ?? null);
   const [receiptName, setReceiptName] = useState<string | null>(initial?.receiptName ?? null);
@@ -61,6 +62,7 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
         amountKhr: toKhr(numeric, currency, exchangeRate),
         exchangeRate,
         date, paid, paidDate: paid ? (initial?.paidDate ?? date) : null,
+        dueDate: paid ? null : dueDate || null,
         vendorId: vendorId || null,
         vendor: vendor?.name ?? (vendorId ? initial?.vendor ?? null : null),
         invoiceNo: invoiceNo.trim() || null,
@@ -124,6 +126,11 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
           <div className="text-[10.5px] mt-1" style={{ color: C.inkSoft }}>ឈ្មោះចាស់៖ {initial.vendor}</div>
         )}
       </Field>
+      {!paid && (
+        <Field label="ថ្ងៃត្រូវបង់ដេប៉ូ (ស្រេចចិត្ត — ដើម្បីរំលឹក)">
+          <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={inputCls} style={inputStyle} />
+        </Field>
+      )}
       <Field label="លេខវិក័យបត្រ (ស្រេចចិត្ត)">
         <input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} placeholder="ឧ. INV-00123" className={inputCls} style={inputStyle} />
       </Field>

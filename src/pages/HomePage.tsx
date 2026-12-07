@@ -12,6 +12,9 @@ import { useWorkLogs, usePayrollPayments } from "@/hooks/usePayroll";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useCategoryOptions } from "@/hooks/useVendors";
 import { MonthlyProfitCard } from "@/components/home/MonthlyProfitCard";
+import { DebtRemindersCard } from "@/components/home/DebtRemindersCard";
+import { useCustomers } from "@/hooks/useSales";
+import { useVendors } from "@/hooks/useVendors";
 import { useAuditLogs } from "@/hooks/useAudit";
 import { AUDIT_TABLE_LABELS, AUDIT_ACTION_LABELS, type AuditAction } from "@/api/audit";
 import { can } from "@/lib/permissions";
@@ -58,6 +61,8 @@ export function HomePage({ role }: { role: Role }) {
   const expensesQ = useExpenses(enabled && (showFarm || showSales || showDebt));
   const salesQ = useSales(enabled && showSales);
   const locationsQ = useLocations(enabled && showSales);
+  const customersQ = useCustomers(enabled && showSales);
+  const vendorsQ = useVendors(enabled && showDebt);
   const workLogsQ = useWorkLogs(enabled && showPayroll);
   const paymentsQ = usePayrollPayments(enabled && showPayroll);
   const auditQ = useAuditLogs(enabled && showActivity);
@@ -68,6 +73,8 @@ export function HomePage({ role }: { role: Role }) {
   const careLogs = careQ.data ?? NONE;
   const expenses = expensesQ.data ?? NONE;
   const sales = salesQ.data ?? NONE;
+  const customers = customersQ.data ?? NONE;
+  const vendors = vendorsQ.data ?? NONE;
   const locations = locationsQ.data ?? NONE;
   const workLogs = workLogsQ.data ?? NONE;
   const payments = paymentsQ.data ?? NONE;
@@ -136,6 +143,15 @@ export function HomePage({ role }: { role: Role }) {
       {/* Live operational widgets — payroll owed and debt, so Home
           reflects what actually needs attention right now, not just
           year-to-date farm stats. */}
+      {(showSales || showDebt) && !(showSales && (salesQ.isPending || customersQ.isPending)) && !(showDebt && expensesQ.isPending) && (
+        <DebtRemindersCard
+          sales={sales} customers={customers} expenses={expenses} vendors={vendors}
+          showIn={showSales} showOut={showDebt}
+          onOpenIn={() => navigate("/sales?tab=debts")}
+          onOpenOut={() => navigate("/expenses?tab=settle")}
+        />
+      )}
+
       {(showPayroll || showDebt) && (
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           {showPayroll && (

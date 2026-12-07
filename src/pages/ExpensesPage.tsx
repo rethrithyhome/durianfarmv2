@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { dueColor, dueLabel, dueState } from "@/lib/debt";
 import { Plus, Pencil, Trash2, Receipt, Wallet, Check, FileText, Store, Search, Settings2, Phone, X, ChevronRight, Printer, CheckCircle2 } from "lucide-react";
 import { MultiSelectFilter } from "@/components/ui/MultiSelectFilter";
 import { useAuth } from "@/contexts/AuthContext";
@@ -58,7 +59,8 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const settleM = useSettleExpenses();
   const deleteVendorM = useDeleteVendor();
 
-  const [sub, setSub] = useState<SubTab>("list");
+  const [params] = useSearchParams();
+  const [sub, setSub] = useState<SubTab>(params.get("tab") === "settle" ? "settle" : "list");
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState<Set<string>>(new Set());
   const [vendorFilter, setVendorFilter] = useState<Set<string>>(new Set());
@@ -388,6 +390,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-semibold truncate" style={{ color: C.ink }}>{catLabel(e.category)}</div>
                       <div className="text-[10.5px] line-clamp-2 break-words" style={{ color: C.inkSoft }}>{fmtDate(e.date)}{vn ? ` · ${vn}` : ""}{e.invoiceNo ? ` · #${e.invoiceNo}` : ""}{e.note ? ` · ${e.note}` : ""}</div>
+                      {e.dueDate && <div className="text-[10.5px] font-semibold" style={{ color: dueColor(dueState(e.dueDate)) }}>{dueLabel(e.dueDate)} ({fmtDate(e.dueDate)})</div>}
                     </div>
                     <div className="text-sm font-bold shrink-0" style={{ color: C.goldDeep }}>{fmtCurrency(e.amount, e.currency)}</div>
                   </button>

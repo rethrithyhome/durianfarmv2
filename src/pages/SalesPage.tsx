@@ -1,6 +1,6 @@
 import { NONE } from "@/lib/empty";
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Plus, Pencil, Trash2, Store, Package, Truck, User, QrCode } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocations, useCreateLocation, useUpdateLocation, useDeleteLocation, useCustomers, useCreateCustomer, useUpdateCustomer, useDeleteCustomer, useSales, useCreateSale, useUpdateSale, useDeleteSale } from "@/hooks/useSales";
@@ -16,6 +16,8 @@ import { SortMenu, type SortValue } from "@/components/ui/SortMenu";
 import { LocationForm } from "@/components/sales/LocationForm";
 import { CustomerForm } from "@/components/sales/CustomerForm";
 import { SaleForm } from "@/components/sales/SaleForm";
+import { CustomerDebts } from "@/components/sales/CustomerDebts";
+import { customerDebts, saleBalance } from "@/lib/debt";
 import type { Customer, FarmSettings, Role, Sale, SaleLocation } from "@/types/domain";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 
@@ -27,7 +29,8 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
   const confirm = useConfirm();
   const { profile } = useAuth();
   const enabled = !!profile?.farmId;
-  const [sub, setSub] = useState<"locations" | "customers" | "revenue">("locations");
+  const [params] = useSearchParams();
+  const [sub, setSub] = useState<"locations" | "customers" | "revenue" | "debts">(params.get("tab") === "debts" ? "debts" : "locations");
 
   const locationsQ = useLocations(enabled);
   const customersQ = useCustomers(enabled);
@@ -48,6 +51,8 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
   const sales = salesQ.data ?? NONE;
   const events = eventsQ.data ?? NONE;
   const totalRevenue = sales.reduce((s, r) => s + r.totalRevenueKhr, 0);
+  const debtors = useMemo(() => customerDebts(sales, customers), [sales, customers]);
+  const debtorsOverdue = debtors.some((g) => g.state === "overdue");
 
   const sortedSales = useMemo(() => {
     const list = [...sales];
@@ -67,7 +72,8 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
       <div className="flex rounded-xl p-1 mb-3" style={{ background: C.bgAlt }}>
         <button onClick={() => setSub("locations")} className="flex-1 rounded-lg py-2 text-[11px] font-semibold" style={{ background: sub === "locations" ? C.card : "transparent", color: sub === "locations" ? C.green : C.inkSoft }}>ទីតាំង</button>
         <button onClick={() => setSub("customers")} className="flex-1 rounded-lg py-2 text-[11px] font-semibold" style={{ background: sub === "customers" ? C.card : "transparent", color: sub === "customers" ? C.green : C.inkSoft }}>អតិថិជន</button>
-        <button onClick={() => setSub("revenue")} className="flex-1 rounded-lg py-2 text-[11px] font-semibold" style={{ background: sub === "revenue" ? C.card : "transparent", color: sub === "revenue" ? C.green : C.inkSoft }}>ចំណូល ({fmtCurrency(totalRevenue, "KHR")})</button>
+        <button onClick={() => setSub("revenue")} className="flex-1 rounded-lg py-2 text-[11px] font-semibold" style={{ background: sub === "revenue" ? C.card : "transparent", color: sub === "revenue" ? C.green : C.inkSoft }}>ចំណូល</button>
+        <button onClick={() => setSub("debts")} className="flex-1 rounded-lg py-2 text-[11px] font-semibold" style={{ background: sub === "debts" ? C.card : "transparent", color: sub === "debts" ? C.red : debtorsOverdue ? C.red : C.inkSoft }}>ជំពាក់{debtors.length ? ` (${debtors.length})` : ""}</button>
       </div>
 
       {sub === "locations" && (
@@ -133,6 +139,17 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
         </>
       )}
 
+      {sub === "debts" && (
+        salesQ.isPending ? <SkeletonList count={3} avatar={false} /> : (
+          <CustomerDebts sales={sales} customers={customers} canEdit={can(role, "editSale")} onSave={(s) => updateSale.mutateAsync(s)} />
+        )
+      )}
+
+      {sub === "revenue" && (
+        <div className="rounded-2xl px-3 py-2 mb-3 text-[11px]" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.inkSoft }}>
+          ចំណូលសរុប <b style={{ color: C.greenMid }}>{fmtCurrency(totalRevenue, "KHR")}</b>
+        </div>
+      )}
       {sub === "revenue" && (
         <>
           <div className="flex items-stretch justify-end gap-2 mb-3">
@@ -155,7 +172,10 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
                       <div className="flex items-center gap-2">{can(role, "editSale") && <button onClick={() => setSaleModal({ mode: "edit", sale: s })}><Pencil size={13} color={C.inkSoft} /></button>}{can(role, "deleteSale") && <button onClick={async () => { if (await confirm({ title: "លុបកំណត់ត្រាលក់?", message: "លុបការលក់នេះចេញពីប្រព័ន្ធ? ចំណូលនឹងត្រូវកាត់ចេញពីរបាយការណ៍។", confirmLabel: "លុប", danger: true })) deleteSale.mutate(s.id); }}><Trash2 size={13} color={C.red} /></button>}</div>
                     </div>
                     <div className="text-[11px]" style={{ color: C.inkSoft }}>{fmtDate(s.date)}{loc && cust ? ` · ${loc.name}` : ""} · {s.quantity} ផ្លែ · {s.weightKg || 0}kg · {fmtCurrency(s.unitPrice, s.currency)}/kg</div>
-                    <div className="text-sm font-bold mt-1" style={{ color: C.greenMid }}>{fmtCurrency(s.totalRevenue, s.currency)}</div>
+                    <div className="flex items-center gap-2 mt-1">
+                      <div className="text-sm font-bold" style={{ color: C.greenMid }}>{fmtCurrency(s.totalRevenue, s.currency)}</div>
+                      {saleBalance(s) > 0 && <Badge label={`ជំពាក់ ${fmtCurrency(saleBalance(s), s.currency)}`} color={C.red} />}
+                    </div>
                   </div>
                 );
               })}
