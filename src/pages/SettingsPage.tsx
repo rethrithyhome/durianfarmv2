@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
-  Building2, Palette, Coins, Users as UsersIcon, Eye, FileText, Printer, History,
+  Building2, Palette, Coins, Users as UsersIcon, Eye, FileText,
   KeyRound, AlertTriangle, LogOut, ChevronRight, ArrowLeft, Map, Bell, Smartphone,
   DatabaseBackup, type LucideIcon,
 } from "lucide-react";
@@ -39,7 +38,6 @@ interface SectionDef {
 export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings }) {
   const confirm = useConfirm();
   const { profile } = useAuth();
-  const navigate = useNavigate();
   const updateFarmM = useUpdateFarmSettings();
   const [open, setOpen] = useState<SectionKey | null>(null);
 

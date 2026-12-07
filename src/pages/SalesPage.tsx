@@ -1,3 +1,4 @@
+import { NONE } from "@/lib/empty";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Pencil, Trash2, Store, Package, Truck, User, QrCode } from "lucide-react";
@@ -42,10 +43,10 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
   const [saleModal, setSaleModal] = useState<{ mode: "add" | "edit"; sale?: Sale } | null>(null);
   const [sort, setSort] = useState<SortValue<SortKey>>({ key: "recent", dir: "desc" });
 
-  const locations = locationsQ.data ?? [];
-  const customers = customersQ.data ?? [];
-  const sales = salesQ.data ?? [];
-  const events = eventsQ.data ?? [];
+  const locations = locationsQ.data ?? NONE;
+  const customers = customersQ.data ?? NONE;
+  const sales = salesQ.data ?? NONE;
+  const events = eventsQ.data ?? NONE;
   const totalRevenue = sales.reduce((s, r) => s + r.totalRevenueKhr, 0);
 
   const sortedSales = useMemo(() => {
@@ -164,10 +165,10 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
       )}
 
       {locModal && (
-        <LocationForm initial={locModal.loc} onClose={() => setLocModal(null)} onSubmit={async (l) => { locModal.mode === "add" ? await createLoc.mutateAsync(l) : await updateLoc.mutateAsync(l as SaleLocation); }} />
+        <LocationForm initial={locModal.loc} onClose={() => setLocModal(null)} onSubmit={async (l) => { if (locModal.mode === "add") await createLoc.mutateAsync(l); else await updateLoc.mutateAsync(l as SaleLocation); }} />
       )}
       {custModal && (
-        <CustomerForm initial={custModal.cust} onClose={() => setCustModal(null)} onSubmit={async (c) => { custModal.mode === "add" ? await createCust.mutateAsync(c) : await updateCust.mutateAsync(c as Customer); }} />
+        <CustomerForm initial={custModal.cust} onClose={() => setCustModal(null)} onSubmit={async (c) => { if (custModal.mode === "add") await createCust.mutateAsync(c); else await updateCust.mutateAsync(c as Customer); }} />
       )}
       {saleModal && (
         <SaleForm
@@ -177,7 +178,7 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
           exchangeRate={farm.exchangeRate}
           onAddCustomer={async (c) => createCust.mutateAsync(c)}
           onClose={() => setSaleModal(null)}
-          onSubmit={async (s) => { saleModal.mode === "add" ? await createSale.mutateAsync(s) : await updateSale.mutateAsync(s as Sale); }}
+          onSubmit={async (s) => { if (saleModal.mode === "add") await createSale.mutateAsync(s); else await updateSale.mutateAsync(s as Sale); }}
         />
       )}
     </div>

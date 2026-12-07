@@ -1,3 +1,4 @@
+import { NONE } from "@/lib/empty";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Printer, Download } from "lucide-react";
@@ -27,8 +28,7 @@ export function PayrollReportPage() {
 
   const farm = farmQ.data;
   const [mode, setMode] = useState<Mode>("daily");
-  const weekAgo = localISO(new Date(Date.now() - 6 * 86400000));
-  const [start, setStart] = useState(weekAgo);
+  const [start, setStart] = useState(() => localISO(new Date(Date.now() - 6 * 86400000)));
   const [end, setEnd] = useState(todayISO());
   const [cycleRef, setCycleRef] = useState(new Date());
 
@@ -37,9 +37,9 @@ export function PayrollReportPage() {
     [cycleRef, farm?.payrollCycleStartDay]
   );
 
-  const workers = (workersQ.data ?? []).filter((w) => w.status === "active");
-  const logs = logsQ.data ?? [];
-  const payments = paymentsQ.data ?? [];
+  const workers = (workersQ.data ?? NONE).filter((w) => w.status === "active");
+  const logs = logsQ.data ?? NONE;
+  const payments = paymentsQ.data ?? NONE;
   const rate = farm?.exchangeRate ?? 4100;
 
   /* Pivot: one row per worker, one column per date worked. This reads

@@ -7,6 +7,7 @@ export type Cell = string | number | boolean | null | undefined;
 export interface Sheet { name: string; rows: Cell[][] }
 
 const esc = (s: string) =>
+  // eslint-disable-next-line no-control-regex -- strip characters XML forbids
   s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 

@@ -1,3 +1,4 @@
+import { NONE } from "@/lib/empty";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, History, Plus, Pencil, Trash2 } from "lucide-react";
@@ -33,7 +34,7 @@ export function AuditLogPage() {
   const [actionFilter, setActionFilter] = useState<AuditAction | "all">("all");
   const [tableFilter, setTableFilter] = useState<string>("all");
 
-  const logs = logsQ.data ?? [];
+  const logs = logsQ.data ?? NONE;
   const tables = useMemo(() => Array.from(new Set(logs.map((l) => l.tableName))), [logs]);
   const filtered = logs.filter(
     (l) => (actionFilter === "all" || l.action === actionFilter) && (tableFilter === "all" || l.tableName === tableFilter)

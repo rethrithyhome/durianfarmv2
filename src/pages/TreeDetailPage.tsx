@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, QrCode, Pencil, Trash2, Flower2, Lock, ScanLine, Droplet, Package, MapPin, Navigation } from "lucide-react";
+import { ArrowLeft, QrCode, Pencil, Trash2, Flower2, Lock, ScanLine, Droplet, Package, Navigation } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTrees, useUpdateTree, useDeleteTree } from "@/hooks/useTrees";
 import { useCareLogs, useCreateCareLog, useDeleteCareLog, useCycles, useCreateCycle, useDeleteCycle, useEvents, useCreateEvent, useDeleteEvent } from "@/hooks/useYield";

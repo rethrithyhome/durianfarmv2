@@ -1,3 +1,4 @@
+import { NONE } from "@/lib/empty";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, Plus, Pencil, Trash2, Users, User, Wallet, Clock, FileText, Phone } from "lucide-react";
@@ -44,7 +45,7 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
   const [modal, setModal] = useState<{ mode: "add" | "edit"; worker?: Worker } | null>(null);
   const [detailWorker, setDetailWorker] = useState<Worker | null>(null);
 
-  const workers = workersQ.data ?? [];
+  const workers = workersQ.data ?? NONE;
   const monthlyCount = workers.filter((w) => w.wageType === "monthly").length;
   const hourlyCount = workers.filter((w) => w.wageType === "hourly").length;
 
@@ -168,7 +169,7 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
           exchangeRate={farm.exchangeRate}
           canSetWage={can(role, "setWage")}
           onClose={() => setModal(null)}
-          onSubmit={async (w) => { modal.mode === "add" ? await createM.mutateAsync(w) : await updateM.mutateAsync(w as Worker); }}
+          onSubmit={async (w) => { if (modal.mode === "add") await createM.mutateAsync(w); else await updateM.mutateAsync(w as Worker); }}
         />
       )}
     </div>

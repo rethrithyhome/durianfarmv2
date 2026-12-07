@@ -1,3 +1,4 @@
+import { NONE } from "@/lib/empty";
 import { lazy, Suspense, useMemo } from "react";
 import { AlertTriangle, TreePine, Package, TrendingDown, TrendingUp, DollarSign, Store, Wallet, Receipt, History, Plus, Pencil, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -57,16 +58,16 @@ export function HomePage({ role }: { role: Role }) {
   const paymentsQ = usePayrollPayments(enabled && showPayroll);
   const auditQ = useAuditLogs(enabled && showActivity);
 
-  const trees = treesQ.data ?? [];
-  const workers = workersQ.data ?? [];
-  const events = eventsQ.data ?? [];
-  const careLogs = careQ.data ?? [];
-  const expenses = expensesQ.data ?? [];
-  const sales = salesQ.data ?? [];
-  const locations = locationsQ.data ?? [];
-  const workLogs = workLogsQ.data ?? [];
-  const payments = paymentsQ.data ?? [];
-  const auditLogs = auditQ.data ?? [];
+  const trees = treesQ.data ?? NONE;
+  const workers = workersQ.data ?? NONE;
+  const events = eventsQ.data ?? NONE;
+  const careLogs = careQ.data ?? NONE;
+  const expenses = expensesQ.data ?? NONE;
+  const sales = salesQ.data ?? NONE;
+  const locations = locationsQ.data ?? NONE;
+  const workLogs = workLogsQ.data ?? NONE;
+  const payments = paymentsQ.data ?? NONE;
+  const auditLogs = auditQ.data ?? NONE;
 
   const needsAttention = trees.filter((t) => t.health === "needs_care" || t.health === "sick");
   const yearEvents = events.filter((e) => new Date(e.date).getFullYear() === thisYear);
