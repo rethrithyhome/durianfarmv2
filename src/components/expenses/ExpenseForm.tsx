@@ -5,7 +5,8 @@ import { SheetModal } from "@/components/ui/SheetModal";
 import { Field, PrimaryButton, inputCls, inputStyle } from "@/components/ui/primitives";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
 import type { CategoryOption } from "@/hooks/useVendors";
-import { toKhr } from "@/lib/currency";
+import { fmtCurrency, toKhr } from "@/lib/currency";
+import type { budgetImpact } from "@/lib/budget";
 import { C, tint } from "@/lib/tokens";
 import { DocumentPicker } from "@/components/ui/DocumentPicker";
 import { todayISO } from "@/lib/format";
@@ -21,11 +22,13 @@ interface Props {
   onManageCategories?: () => void;
   onClose: () => void;
   onSubmit: (e: Partial<Expense>) => Promise<void>;
+  /** Optional: how this expense would affect its category's monthly budget. */
+  budgetCheck?: (category: string, date: string, amountKhr: number) => ReturnType<typeof budgetImpact>;
 }
 
 const NEW_VENDOR = "__new__";
 
-export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate, onManageCategories, onClose, onSubmit }: Props) {
+export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate, onManageCategories, onClose, onSubmit, budgetCheck }: Props) {
   const [category, setCategory] = useState<string>(initial?.category ?? (categories.find((c) => c.key === "fertilizer")?.key ?? categories[0]?.key ?? "other"));
   const [amount, setAmount] = useState(initial?.amount?.toString() ?? "");
   const [currency, setCurrency] = useState<Currency>(initial?.currency ?? "KHR");
@@ -49,6 +52,8 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
   const vendor = vendorList.find((v) => v.id === vendorId);
   // Keep a category that was deleted/renamed away still selectable on old records.
   const categoryList = categories.some((c) => c.key === category) ? categories : [...categories, { key: category, label: "ផ្សេងៗ (ចាស់)" }];
+
+  const impact = budgetCheck ? budgetCheck(category, date, toKhr(Number(amount) || 0, currency, exchangeRate)) : null;
 
   const submit = async () => {
     const numeric = Number(amount);
@@ -148,6 +153,13 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
         </select>
       </Field>
       <Field label="កំណត់ចំណាំ"><textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className={inputCls} style={inputStyle} /></Field>
+      {impact && impact.state !== "ok" && Number(amount) > 0 && (
+        <div className="rounded-xl p-2.5 mb-3 text-[11px]" style={{ background: tint(impact.state === "over" ? C.red : C.gold, impact.state === "over" ? 10 : 18), color: impact.state === "over" ? C.red : C.brown }}>
+          {impact.state === "over"
+            ? <>⚠️ ចំណាយនេះនឹងធ្វើឲ្យ <b>{categories.find((c) => c.key === category)?.label}</b> លើសថវិកាខែនេះ {fmtCurrency(impact.spentAfter - impact.budget, "KHR")} (ថវិកា {fmtCurrency(impact.budget, "KHR")})</>
+            : <>ប្រយ័ត្ន៖ <b>{categories.find((c) => c.key === category)?.label}</b> នឹងប្រើ {Math.round((impact.spentAfter / impact.budget) * 100)}% នៃថវិកាខែនេះ — នៅសល់ {fmtCurrency(impact.budget - impact.spentAfter, "KHR")}</>}
+        </div>
+      )}
       {error && <div className="text-[11px] mb-3" style={{ color: C.red }}>{error}</div>}
       <PrimaryButton full onClick={submit} disabled={busy}>{busy ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : "កត់ត្រាចំណាយ"}</PrimaryButton>
 

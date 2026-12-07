@@ -18,6 +18,8 @@ export interface ExpenseCategoryDef {
   key: string;
   name: string;
   sortOrder: number;
+  /** Monthly spending limit in riel; null/undefined = no budget. */
+  monthlyBudget?: number | null;
 }
 
 /** A shop, depot or supplier that expenses are bought from (and owed to). */
