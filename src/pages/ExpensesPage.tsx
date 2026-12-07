@@ -5,7 +5,7 @@ import { budgetImpact, budgetStatus } from "@/lib/budget";
 import { ymOf } from "@/lib/profit";
 import { BudgetEditor } from "@/components/expenses/BudgetEditor";
 import { BudgetOverview } from "@/components/expenses/BudgetOverview";
-import { Plus, Pencil, Trash2, Receipt, Wallet, Check, FileText, Store, Search, Settings2, Target, Phone, X, ChevronRight, Printer, CheckCircle2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Receipt, Wallet, Check, FileText, Store, Search, Settings2, Target, Phone, X, ChevronRight, Printer, CheckCircle2, Stamp } from "lucide-react";
 import { MultiSelectFilter } from "@/components/ui/MultiSelectFilter";
 import { useAuth } from "@/contexts/AuthContext";
 import { useExpenses, useCreateExpense, useUpdateExpense, useDeleteExpense, useSettleExpenses } from "@/hooks/useExpenses";
@@ -247,11 +247,18 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
 
   return (
     <div className="pt-1 pb-4">
-      {can(role, "viewReports") && (
-        <button onClick={() => navigate("/expense-report")} className="w-full flex items-center justify-center gap-2 rounded-2xl py-2.5 mb-3 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
-          <FileText size={15} /> តារាងចំណាយ (ព្រីន/CSV)
-        </button>
-      )}
+      <div className="flex gap-2 mb-3">
+        {can(role, "viewReports") && (
+          <button onClick={() => navigate("/expense-report")} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
+            <FileText size={15} /> តារាងចំណាយ (ព្រីន/CSV)
+          </button>
+        )}
+        {can(role, "addExpense") && (
+          <button onClick={() => navigate("/paid-stamp")} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: "#C62828" }}>
+            <Stamp size={15} /> បោះត្រា «ទូទាត់រួច»
+          </button>
+        )}
+      </div>
 
       <div className="grid grid-cols-2 gap-3 mb-3">
         <StatCard icon={Wallet} label={anyListFilter ? "ចំណាយ (តាមតម្រង)" : "ចំណាយសរុប"} value={<TotalsLines t={total} />} accent={C.green} sub={monthFilter ? monthLabel(monthFilter) : `${sorted.length} ធាតុ`} />
