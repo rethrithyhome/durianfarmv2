@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Download } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Download, Archive } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import { buildXlsx, downloadBlob, type Cell } from "@/lib/xlsx";
 import { todayISO } from "@/lib/format";
@@ -38,6 +39,38 @@ async function fetchAll(table: string): Promise<Record<string, unknown>[]> {
   return out;
 }
 
+/** Weekly copies made by the weekly-backup Edge Function. */
+const BUCKET = "backups";
+
+async function listAutoBackups(farmId: string) {
+  const { data, error } = await supabase.storage.from(BUCKET).list(farmId, { limit: 100, sortBy: { column: "name", order: "desc" } });
+  if (error) throw error;
+  return (data ?? []).filter((f) => f.name.endsWith(".json.gz")).map((f) => ({
+    name: f.name,
+    date: f.name.slice(0, 10),
+    bytes: Number((f.metadata as { size?: number } | null)?.size ?? 0),
+  }));
+}
+
+async function readAutoBackup(farmId: string, name: string): Promise<{ tables: Record<string, Record<string, unknown>[]> }> {
+  const { data, error } = await supabase.storage.from(BUCKET).download(`${farmId}/${name}`);
+  if (error || !data) throw error ?? new Error("download failed");
+  const bytes = new Uint8Array(await data.arrayBuffer());
+  // Some gateways already un-gzip the body; only decompress real gzip.
+  const isGzip = bytes[0] === 0x1f && bytes[1] === 0x8b;
+  const text = isGzip
+    ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text()
+    : new TextDecoder().decode(bytes);
+  return JSON.parse(text);
+}
+
+const KH_DIGITS = "០១២៣៤៥៦៧៨៩";
+const khDate = (iso: string) => {
+  const [y, m, d] = iso.split("-");
+  const months = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
+  return `${Number(d)} ${months[Number(m) - 1]} ${y}`.replace(/\d/g, (c) => KH_DIGITS[Number(c)]);
+};
+
 function toRows(records: Record<string, unknown>[]): Cell[][] {
   if (records.length === 0) return [["(គ្មានទិន្នន័យ)"]];
   const cols = Array.from(new Set(records.flatMap((r) => Object.keys(r))));
@@ -51,7 +84,7 @@ function toRows(records: Record<string, unknown>[]): Cell[][] {
 
 /** Owner-only: download every table as one Excel file, to keep a copy of
  * the farm's records outside the app (and outside Supabase). */
-export function BackupSection() {
+export function BackupSection({ farmId }: { farmId?: string }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -72,8 +105,55 @@ export function BackupSection() {
     } finally { setBusy(false); }
   };
 
+  const auto = useQuery({ queryKey: ["auto-backups", farmId], queryFn: () => listAutoBackups(farmId!), enabled: !!farmId });
+  const [opening, setOpening] = useState("");
+
+  const downloadAuto = async (name: string, date: string) => {
+    if (!farmId) return;
+    setOpening(name); setError("");
+    try {
+      const file = await readAutoBackup(farmId, name);
+      const sheets = TABLES.map((t) => ({ name: t.label, rows: toRows(file.tables?.[t.table] ?? []) }));
+      downloadBlob(await buildXlsx(sheets), `jeslekafarm-backup-${date}.xlsx`);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally { setOpening(""); }
+  };
+
   return (
+    <div className="space-y-3">
     <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+      <div className="flex items-center gap-2 mb-2">
+        <Archive size={16} color={C.green} />
+        <span className="text-sm font-semibold" style={{ color: C.green }}>Backup ស្វ័យប្រវត្តិ</span>
+      </div>
+      <div className="text-[11px] mb-3" style={{ color: C.inkSoft }}>
+        រៀងរាល់ថ្ងៃអាទិត្យ ម៉ោង ២ ព្រឹក ប្រព័ន្ធចម្លងទិន្នន័យទាំងអស់ទុកដោយស្វ័យប្រវត្តិ (រក្សាទុក ១២ សប្តាហ៍ចុងក្រោយ)។ ចុចលើកាលបរិច្ឆេទ ដើម្បីទាញយកជា Excel។
+      </div>
+      {auto.isLoading ? (
+        <div className="text-[11px]" style={{ color: C.inkSoft }}>កំពុងផ្ទុក...</div>
+      ) : auto.isError ? (
+        <div className="text-[11px]" style={{ color: C.red }}>មិនអាចផ្ទុកបញ្ជី Backup បានទេ — សូមពិនិត្យអ៊ីនធឺណិត</div>
+      ) : (auto.data ?? []).length === 0 ? (
+        <div className="text-[11px]" style={{ color: C.inkSoft }}>មិនទាន់មាន Backup ស្វ័យប្រវត្តិនៅឡើយ — ច្បាប់ដំបូងនឹងធ្វើនៅថ្ងៃអាទិត្យនេះ។</div>
+      ) : (
+        <div className="space-y-1.5">
+          {(auto.data ?? []).map((b, i) => (
+            <button key={b.name} onClick={() => downloadAuto(b.name, b.date)} disabled={!!opening}
+              className="w-full flex items-center justify-between rounded-xl px-3 py-2 text-[11.5px] disabled:opacity-60"
+              style={{ background: C.bgAlt, color: C.ink }}>
+              <span className="font-semibold">{khDate(b.date)}{i === 0 && <span className="ml-1.5 font-normal" style={{ color: C.greenMid }}>· ចុងក្រោយ</span>}</span>
+              <span className="flex items-center gap-1.5" style={{ color: C.inkSoft }}>
+                {opening === b.name ? "កំពុងបង្កើត..." : <>{b.bytes > 0 && `${Math.max(1, Math.round(b.bytes / 1024))} KB`} <Download size={13} color={C.green} /></>}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+      <div className="text-sm font-semibold mb-2" style={{ color: C.green }}>ទាញយកឥឡូវនេះ</div>
       <div className="text-[11.5px] mb-3" style={{ color: C.inkSoft }}>
         ទាញយកទិន្នន័យទាំងអស់របស់ចម្ការ ជាឯកសារ Excel តែមួយ (សន្លឹកនីមួយៗសម្រាប់ចំណាយ កម្មករ ប្រាក់ឈ្នួល ដើម ការលក់ ...)។
         ណែនាំឲ្យទាញយកទុក យ៉ាងហោចណាស់ម្តងក្នុងមួយខែ ហើយរក្សាទុកនៅកន្លែងសុវត្ថិភាព (Google Drive, Telegram Saved Messages ...)។
@@ -83,6 +163,7 @@ export function BackupSection() {
       </button>
       {!busy && status && <div className="text-[11px] mt-2" style={{ color: C.greenMid }}>{status}</div>}
       {error && <div className="rounded-xl px-3 py-2 text-[11px] mt-2" style={{ background: tint(C.red, 10), color: C.red }}>{error}</div>}
+    </div>
     </div>
   );
 }
