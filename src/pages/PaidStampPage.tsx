@@ -1,0 +1,231 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, ImagePlus, Share2, Download, X, Stamp } from "lucide-react";
+import { zipSync } from "fflate";
+import { useAuth } from "@/contexts/AuthContext";
+import { useFarmSettings } from "@/hooks/useFarmSettings";
+import { downloadBlob } from "@/lib/xlsx";
+import { todayISO } from "@/lib/format";
+import { errorMessage } from "@/lib/errors";
+import { C, tint } from "@/lib/tokens";
+import { inputCls, inputStyle } from "@/components/ui/primitives";
+import {
+  ensureStampFont, fileToImage, loadStampLogo, stampPhoto, khmerDigits,
+  STAMP_POSITIONS, type StampPos, type StampStyle,
+} from "@/lib/paidStamp";
+
+const MAX_PHOTOS = 20;
+
+interface Item {
+  id: number;
+  img: HTMLImageElement;
+  pos: StampPos;
+  blob?: Blob;
+  url?: string;
+  /** style + position the current blob was made with */
+  key?: string;
+}
+
+/**
+ * Stand-alone tool: pick receipt photos, they're resized and stamped
+ * "ទូទាត់រួច / PAID" with the farm logo, then shared (Telegram…) or
+ * downloaded. Runs entirely on the phone; nothing is saved in the app.
+ */
+export function PaidStampPage() {
+  const navigate = useNavigate();
+  const { profile } = useAuth();
+  const farmQ = useFarmSettings(!!profile?.farmId);
+  const farm = farmQ.data;
+
+  const [date, setDate] = useState(todayISO());
+  const [allPos, setAllPos] = useState<StampPos>("br");
+  const [items, setItems] = useState<Item[]>([]);
+  const [logo, setLogo] = useState<HTMLImageElement | null | undefined>(undefined);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const nextId = useRef(1);
+  const itemsRef = useRef(items);
+  useEffect(() => { itemsRef.current = items; }, [items]);
+
+  // Logo + font, once the farm settings are known.
+  useEffect(() => {
+    if (farmQ.isPending && profile?.farmId) return;
+    let alive = true;
+    Promise.all([loadStampLogo(farm?.logo), ensureStampFont()]).then(([l]) => { if (alive) setLogo(l); });
+    return () => { alive = false; };
+  }, [farm?.logo, farmQ.isPending, profile?.farmId]);
+
+  const style: StampStyle | null = logo === undefined ? null : { date, farmName: farm?.farmName ?? "", logo };
+
+  // Stamp every item whose result is missing or out of date. One at a
+  // time, so a phone with 20 big photos doesn't run out of memory.
+  const styleKey = style ? `${date}|${style.farmName}|${logo ? 1 : 0}` : "";
+  const keyOf = (it: Item) => `${styleKey}|${it.pos}`;
+  const stale = items.filter((it) => it.key !== keyOf(it));
+  const staleKey = stale.map((it) => `${it.id}:${keyOf(it)}`).join(",");
+  useEffect(() => {
+    if (!style || !staleKey) return;
+    let alive = true;
+    (async () => {
+      for (const it of itemsRef.current) {
+        const want = `${styleKey}|${it.pos}`;
+        if (it.key === want) continue;
+        const blob = await stampPhoto(it.img, style, it.pos, { seed: it.id });
+        if (!alive) return;
+        const url = URL.createObjectURL(blob);
+        setItems((list) => list.map((x) => {
+          if (x.id !== it.id || x.pos !== it.pos) { return x; }
+          if (x.url) URL.revokeObjectURL(x.url);
+          return { ...x, blob, url, key: want };
+        }));
+      }
+    })().catch((e) => setError(errorMessage(e)));
+    return () => { alive = false; };
+    // style is derived from styleKey's parts
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [styleKey, staleKey]);
+
+  // Free the preview URLs when leaving.
+  useEffect(() => () => { itemsRef.current.forEach((i) => i.url && URL.revokeObjectURL(i.url)); }, []);
+
+  const addFiles = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setError("");
+    const room = MAX_PHOTOS - items.length;
+    const picked = Array.from(files).filter((f) => f.type.startsWith("image/")).slice(0, room);
+    if (files.length > room) setError(`អាចដាក់បានច្រើនបំផុត ${MAX_PHOTOS} រូបក្នុងមួយលើក`);
+    setBusy("កំពុងអានរូប...");
+    try {
+      const added: Item[] = [];
+      for (const f of picked) added.push({ id: nextId.current++, img: await fileToImage(f), pos: allPos });
+      setItems((list) => [...list, ...added]);
+    } catch (e) {
+      setError("មានរូបខ្លះអានមិនបាន — " + errorMessage(e));
+    } finally { setBusy(""); }
+  };
+
+  const setPos = (id: number, pos: StampPos) =>
+    setItems((list) => list.map((x) => (x.id === id ? { ...x, pos } : x)));
+  const setPosAll = (pos: StampPos) => {
+    setAllPos(pos);
+    setItems((list) => list.map((x) => (({ ...x, pos }))));
+  };
+  const remove = (id: number) => setItems((list) => {
+    const gone = list.find((x) => x.id === id);
+    if (gone?.url) URL.revokeObjectURL(gone.url);
+    return list.filter((x) => x.id !== id);
+  });
+
+  const ready = items.length > 0 && stale.length === 0;
+  const fileName = (i: number) => `paid-${date}-${String(i + 1).padStart(2, "0")}.jpg`;
+  const files = () => items.map((it, i) => new File([it.blob!], fileName(i), { type: "image/jpeg" }));
+  const canShare = typeof navigator !== "undefined" && !!navigator.canShare && ready && navigator.canShare({ files: files().slice(0, 1) });
+
+  const share = async () => {
+    setError("");
+    try {
+      await navigator.share({ files: files(), title: "វិក្កយបត្រទូទាត់រួច" });
+    } catch (e) {
+      if ((e as Error)?.name !== "AbortError") setError("ចែករំលែកមិនបាន — សូមប្រើប៊ូតុងទាញយកជំនួស");
+    }
+  };
+
+  const download = async () => {
+    setError("");
+    if (items.length === 1) { downloadBlob(items[0].blob!, fileName(0)); return; }
+    setBusy("កំពុងរៀបចំ ZIP...");
+    try {
+      const entries: Record<string, Uint8Array> = {};
+      for (const [i, it] of items.entries()) entries[fileName(i)] = new Uint8Array(await it.blob!.arrayBuffer());
+      const zip = zipSync(entries, { level: 0 }); // JPEGs don't compress further
+      downloadBlob(new Blob([zip as Uint8Array<ArrayBuffer>], { type: "application/zip" }), `paid-${date}.zip`);
+    } catch (e) { setError(errorMessage(e)); } finally { setBusy(""); }
+  };
+
+  const totalKb = Math.round(items.reduce((a, i) => a + (i.blob?.size ?? 0), 0) / 1024);
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: C.bg }}>
+      <div className="max-w-2xl mx-auto px-4 pt-4 pb-40">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium mb-3" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
+        <div className="flex items-center gap-2.5 mb-3">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: tint("#C62828", 12) }}><Stamp size={18} color="#C62828" /></div>
+          <div>
+            <div className="text-base font-bold" style={{ color: C.green }}>បោះត្រា «ទូទាត់រួច»</div>
+            <div className="text-[11px]" style={{ color: C.inkSoft }}>ជ្រើសរូបវិក្កយបត្រ → បោះត្រា → ផ្ញើតាម Telegram ឬរក្សាទុក</div>
+          </div>
+        </div>
+
+        <div className="rounded-2xl p-3 mb-3 space-y-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+          <label className="block">
+            <span className="text-[11px] font-semibold" style={{ color: C.ink }}>កាលបរិច្ឆេទលើត្រា</span>
+            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className={inputCls + " mt-1"} style={inputStyle} />
+          </label>
+          <div>
+            <div className="text-[11px] font-semibold mb-1" style={{ color: C.ink }}>ទីតាំងត្រា (រូបទាំងអស់)</div>
+            <div className="flex gap-1.5">
+              {STAMP_POSITIONS.map((p) => (
+                <button key={p.key} onClick={() => setPosAll(p.key)} className="flex-1 rounded-lg py-1.5 text-sm font-bold"
+                  style={{ background: allPos === p.key ? "#C62828" : C.bgAlt, color: allPos === p.key ? "#fff" : C.inkSoft }}>{p.label}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+        {items.length < MAX_PHOTOS && (
+          <button onClick={() => inputRef.current?.click()} disabled={!!busy || !style}
+            className="w-full flex items-center justify-center gap-2 rounded-2xl py-4 mb-3 text-sm font-bold disabled:opacity-60"
+            style={{ background: C.card, border: `2px dashed ${C.line}`, color: C.green }}>
+            <ImagePlus size={18} /> {items.length ? "បន្ថែមរូប" : `ជ្រើសរូបវិក្កយបត្រ (ដល់ ${khmerDigits(String(MAX_PHOTOS))} រូប)`}
+          </button>
+        )}
+
+        {error && <div className="rounded-xl px-3 py-2 text-[11px] mb-3" style={{ background: tint(C.red, 10), color: C.red }}>{error}</div>}
+
+        <div className="grid grid-cols-2 gap-3">
+          {items.map((it, i) => (
+            <div key={it.id} className="rounded-xl overflow-hidden" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+              <div className="relative aspect-[3/4] flex items-center justify-center" style={{ background: C.bgAlt }}>
+                {it.url
+                  ? <img src={it.url} alt={`វិក្កយបត្រ ${i + 1}`} className="w-full h-full object-contain" />
+                  : <span className="text-[11px]" style={{ color: C.inkSoft }}>កំពុងបោះត្រា...</span>}
+                {it.url && it.key !== keyOf(it) && <span className="absolute inset-0 flex items-center justify-center text-[11px] font-semibold" style={{ background: "rgba(255,255,255,0.55)", color: C.ink }}>កំពុងបោះត្រា...</span>}
+                <button aria-label="ដកចេញ" onClick={() => remove(it.id)} className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full flex items-center justify-center" style={{ background: "rgba(0,0,0,0.55)" }}><X size={14} color="#fff" /></button>
+                <span className="absolute top-1.5 left-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}>{khmerDigits(String(i + 1))}</span>
+              </div>
+              <div className="flex">
+                {STAMP_POSITIONS.map((p) => (
+                  <button key={p.key} onClick={() => setPos(it.id, p.key)} aria-label={`ទីតាំង ${p.label}`} className="flex-1 py-1.5 text-xs font-bold"
+                    style={{ color: it.pos === p.key ? "#C62828" : C.inkSoft, background: it.pos === p.key ? tint("#C62828", 10) : "transparent" }}>{p.label}</button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {items.length > 0 && (
+        <div className="fixed bottom-0 inset-x-0 z-50 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]" style={{ background: C.card, borderTop: `1px solid ${C.line}` }}>
+          <div className="max-w-2xl mx-auto">
+            <div className="text-[10.5px] text-center mb-2" style={{ color: C.inkSoft }}>
+              {busy || (ready ? `${khmerDigits(String(items.length))} រូប · ${totalKb >= 1024 ? (totalKb / 1024).toFixed(1) + " MB" : totalKb + " KB"}` : "កំពុងបោះត្រា...")}
+            </div>
+            <div className="flex gap-2">
+              {canShare && (
+                <button onClick={share} disabled={!ready || !!busy} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold disabled:opacity-60" style={{ background: "var(--grad-primary)", color: "#fff" }}>
+                  <Share2 size={16} /> ចែករំលែក / Telegram
+                </button>
+              )}
+              <button onClick={download} disabled={!ready || !!busy} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold disabled:opacity-60"
+                style={canShare ? { background: C.bgAlt, color: C.green } : { background: "var(--grad-primary)", color: "#fff" }}>
+                <Download size={16} /> {items.length > 1 ? "ទាញយក (ZIP)" : "ទាញយក"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

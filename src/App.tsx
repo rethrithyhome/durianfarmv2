@@ -37,6 +37,7 @@ const VendorReceiptPage = lazy(() => import("@/pages/VendorReceiptPage").then((m
 const WorkerReportPage = lazy(() => import("@/pages/WorkerReportPage").then((m) => ({ default: m.WorkerReportPage })));
 const TreeReportPage = lazy(() => import("@/pages/TreeReportPage").then((m) => ({ default: m.TreeReportPage })));
 const TreeMapPage = lazy(() => import("@/pages/TreeMapPage").then((m) => ({ default: m.TreeMapPage })));
+const PaidStampPage = lazy(() => import("@/pages/PaidStampPage").then((m) => ({ default: m.PaidStampPage })));
 const BatchesPage = lazy(() => import("@/pages/BatchesPage").then((m) => ({ default: m.BatchesPage })));
 const PublicTracePage = lazy(() => import("@/pages/PublicTracePage").then((m) => ({ default: m.PublicTracePage })));
 
@@ -209,6 +210,7 @@ function AuthedShell() {
                 <Route path="/tree-report" element={<TreeReportPage />} />
                 <Route path="/tree-map" element={<TreeMapPage />} />
                 <Route path="/batches" element={<BatchesPage />} />
+                <Route path="/paid-stamp" element={<PaidStampPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
               </Suspense>
