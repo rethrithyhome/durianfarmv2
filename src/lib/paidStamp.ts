@@ -130,36 +130,24 @@ export function renderStamp(style: StampStyle, width: number, seed = 7): HTMLCan
     ctx.fillText(style.farmName, mid, H * 0.8);
   }
 
-  // Worn ink: knock small random specks out of the red (not out of the logo).
-  const rand = rng(seed);
-  ctx.save();
-  ctx.globalCompositeOperation = "destination-out";
-  for (let i = 0; i < 700; i++) {
-    ctx.globalAlpha = 0.2 + rand() * 0.5;
-    ctx.beginPath();
-    ctx.arc(rand() * W, rand() * H, W * (0.0015 + rand() * 0.004), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  // A few faint streaks, like uneven pressure.
-  for (let i = 0; i < 6; i++) {
-    ctx.globalAlpha = 0.12 + rand() * 0.12;
-    ctx.fillRect(rand() * W, 0, W * (0.01 + rand() * 0.03), H);
-  }
-  ctx.restore();
-
-  // Logo in a red ring on the left, kept clean so it reads clearly.
+  // Logo in a red ring on the left. It keeps its colours but is printed
+  // like ink: a little faded and soft, then worn together with the rest.
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = "#fff";
-  ctx.globalAlpha = 0.9;
-  ctx.fill();
-  ctx.globalAlpha = 1;
+  ctx.clip();
   if (style.logo) {
-    ctx.clip();
     const lw = style.logo.naturalWidth || style.logo.width, lh = style.logo.naturalHeight || style.logo.height;
     const s = (2 * r) / Math.min(lw, lh);
+    ctx.globalAlpha = 0.78;
+    ctx.filter = `saturate(0.8) contrast(1.1) blur(${Math.max(0.4, W * 0.0012)}px)`;
     ctx.drawImage(style.logo, cx - (lw * s) / 2, cy - (lh * s) / 2, lw * s, lh * s);
+    ctx.filter = "none";
+    // A light red wash ties the logo to the stamp's ink.
+    ctx.globalAlpha = 0.16;
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = RED;
+    ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
   } else {
     ctx.fillStyle = RED;
     ctx.font = `800 ${r * 1.2}px ${FONT}`;
@@ -171,6 +159,23 @@ export function renderStamp(style: StampStyle, width: number, seed = 7): HTMLCan
   ctx.beginPath();
   ctx.arc(cx, cy, r + W * 0.006, 0, Math.PI * 2);
   ctx.stroke();
+
+  // Worn ink over everything, logo included: random specks knocked out,
+  // plus a few faint streaks like uneven pressure.
+  const rand = rng(seed);
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-out";
+  for (let i = 0; i < 900; i++) {
+    ctx.globalAlpha = 0.2 + rand() * 0.5;
+    ctx.beginPath();
+    ctx.arc(rand() * W, rand() * H, W * (0.0015 + rand() * 0.004), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (let i = 0; i < 6; i++) {
+    ctx.globalAlpha = 0.1 + rand() * 0.12;
+    ctx.fillRect(rand() * W, 0, W * (0.01 + rand() * 0.03), H);
+  }
+  ctx.restore();
 
   return c;
 }
