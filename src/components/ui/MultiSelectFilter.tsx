@@ -25,7 +25,7 @@ export function MultiSelectFilter<K extends string>({
   const openPicker = () => { setDraft(new Set(selected)); setOpen(true); };
   const toggle = (k: K) => {
     const next = new Set(draft);
-    next.has(k) ? next.delete(k) : next.add(k);
+    if (next.has(k)) next.delete(k); else next.add(k);
     setDraft(next);
   };
   const apply = () => { onChange(draft); setOpen(false); };

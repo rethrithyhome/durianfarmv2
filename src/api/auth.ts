@@ -1,5 +1,4 @@
 import { supabase } from "@/lib/supabaseClient";
-import { must } from "./_shared";
 import type { UserProfile } from "@/types/domain";
 import { profileFromRow, type ProfileRow } from "./users";
 import type { Session } from "@supabase/supabase-js";

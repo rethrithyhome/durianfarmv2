@@ -24,10 +24,10 @@ export function useLiveQrScanner({ active, onDecoded }: Options) {
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
   const cb = useRef(onDecoded);
-  cb.current = onDecoded;
+  useEffect(() => { cb.current = onDecoded; }, [onDecoded]);
 
   useEffect(() => {
-    if (!active) { setReady(false); return; }
+    if (!active) return;
     let stream: MediaStream | null = null;
     let timer = 0;
     let stopped = false;
@@ -35,7 +35,6 @@ export function useLiveQrScanner({ active, onDecoded }: Options) {
     let lastAt = 0;
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    setError("");
 
     async function start() {
       if (!navigator.mediaDevices?.getUserMedia) {
@@ -89,10 +88,12 @@ export function useLiveQrScanner({ active, onDecoded }: Options) {
 
     return () => {
       stopped = true;
+      setReady(false);
+      setError("");
       clearTimeout(timer);
       stream?.getTracks().forEach((t) => t.stop());
     };
   }, [active]);
 
-  return { videoRef, error, ready };
+  return { videoRef, error, ready: active && ready };
 }

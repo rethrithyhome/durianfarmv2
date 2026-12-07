@@ -28,6 +28,8 @@ export function useOnlineSync() {
   }, [qc, refreshPending]);
 
   useEffect(() => {
+    // Reads the IndexedDB queue (an external store) once on mount.
+    // eslint-disable-next-line react/set-state-in-effect
     refreshPending();
     const onOnline = () => { setOnline(true); sync(); };
     const onOffline = () => setOnline(false);

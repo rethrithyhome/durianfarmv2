@@ -4,5 +4,11 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/contexts/*.tsx", "src/components/ui/Toast.tsx", "src/components/ui/ConfirmDialog.tsx", "src/components/ui/primitives.tsx"],
+      "rules": { "react/only-export-components": "off" }
+    }
+  ]
 }

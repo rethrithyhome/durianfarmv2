@@ -1,3 +1,4 @@
+import { NONE } from "@/lib/empty";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, ScanLine, Plus, TreePine, MapPin, ChevronRight, FileText } from "lucide-react";
@@ -36,7 +37,7 @@ export function TreesPage({ role, scopedPlots }: { role: Role; scopedPlots: stri
   const [addOpen, setAddOpen] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
 
-  const trees = treesQ.data ?? [];
+  const trees = treesQ.data ?? NONE;
   const filtered = useMemo(() => {
     let list = trees.filter((t) => {
       const matchQ = !q || t.code.toLowerCase().includes(q.toLowerCase()) || (t.plot ?? "").toLowerCase().includes(q.toLowerCase()) || (t.variety ?? "").toLowerCase().includes(q.toLowerCase());

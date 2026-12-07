@@ -15,8 +15,7 @@ interface Props {
 }
 
 export function BatchForm({ events, trees, farmName, onClose, onSubmit }: Props) {
-  const weekAgo = localISO(new Date(Date.now() - 6 * 86400000));
-  const [start, setStart] = useState(weekAgo);
+  const [start, setStart] = useState(() => localISO(new Date(Date.now() - 6 * 86400000)));
   const [end, setEnd] = useState(todayISO());
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [packedDate, setPackedDate] = useState(todayISO());
