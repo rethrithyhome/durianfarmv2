@@ -51,6 +51,20 @@ export function useSaveExpenseCategory() {
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.expenseCategories }),
   });
 }
+/** Saves monthly budgets. Categories still on the built-in defaults (no
+ * row yet) are created first so the budget has somewhere to live. */
+export function useSaveBudgets() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (items: { id?: string; key: string; name: string; sortOrder: number; budget: number | null }[]) => {
+      for (const it of items) {
+        const id = it.id ?? (await api.createExpenseCategory({ name: it.name, key: it.key, sortOrder: it.sortOrder })).id;
+        await api.setCategoryBudget(id, it.budget);
+      }
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: qk.expenseCategories }),
+  });
+}
 export function useDeleteExpenseCategory() {
   const qc = useQueryClient();
   return useMutation({

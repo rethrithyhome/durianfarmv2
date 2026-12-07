@@ -13,6 +13,9 @@ import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useCategoryOptions } from "@/hooks/useVendors";
 import { MonthlyProfitCard } from "@/components/home/MonthlyProfitCard";
 import { PayrollCard } from "@/components/home/PayrollCard";
+import { BudgetOverview } from "@/components/expenses/BudgetOverview";
+import { budgetStatus } from "@/lib/budget";
+import { ymOf } from "@/lib/profit";
 import { DebtRemindersCard } from "@/components/home/DebtRemindersCard";
 import { useCustomers } from "@/hooks/useSales";
 import { useVendors } from "@/hooks/useVendors";
@@ -20,7 +23,7 @@ import { useAuditLogs } from "@/hooks/useAudit";
 import { AUDIT_TABLE_LABELS, AUDIT_ACTION_LABELS, type AuditAction } from "@/api/audit";
 import { can } from "@/lib/permissions";
 import { healthInfo, careInfo } from "@/lib/constants";
-import { fmtDate, thisYear } from "@/lib/format";
+import { fmtDate, localISO, thisYear } from "@/lib/format";
 import { fmtCurrency, sumTotals, totalsIsZero } from "@/lib/currency";
 import { payrollSummary } from "@/lib/payroll";
 import { C, tint } from "@/lib/tokens";
@@ -54,7 +57,7 @@ export function HomePage({ role }: { role: Role }) {
 
   const farmQ = useFarmSettings(enabled && (showPayroll));
   const showProfit = showFarm && showSales;
-  const cats = useCategoryOptions(enabled && showProfit);
+  const cats = useCategoryOptions(enabled && (showProfit || showDebt));
   const treesQ = useTrees(enabled && showFarm);
   const workersQ = useWorkers(enabled && (showFarm || showPayroll));
   const eventsQ = useEvents(enabled && showFarm);
@@ -105,6 +108,7 @@ export function HomePage({ role }: { role: Role }) {
     [workers, workLogs, payments, farmQ.data],
   );
   const payrollDueKhr = payroll?.totalDueKhr ?? 0;
+  const budget = useMemo(() => budgetStatus(cats.defs, expenses, ymOf(localISO(new Date()))), [cats.defs, expenses]);
 
   const recentActivity = useMemo(() => [...auditLogs].slice(0, 5), [auditLogs]);
 
@@ -155,6 +159,8 @@ export function HomePage({ role }: { role: Role }) {
           onOpenReport={can(role, "viewReports") ? () => navigate("/reports") : undefined}
         />
       )}
+
+      {budget.rows.length > 0 && <BudgetOverview status={budget} compact onOpen={() => navigate("/expenses")} />}
 
       {can(role, "farm") && can(role, "sales") && (expensesQ.isPending || salesQ.isPending) ? (
         <SkeletonBlock height={90} />

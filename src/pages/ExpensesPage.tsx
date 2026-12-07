@@ -1,14 +1,18 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { dueColor, dueLabel, dueState } from "@/lib/debt";
-import { Plus, Pencil, Trash2, Receipt, Wallet, Check, FileText, Store, Search, Settings2, Phone, X, ChevronRight, Printer, CheckCircle2 } from "lucide-react";
+import { budgetImpact, budgetStatus } from "@/lib/budget";
+import { ymOf } from "@/lib/profit";
+import { BudgetEditor } from "@/components/expenses/BudgetEditor";
+import { BudgetOverview } from "@/components/expenses/BudgetOverview";
+import { Plus, Pencil, Trash2, Receipt, Wallet, Check, FileText, Store, Search, Settings2, Target, Phone, X, ChevronRight, Printer, CheckCircle2 } from "lucide-react";
 import { MultiSelectFilter } from "@/components/ui/MultiSelectFilter";
 import { useAuth } from "@/contexts/AuthContext";
 import { useExpenses, useCreateExpense, useUpdateExpense, useDeleteExpense, useSettleExpenses } from "@/hooks/useExpenses";
 import { useCategoryOptions, useDeleteVendor, useVendors } from "@/hooks/useVendors";
 import { useTrees } from "@/hooks/useTrees";
 import { can } from "@/lib/permissions";
-import { fmtDate, todayISO } from "@/lib/format";
+import { fmtDate, localISO, todayISO } from "@/lib/format";
 import { fmtCurrency, fmtTotals, sumTotals, addTotals, emptyTotals, totalsIsZero, type Totals, type Currency } from "@/lib/currency";
 import { errorMessage } from "@/lib/errors";
 import { C, tint } from "@/lib/tokens";
@@ -65,6 +69,11 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const [catFilter, setCatFilter] = useState<Set<string>>(new Set());
   const [vendorFilter, setVendorFilter] = useState<Set<string>>(new Set());
   const [monthFilter, setMonthFilter] = useState(""); // "" = all time, else "YYYY-MM"
+  // Budget follows the month filter; with "all time" it shows this month.
+  const budget = useMemo(
+    () => budgetStatus(cats.defs, expensesQ.data ?? [], monthFilter || ymOf(localISO(new Date()))),
+    [cats.defs, expensesQ.data, monthFilter],
+  );
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [sort, setSort] = useState<SortValue<SortKey>>({ key: "recent", dir: "desc" });
   const [settleCatFilter, setSettleCatFilter] = useState<Set<string>>(new Set());
@@ -76,6 +85,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const [confirmSettle, setConfirmSettle] = useState(false);
   const [busy, setBusy] = useState(false);
   const [managingCats, setManagingCats] = useState(false);
+  const [editingBudget, setEditingBudget] = useState(false);
   const [vendorModal, setVendorModal] = useState<{ vendor?: Vendor } | null>(null);
   const [vendorSearch, setVendorSearch] = useState("");
   // After settling: one receipt per vendor among the items just paid.
@@ -266,7 +276,15 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                   <Settings2 size={15} /> កែប្រភេទ
                 </button>
               )}
+              {can(role, "editExpense") && (
+                <button onClick={() => setEditingBudget(true)} className="shrink-0 flex flex-col items-center justify-center gap-0.5 rounded-2xl px-3 text-[10px] font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.greenMid }}>
+                  <Target size={15} /> ថវិកា
+                </button>
+              )}
             </div>
+          )}
+          {budget.rows.length > 0 && (
+            <div className="mb-3"><BudgetOverview status={budget} onEdit={can(role, "editExpense") ? () => setEditingBudget(true) : undefined} /></div>
           )}
           <div className="relative mb-2">
             <Search size={14} color={C.inkSoft} className="absolute left-3 top-1/2 -translate-y-1/2" />
@@ -485,6 +503,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
       {modal && (
         <ExpenseForm
           initial={modal.expense}
+          budgetCheck={(category, date, amountKhr) => budgetImpact(cats.defs, expenses, category, date, amountKhr, modal.expense?.id)}
           trees={trees}
           vendors={vendors}
           categories={cats.options}
@@ -499,6 +518,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
         />
       )}
 
+      {editingBudget && <BudgetEditor expenses={expenses} onClose={() => setEditingBudget(false)} />}
       {managingCats && <CategoryManager expenses={expenses} canDelete={can(role, "deleteExpense")} onClose={() => setManagingCats(false)} />}
 
       {vendorModal && <VendorForm initial={vendorModal.vendor} existing={vendors} onClose={() => setVendorModal(null)} />}

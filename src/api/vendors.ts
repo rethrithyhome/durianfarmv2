@@ -28,8 +28,11 @@ export async function deleteVendor(id: string): Promise<void> {
 }
 
 /* ---------------- EXPENSE CATEGORIES ---------------- */
-interface CategoryRow { id: string; key: string; name: string; sort_order: number }
-const catFromRow = (r: CategoryRow): ExpenseCategoryDef => ({ id: r.id, key: r.key, name: r.name, sortOrder: r.sort_order });
+interface CategoryRow { id: string; key: string; name: string; sort_order: number; monthly_budget?: number | null }
+const catFromRow = (r: CategoryRow): ExpenseCategoryDef => ({
+  id: r.id, key: r.key, name: r.name, sortOrder: r.sort_order,
+  monthlyBudget: r.monthly_budget == null ? null : Number(r.monthly_budget),
+});
 
 export async function listExpenseCategories(farmId: string = DEFAULT_FARM_ID): Promise<ExpenseCategoryDef[]> {
   const rows = must(await supabase.from("expense_categories").select("*").eq("farm_id", farmId).order("sort_order").order("created_at"));
@@ -42,6 +45,11 @@ export async function createExpenseCategory(c: { name: string; key: string; sort
 export async function updateExpenseCategory(c: ExpenseCategoryDef): Promise<ExpenseCategoryDef> {
   return catFromRow(must(await supabase.from("expense_categories")
     .update({ name: c.name.trim(), sort_order: c.sortOrder }).eq("id", c.id).select().single<CategoryRow>()));
+}
+/** Sets the monthly budget (riel, or null for none) on one category. */
+export async function setCategoryBudget(id: string, monthlyBudget: number | null): Promise<ExpenseCategoryDef> {
+  return catFromRow(must(await supabase.from("expense_categories")
+    .update({ monthly_budget: monthlyBudget }).eq("id", id).select().single<CategoryRow>()));
 }
 export async function deleteExpenseCategory(id: string): Promise<void> {
   must(await supabase.from("expense_categories").delete().eq("id", id));
