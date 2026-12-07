@@ -1,6 +1,6 @@
 import { NONE } from "@/lib/empty";
 import { lazy, Suspense, useMemo } from "react";
-import { AlertTriangle, TreePine, Package, TrendingDown, TrendingUp, DollarSign, Store, Wallet, Receipt, History, Plus, Pencil, Trash2 } from "lucide-react";
+import { AlertTriangle, TreePine, Package, TrendingDown, TrendingUp, DollarSign, Store, Receipt, History, Plus, Pencil, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTrees } from "@/hooks/useTrees";
@@ -12,6 +12,7 @@ import { useWorkLogs, usePayrollPayments } from "@/hooks/usePayroll";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useCategoryOptions } from "@/hooks/useVendors";
 import { MonthlyProfitCard } from "@/components/home/MonthlyProfitCard";
+import { PayrollCard } from "@/components/home/PayrollCard";
 import { DebtRemindersCard } from "@/components/home/DebtRemindersCard";
 import { useCustomers } from "@/hooks/useSales";
 import { useVendors } from "@/hooks/useVendors";
@@ -20,8 +21,8 @@ import { AUDIT_TABLE_LABELS, AUDIT_ACTION_LABELS, type AuditAction } from "@/api
 import { can } from "@/lib/permissions";
 import { healthInfo, careInfo } from "@/lib/constants";
 import { fmtDate, thisYear } from "@/lib/format";
-import { fmtCurrency, sumTotals, totalsIsZero, toKhr } from "@/lib/currency";
-import { cycleFor, cycleWorkedFraction } from "@/lib/payroll";
+import { fmtCurrency, sumTotals, totalsIsZero } from "@/lib/currency";
+import { payrollSummary } from "@/lib/payroll";
 import { C, tint } from "@/lib/tokens";
 import { StatCard, Badge, TotalsLines } from "@/components/ui/primitives";
 import { SkeletonStatGrid, SkeletonBlock } from "@/components/ui/Skeleton";
@@ -99,30 +100,11 @@ export function HomePage({ role }: { role: Role }) {
 
   const unpaidDebt = useMemo(() => sumTotals(expenses.filter((e) => !e.paid)), [expenses]);
 
-  const payrollDueKhr = useMemo(() => {
-    if (!farmQ.data) return 0;
-    const rate = farmQ.data.exchangeRate;
-    let total = 0;
-    for (const w of workers) {
-      if (w.status !== "active") continue;
-      if (w.wageType === "hourly") {
-        const unpaid = workLogs.filter((l) => l.workerId === w.id && !l.paymentId);
-        const byDay = w.dailyRateMode === "daily";
-        const amount = byDay
-          ? unpaid.reduce((s, l) => s + (l.dayAmount ?? 0), 0)
-          : unpaid.reduce((s, l) => s + l.hours, 0) * w.wageRate;
-        total += toKhr(amount, w.wageCurrency, rate);
-      } else {
-        const cycle = cycleFor(new Date(), farmQ.data.payrollCycleStartDay);
-        const alreadyPaid = payments.some((p) => p.workerId === w.id && p.wageType === "monthly" && p.cycleStart === cycle.start);
-        if (!alreadyPaid) {
-          const amount = w.wageRate * cycleWorkedFraction(cycle, w.startDate);
-          total += toKhr(amount, w.wageCurrency, rate);
-        }
-      }
-    }
-    return total;
-  }, [workers, workLogs, payments, farmQ.data]);
+  const payroll = useMemo(
+    () => (farmQ.data ? payrollSummary(workers, workLogs, payments, { startDay: farmQ.data.payrollCycleStartDay, exchangeRate: farmQ.data.exchangeRate }) : null),
+    [workers, workLogs, payments, farmQ.data],
+  );
+  const payrollDueKhr = payroll?.totalDueKhr ?? 0;
 
   const recentActivity = useMemo(() => [...auditLogs].slice(0, 5), [auditLogs]);
 
@@ -152,11 +134,12 @@ export function HomePage({ role }: { role: Role }) {
         />
       )}
 
-      {(showPayroll || showDebt) && (
+      {showPayroll && payroll && !workersQ.isPending && !workLogsQ.isPending && !paymentsQ.isPending && (
+        <PayrollCard summary={payroll} onOpen={() => navigate("/payroll")} />
+      )}
+
+      {showDebt && (
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-          {showPayroll && (
-            <StatCard icon={Wallet} label="ប្រាក់ឈ្នួលត្រូវបង់" value={fmtCurrency(payrollDueKhr, "KHR")} accent={payrollDueKhr > 0 ? C.goldDeep : C.greenMid} onClick={() => navigate("/payroll")} />
-          )}
           {showDebt && (
             <StatCard icon={Receipt} label="ចំណាយជំពាក់" value={<TotalsLines t={unpaidDebt} />} accent={!totalsIsZero(unpaidDebt) ? C.red : C.greenMid} onClick={() => navigate("/expenses")} />
           )}
