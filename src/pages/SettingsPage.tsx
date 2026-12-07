@@ -50,7 +50,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
     { key: "visibility", label: "ការបង្ហាញតាមតួនាទី", desc: "កំណត់អ្វីដែលនីមួយៗឃើញ", icon: Eye, show: can(role, "manageVisibility") },
     { key: "plots", label: "តំបន់ដែលអ្នកគ្រប់គ្រង", desc: "ចម្រៀកដែលបានចាត់តាំង", icon: Map, show: SCOPED_ROLES.includes(role) },
     { key: "password", label: "ពាក្យសម្ងាត់របស់ខ្ញុំ", desc: "ប្តូរដោយខ្លួនឯង", icon: KeyRound, show: true },
-    { key: "notifications", label: "ការជូនដំណឹង", desc: "ជូនដំណឹងការងារថ្មីៗ", icon: Bell, show: false }, // only fed by tasks, which were removed
+    { key: "notifications", label: "រំលឹកទៅទូរស័ព្ទ", desc: "បំណុល, ថ្ងៃបើកប្រាក់ខែ, ថវិកា — រៀងរាល់ព្រឹក", icon: Bell, show: ["owner", "general_manager", "finance_manager"].includes(role) },
     { key: "reports", label: "របាយការណ៍ទាំងអស់", desc: "ព្រីន, CSV, ប្រវត្តិកែប្រែ", icon: FileText, show: can(role, "viewReports") || can(role, "viewUsers") },
     { key: "backup", label: "បម្រុងទុកទិន្នន័យ (Backup)", desc: "ទាញយកទិន្នន័យទាំងអស់ជា Excel", icon: DatabaseBackup, show: can(role, "resetData") },
     { key: "danger", label: "តំបន់គ្រោះថ្នាក់", desc: "លុបទិន្នន័យទាំងអស់", icon: AlertTriangle, show: can(role, "resetData"), tone: C.red },
@@ -84,7 +84,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
         {open === "users" && <UsersSection role={role} />}
         {open === "visibility" && <VisibilitySection farm={farm} />}
         {open === "password" && <PasswordCard />}
-        {open === "notifications" && <NotificationSettings />}
+        {open === "notifications" && <NotificationSettings farmId={profile?.farmId ?? undefined} />}
         {open === "reports" && <ReportsHub role={role} />}
         {open === "backup" && <BackupSection />}
         {open === "danger" && <DangerSection />}

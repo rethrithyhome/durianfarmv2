@@ -9,6 +9,10 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+function sameKey(a: Uint8Array, b: Uint8Array): boolean {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
 export function pushSupported(): boolean {
   return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 }
@@ -21,16 +25,29 @@ export async function getPushPermissionState(): Promise<NotificationPermission |
 /** Requests permission (if needed), subscribes via the Push API, and
  * saves the subscription so the send-push Edge Function can find it
  * later. Safe to call again — upserts on (farm_id, endpoint). */
-export async function enablePush(): Promise<void> {
+/** The server's VAPID public key (kept in Supabase Vault, created on first use). */
+async function serverPublicKey(): Promise<string> {
+  const { data, error } = await supabase.functions.invoke("send-push", { body: { action: "public-key" } });
+  if (error || !data?.publicKey) throw new Error("មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេការជូនដំណឹងបានទេ — សូមពិនិត្យអ៊ីនធឺណិត");
+  return data.publicKey as string;
+}
+
+export async function enablePush(farmId: string = DEFAULT_FARM_ID): Promise<void> {
   if (!pushSupported()) throw new Error("ឧបករណ៍នេះមិនគាំទ្រការជូនដំណឹងទេ");
-  const vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY as string;
-  if (!vapidKey) throw new Error("កម្មវិធីមិនទាន់កំណត់រចនាសម្ព័ន្ធការជូនដំណឹងទេ");
+  const vapidKey = await serverPublicKey();
 
   const permission = await Notification.requestPermission();
   if (permission !== "granted") throw new Error("សូមអនុញ្ញាតការជូនដំណឹងក្នុង browser");
 
   const registration = await navigator.serviceWorker.ready;
   let sub = await registration.pushManager.getSubscription();
+  // A subscription made with a different (old) key can't receive our
+  // messages — drop it and subscribe again with the current key.
+  const current = sub?.options.applicationServerKey;
+  if (sub && current && !sameKey(new Uint8Array(current), urlBase64ToUint8Array(vapidKey))) {
+    await sub.unsubscribe();
+    sub = null;
+  }
   if (!sub) {
     sub = await registration.pushManager.subscribe({
       userVisibleOnly: true,
@@ -42,7 +59,7 @@ export async function enablePush(): Promise<void> {
   const json = sub.toJSON();
   const res = await supabase.from("push_subscriptions").upsert(
     {
-      farm_id: DEFAULT_FARM_ID,
+      farm_id: farmId,
       user_id: user?.id ?? null,
       endpoint: sub.endpoint,
       p256dh: json.keys?.p256dh ?? "",
@@ -69,4 +86,18 @@ export async function isPushEnabled(): Promise<boolean> {
   if (!registration) return false;
   const sub = await registration.pushManager.getSubscription();
   return !!sub;
+}
+
+/** Sends a test notification to this user's own devices. Returns how many were reached. */
+export async function sendTestPush(): Promise<{ sent: number; total: number }> {
+  const { data, error } = await supabase.functions.invoke("send-push", { body: { action: "test" } });
+  if (error) throw new Error("ផ្ញើសាកល្បងមិនបានទេ — សូមពិនិត្យអ៊ីនធឺណិត");
+  return { sent: data?.sent ?? 0, total: data?.total ?? 0 };
+}
+
+/** iPhone/iPad only allow web notifications for apps added to the Home Screen. */
+export function needsHomeScreenInstall(): boolean {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+  return ios && !standalone;
 }
