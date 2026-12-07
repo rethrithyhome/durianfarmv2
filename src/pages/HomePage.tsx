@@ -10,6 +10,8 @@ import { useExpenses } from "@/hooks/useExpenses";
 import { useSales, useLocations } from "@/hooks/useSales";
 import { useWorkLogs, usePayrollPayments } from "@/hooks/usePayroll";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
+import { useCategoryOptions } from "@/hooks/useVendors";
+import { MonthlyProfitCard } from "@/components/home/MonthlyProfitCard";
 import { useAuditLogs } from "@/hooks/useAudit";
 import { AUDIT_TABLE_LABELS, AUDIT_ACTION_LABELS, type AuditAction } from "@/api/audit";
 import { can } from "@/lib/permissions";
@@ -47,6 +49,8 @@ export function HomePage({ role }: { role: Role }) {
   const showActivity = can(role, "viewUsers");
 
   const farmQ = useFarmSettings(enabled && (showPayroll));
+  const showProfit = showFarm && showSales;
+  const cats = useCategoryOptions(enabled && showProfit);
   const treesQ = useTrees(enabled && showFarm);
   const workersQ = useWorkers(enabled && (showFarm || showPayroll));
   const eventsQ = useEvents(enabled && showFarm);
@@ -141,6 +145,16 @@ export function HomePage({ role }: { role: Role }) {
             <StatCard icon={Receipt} label="ចំណាយជំពាក់" value={<TotalsLines t={unpaidDebt} />} accent={!totalsIsZero(unpaidDebt) ? C.red : C.greenMid} onClick={() => navigate("/expenses")} />
           )}
         </div>
+      )}
+
+      {showProfit && !(expensesQ.isPending || salesQ.isPending) && (
+        <MonthlyProfitCard
+          sales={sales}
+          expenses={expenses}
+          categoryLabel={cats.label}
+          payrollDueKhr={showPayroll ? payrollDueKhr : undefined}
+          onOpenReport={can(role, "viewReports") ? () => navigate("/reports") : undefined}
+        />
       )}
 
       {can(role, "farm") && can(role, "sales") && (expensesQ.isPending || salesQ.isPending) ? (

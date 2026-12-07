@@ -20,7 +20,7 @@ export function PdfButton({ filename, dated = true, disabled, className, label =
     } finally { setBusy(false); }
   };
   return (
-    <button onClick={run} disabled={disabled || busy} className={className ?? "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold disabled:opacity-50"} style={{ background: C.bgAlt, color: C.green }}>
+    <button onClick={run} disabled={disabled || busy} className={className ?? "shrink-0 whitespace-nowrap flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold disabled:opacity-50"} style={{ background: C.bgAlt, color: C.green }}>
       <FileDown size={13} /> {busy ? "កំពុងបង្កើត..." : label}
     </button>
   );
