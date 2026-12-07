@@ -26,7 +26,8 @@ end $$;
 
 create or replace function public.push_check_cron_secret(secret text)
 returns boolean language sql security definer set search_path = '' as $$
-  select exists (select 1 from vault.decrypted_secrets where name = 'reminder_cron_secret' and decrypted_secret = secret);
+  -- $1, not "secret": vault.decrypted_secrets has its own column named secret.
+  select exists (select 1 from vault.decrypted_secrets d where d.name = 'reminder_cron_secret' and d.decrypted_secret = $1);
 $$;
 
 revoke all on function public.push_vapid_keys() from public, anon, authenticated;
