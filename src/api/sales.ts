@@ -45,18 +45,24 @@ interface SaleRow {
   id: string; location_id: string | null; customer_id: string | null; sale_type: SaleType; date: string;
   quantity: number; weight_kg: number; unit_price: number; total_revenue: number;
   currency: Currency; total_revenue_khr: number; exchange_rate: number; note: string | null;
+  paid: boolean | null; amount_paid: number | null; paid_date: string | null; due_date: string | null;
 }
 const saleFromRow = (r: SaleRow): Sale => ({
   id: r.id, locationId: r.location_id, customerId: r.customer_id, saleType: r.sale_type, date: r.date,
   quantity: r.quantity, weightKg: Number(r.weight_kg), unitPrice: Number(r.unit_price), totalRevenue: Number(r.total_revenue),
   currency: r.currency ?? "KHR", totalRevenueKhr: Number(r.total_revenue_khr ?? r.total_revenue),
   exchangeRate: Number(r.exchange_rate ?? 4100), note: r.note,
+  paid: r.paid ?? true, amountPaid: Number(r.amount_paid ?? 0), paidDate: r.paid_date, dueDate: r.due_date,
 });
 const saleToRow = (s: Partial<Sale>, farmId: string) => ({
   farm_id: farmId, location_id: s.locationId || null, customer_id: s.customerId || null, sale_type: s.saleType, date: s.date,
   quantity: s.quantity, weight_kg: s.weightKg, unit_price: s.unitPrice, total_revenue: s.totalRevenue,
   currency: s.currency ?? "KHR", total_revenue_khr: s.totalRevenueKhr ?? s.totalRevenue,
   exchange_rate: s.exchangeRate ?? 4100, note: s.note || null,
+  paid: s.paid ?? true,
+  amount_paid: s.paid === false ? Number(s.amountPaid ?? 0) : 0,
+  paid_date: s.paid === false ? null : s.paidDate ?? null,
+  due_date: s.paid === false ? s.dueDate || null : null,
 });
 
 export async function listSales(farmId: string = DEFAULT_FARM_ID): Promise<Sale[]> {

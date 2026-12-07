@@ -152,6 +152,7 @@ export interface Expense {
   receiptName?: string | null; // original filename, for display
   treeId?: string | null;
   note?: string | null;
+  dueDate?: string | null;   // when we promised to pay (unpaid only)
 }
 
 export interface SaleLocation {
@@ -185,6 +186,12 @@ export interface Sale {
   totalRevenueKhr: number;      // converted to base currency at entry time
   exchangeRate: number;         // rate used, frozen so history never shifts
   note?: string | null;
+  /** false = sold on credit, the customer still owes part or all of it. */
+  paid: boolean;
+  /** Received so far while unpaid (in `currency`) — a deposit or part payment. */
+  amountPaid: number;
+  paidDate?: string | null;     // when fully settled
+  dueDate?: string | null;      // date the customer promised to pay
 }
 
 export interface UserProfile {

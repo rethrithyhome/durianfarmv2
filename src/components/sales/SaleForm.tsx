@@ -5,7 +5,7 @@ import { Field, PrimaryButton, inputCls, inputStyle } from "@/components/ui/prim
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
 import { SALE_TYPES } from "@/lib/constants";
 import { fmtCurrency, toKhr } from "@/lib/currency";
-import { todayISO } from "@/lib/format";
+import { localISO, todayISO } from "@/lib/format";
 import { C } from "@/lib/tokens";
 
 interface Props {
@@ -29,12 +29,20 @@ export function SaleForm({ initial, locations, customers, exchangeRate, onAddCus
   const [unitPrice, setUnitPrice] = useState(initial?.unitPrice?.toString() ?? "");
   const [currency, setCurrency] = useState<Currency>(initial?.currency ?? "KHR");
   const [note, setNote] = useState(initial?.note ?? "");
+  const [paid, setPaid] = useState(initial?.paid ?? true);
+  const [amountPaid, setAmountPaid] = useState(initial && !initial.paid && initial.amountPaid ? String(initial.amountPaid) : "");
+  const [dueDate, setDueDate] = useState(() => initial?.dueDate ?? localISO(new Date(Date.now() + 7 * 86400000)));
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const total = (Number(weightKg) || 0) * (Number(unitPrice) || 0);
   const totalKhr = toKhr(total, currency, exchangeRate);
 
   const submit = async () => {
-    if (!locationId || !quantity) return;
+    if (!locationId || !quantity) { setError("សូមជ្រើសទីតាំង និងបញ្ចូលចំនួនផ្លែ"); return; }
+    if (!paid && !customerId) { setError("ការលក់ជំពាក់ ត្រូវជ្រើសរើសអតិថិជន — ដើម្បីដឹងថានរណាជំពាក់"); return; }
+    const deposit = paid ? 0 : Number(amountPaid || 0);
+    if (!paid && deposit >= total && total > 0) { setError("ប្រាក់បានទទួល ស្មើ ឬលើសចំណូលសរុប — សូមជ្រើស «បានទទួលលុយគ្រប់»"); return; }
+    setError("");
     setBusy(true);
     try {
       await onSubmit({
@@ -42,6 +50,8 @@ export function SaleForm({ initial, locations, customers, exchangeRate, onAddCus
         quantity: Number(quantity), weightKg: Number(weightKg || 0), unitPrice: Number(unitPrice || 0),
         totalRevenue: total, currency, totalRevenueKhr: totalKhr, exchangeRate,
         note: note.trim(),
+        paid, amountPaid: deposit, dueDate: paid ? null : dueDate || null,
+        paidDate: paid ? (initial?.paid !== false ? initial?.paidDate ?? date : todayISO()) : null,
       });
       onClose();
     } finally { setBusy(false); }
@@ -89,6 +99,24 @@ export function SaleForm({ initial, locations, customers, exchangeRate, onAddCus
         ចំណូលសរុប៖ {fmtCurrency(total, currency)}
         {currency === "USD" && total > 0 && <span className="font-normal" style={{ color: C.inkSoft }}> (≈ {fmtCurrency(totalKhr, "KHR")})</span>}
       </div>
+      <Field label="ការទូទាត់">
+        <div className="grid grid-cols-2 gap-2">
+          <button onClick={() => setPaid(true)} className="rounded-xl px-3 py-2 text-xs font-semibold" style={{ background: paid ? `color-mix(in srgb, ${C.greenMid} 14%, transparent)` : C.bgAlt, color: paid ? C.greenMid : C.ink }}>✓ បានទទួលលុយគ្រប់</button>
+          <button onClick={() => setPaid(false)} className="rounded-xl px-3 py-2 text-xs font-semibold" style={{ background: !paid ? `color-mix(in srgb, ${C.red} 12%, transparent)` : C.bgAlt, color: !paid ? C.red : C.ink }}>អតិថិជនជំពាក់</button>
+        </div>
+      </Field>
+      {!paid && (
+        <div className="rounded-xl p-3 mb-3" style={{ background: `color-mix(in srgb, ${C.red} 6%, transparent)`, border: `1px solid color-mix(in srgb, ${C.red} 20%, transparent)` }}>
+          <div className="grid grid-cols-2 gap-2">
+            <Field label={`បានទទួលខ្លះ/កក់ (${currency === "USD" ? "$" : "៛"})`}><input type="number" min="0" inputMode="decimal" value={amountPaid} onChange={(e) => setAmountPaid(e.target.value)} placeholder="0" className={inputCls} style={inputStyle} /></Field>
+            <Field label="ថ្ងៃសន្យាបង់"><input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={inputCls} style={inputStyle} /></Field>
+          </div>
+          <div className="text-xs font-semibold" style={{ color: C.red }}>
+            នៅជំពាក់៖ {fmtCurrency(Math.max(0, total - Number(amountPaid || 0)), currency)}
+          </div>
+        </div>
+      )}
+      {error && <div className="text-[11px] mb-2" style={{ color: C.red }}>{error}</div>}
       <Field label="កំណត់ចំណាំ"><textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className={inputCls} style={inputStyle} /></Field>
       <PrimaryButton full onClick={submit} disabled={busy}>{busy ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : "កត់ត្រាការលក់"}</PrimaryButton>
     </SheetModal>

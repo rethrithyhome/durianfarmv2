@@ -8,7 +8,7 @@ interface ExpenseRow {
   paid: boolean; paid_date: string | null; vendor: string | null;
   vendor_id: string | null; invoice_no: string | null;
   receipt_url: string | null; receipt_name: string | null;
-  tree_id: string | null; note: string | null;
+  tree_id: string | null; note: string | null; due_date: string | null;
 }
 const fromRow = (r: ExpenseRow): Expense => ({
   id: r.id, category: r.category, amount: Number(r.amount), currency: r.currency ?? "KHR",
@@ -16,7 +16,7 @@ const fromRow = (r: ExpenseRow): Expense => ({
   date: r.date, paid: r.paid ?? true, paidDate: r.paid_date, vendor: r.vendor,
   vendorId: r.vendor_id, invoiceNo: r.invoice_no,
   receiptUrl: r.receipt_url, receiptName: r.receipt_name,
-  treeId: r.tree_id, note: r.note,
+  treeId: r.tree_id, note: r.note, dueDate: r.due_date,
 });
 const toRow = (e: Partial<Expense>, farmId: string) => ({
   farm_id: farmId, category: e.category, amount: e.amount, currency: e.currency ?? "KHR",
@@ -25,6 +25,7 @@ const toRow = (e: Partial<Expense>, farmId: string) => ({
   vendor_id: e.vendorId || null, invoice_no: e.invoiceNo?.trim() || null,
   receipt_url: e.receiptUrl || null, receipt_name: e.receiptName || null,
   tree_id: e.treeId || null, note: e.note || null,
+  due_date: e.paid === false ? e.dueDate || null : null,
 });
 
 export async function listExpenses(farmId: string = DEFAULT_FARM_ID): Promise<Expense[]> {
