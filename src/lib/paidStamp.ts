@@ -16,7 +16,7 @@ export interface StampStyle {
   logo: HTMLImageElement | null;
 }
 
-const RED = "#C62828";
+const RED = "#B3121A";
 const FONT = "'Kantumruy Pro', sans-serif";
 const KH_DIGITS = "០១២៣៤៥៦៧៨៩";
 
@@ -139,7 +139,7 @@ export function renderStamp(style: StampStyle, width: number, seed = 7): HTMLCan
   if (style.logo) {
     const lw = style.logo.naturalWidth || style.logo.width, lh = style.logo.naturalHeight || style.logo.height;
     const s = (2 * r) / Math.min(lw, lh);
-    ctx.globalAlpha = 0.78;
+    ctx.globalAlpha = 0.85;
     ctx.filter = `saturate(0.8) contrast(1.1) blur(${Math.max(0.4, W * 0.0012)}px)`;
     ctx.drawImage(style.logo, cx - (lw * s) / 2, cy - (lh * s) / 2, lw * s, lh * s);
     ctx.filter = "none";
@@ -165,14 +165,14 @@ export function renderStamp(style: StampStyle, width: number, seed = 7): HTMLCan
   const rand = rng(seed);
   ctx.save();
   ctx.globalCompositeOperation = "destination-out";
-  for (let i = 0; i < 900; i++) {
-    ctx.globalAlpha = 0.2 + rand() * 0.5;
+  for (let i = 0; i < 650; i++) {
+    ctx.globalAlpha = 0.15 + rand() * 0.45;
     ctx.beginPath();
     ctx.arc(rand() * W, rand() * H, W * (0.0015 + rand() * 0.004), 0, Math.PI * 2);
     ctx.fill();
   }
   for (let i = 0; i < 6; i++) {
-    ctx.globalAlpha = 0.1 + rand() * 0.12;
+    ctx.globalAlpha = 0.06 + rand() * 0.08;
     ctx.fillRect(rand() * W, 0, W * (0.01 + rand() * 0.03), H);
   }
   ctx.restore();
@@ -212,7 +212,7 @@ export async function stampPhoto(
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.globalAlpha = 0.88;
+  ctx.globalAlpha = 0.97;
   ctx.globalCompositeOperation = "multiply"; // ink sits "in" the paper
   ctx.drawImage(stamp, -stamp.width / 2, -stamp.height / 2);
   ctx.restore();
