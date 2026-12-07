@@ -86,7 +86,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
         {open === "password" && <PasswordCard />}
         {open === "notifications" && <NotificationSettings farmId={profile?.farmId ?? undefined} />}
         {open === "reports" && <ReportsHub role={role} />}
-        {open === "backup" && <BackupSection />}
+        {open === "backup" && <BackupSection farmId={profile?.farmId ?? undefined} />}
         {open === "danger" && <DangerSection />}
         {open === "plots" && profile && (
           <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
