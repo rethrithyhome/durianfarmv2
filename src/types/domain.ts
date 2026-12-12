@@ -62,6 +62,8 @@ export interface Worker {
   wageCurrency: Currency;
   dailyRateMode?: DailyRateMode | null; // only for wageType === "hourly"
   startDate?: string | null; // first day of work; pro-rates a partial first cycle
+  team?: string | null;              // crew / farm, for the daily attendance sheet
+  defaultDayAmount?: number | null;  // a full day's pay (✓ in the attendance book)
 }
 
 export interface WorkLog {

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Check, Clock, Wallet, Users, History, Trash2, FileText } from "lucide-react";
+import { ChevronLeft, ChevronRight, Check, Clock, Wallet, Users, History, Trash2, FileText, ClipboardCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkers } from "@/hooks/useWorkers";
 import { useWorkLogs, useSaveWorkLog, usePayrollPayments, useCreatePayrollPayment, useDeletePayrollPayment } from "@/hooks/usePayroll";
@@ -84,7 +84,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
     const byDay = w.dailyRateMode === "daily";
     // Flat-daily workers: the money entered each day IS the amount — it
     // varies (left an hour early, etc). Hourly workers: hours × rate.
-    const days = unpaid.filter((l) => l.dayAmount != null).length;
+    const days = unpaid.filter((l) => (l.dayAmount ?? 0) > 0).length; // X (0) is not a day worked
     const hours = unpaid.reduce((s, l) => s + l.hours, 0);
     const amount = byDay ? unpaid.reduce((s, l) => s + (l.dayAmount ?? 0), 0) : hours * w.wageRate;
     const units = byDay ? days : hours;
@@ -184,6 +184,16 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
 
   return (
     <div className="pt-1 pb-4">
+      {can(role, "logWork") && (
+        <button onClick={() => navigate("/attendance")} className="w-full flex items-center justify-center gap-2 rounded-2xl py-3 mb-2 text-sm font-bold" style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: "var(--shadow-float)" }}>
+          <ClipboardCheck size={17} /> កត់វត្តមានកម្មករប្រចាំថ្ងៃ
+        </button>
+      )}
+      {!can(role, "logWork") && can(role, "payroll") && (
+        <button onClick={() => navigate("/attendance?tab=book")} className="w-full flex items-center justify-center gap-2 rounded-2xl py-2.5 mb-2 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
+          <ClipboardCheck size={15} /> សៀវភៅវត្តមាន
+        </button>
+      )}
       {can(role, "viewReports") && (
         <button onClick={() => navigate("/payroll-report")} className="w-full flex items-center justify-center gap-2 rounded-2xl py-2.5 mb-3 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
           <FileText size={15} /> តារាងចំណាយប្រាក់ឈ្នួល (ព្រីន/CSV)

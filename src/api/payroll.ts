@@ -21,6 +21,18 @@ export async function saveWorkLog(l: Partial<WorkLog>, farmId: string = DEFAULT_
   const row = must(await supabase.from("work_logs").upsert(logToRow(l, farmId), { onConflict: "worker_id,date" }).select().single<WorkLogRow>());
   return logFromRow(row);
 }
+/** One whole day of attendance in a single request: upsert on
+ * (worker, date). Days already paid out keep their amount (a database
+ * trigger enforces this), so replaying an old offline save is safe. */
+export interface DayEntry { workerId: string; amount: number }
+export async function saveAttendanceDay(p: { date: string; entries: DayEntry[] }, farmId: string = DEFAULT_FARM_ID): Promise<WorkLog[]> {
+  if (p.entries.length === 0) return [];
+  const rows = p.entries.map((e) => ({
+    farm_id: farmId, worker_id: e.workerId, date: p.date, hours: 0, day_amount: e.amount, worked: e.amount > 0,
+  }));
+  const saved = must(await supabase.from("work_logs").upsert(rows, { onConflict: "worker_id,date" }).select());
+  return (saved as WorkLogRow[]).map(logFromRow);
+}
 export async function deleteWorkLog(id: string): Promise<void> {
   must(await supabase.from("work_logs").delete().eq("id", id));
 }

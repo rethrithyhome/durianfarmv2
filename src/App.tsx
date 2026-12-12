@@ -38,6 +38,7 @@ const WorkerReportPage = lazy(() => import("@/pages/WorkerReportPage").then((m) 
 const TreeReportPage = lazy(() => import("@/pages/TreeReportPage").then((m) => ({ default: m.TreeReportPage })));
 const TreeMapPage = lazy(() => import("@/pages/TreeMapPage").then((m) => ({ default: m.TreeMapPage })));
 const PaidStampPage = lazy(() => import("@/pages/PaidStampPage").then((m) => ({ default: m.PaidStampPage })));
+const AttendancePage = lazy(() => import("@/pages/AttendancePage").then((m) => ({ default: m.AttendancePage })));
 const BatchesPage = lazy(() => import("@/pages/BatchesPage").then((m) => ({ default: m.BatchesPage })));
 const PublicTracePage = lazy(() => import("@/pages/PublicTracePage").then((m) => ({ default: m.PublicTracePage })));
 
@@ -124,7 +125,7 @@ function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings[
 function MobileHeader({ farm, role, profile, sync }: { farm: FarmSettings; role: Role; profile: NonNullable<ReturnType<typeof useAuth>["profile"]>; sync: ReturnType<typeof useOnlineSync> }) {
   const confirm = useConfirm();
   return (
-    <div className="sticky top-0 z-30 px-4 pt-4 pb-3 no-print lg:hidden" style={{ background: `color-mix(in srgb, ${C.bg} 86%, transparent)`, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}>
+    <div data-app-header className="sticky top-0 z-30 px-4 pt-4 pb-3 no-print lg:hidden" style={{ background: `color-mix(in srgb, ${C.bg} 86%, transparent)`, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           {farm.logo ? <img src={farm.logo} alt="logo" className="w-[34px] h-[34px] rounded-full object-cover" style={{ border: `1px solid ${C.line}` }} /> : <DurianMark size={34} />}
@@ -210,6 +211,7 @@ function AuthedShell() {
                 <Route path="/tree-report" element={<TreeReportPage />} />
                 <Route path="/tree-map" element={<TreeMapPage />} />
                 <Route path="/batches" element={<BatchesPage />} />
+                <Route path="/attendance" element={<AttendancePage role={role} />} />
                 <Route path="/paid-stamp" element={<PaidStampPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
