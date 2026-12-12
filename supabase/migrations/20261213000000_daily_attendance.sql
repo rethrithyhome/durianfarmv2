@@ -35,7 +35,7 @@ language sql stable security definer set search_path to 'public' as $$
   order by w.created_at desc
 $$;
 revoke all on function public.crew_workers() from public, anon;
-grant execute on function public.crew_workers() to authenticated;
+grant execute on function public.crew_workers() to authenticated, service_role;
 
 create or replace function public.work_logs_keep_paid()
 returns trigger language plpgsql set search_path = '' as $$
