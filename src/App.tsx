@@ -1,3 +1,4 @@
+import { ScrollMemory } from "@/components/ScrollMemory";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -183,6 +184,7 @@ function AuthedShell() {
     <ThemeProvider theme={farm.theme}>
       <div className="min-h-screen flex" style={{ backgroundColor: C.bg, backgroundImage: "var(--bg-pattern)", backgroundAttachment: "fixed" }}>
         <RestorePendingRedirect />
+        <ScrollMemory />
         <Sidebar role={role} visibility={farm.visibility} farm={farm} profile={profile} online={online} pending={pending} />
 
         <div className="flex-1 min-w-0 flex flex-col">

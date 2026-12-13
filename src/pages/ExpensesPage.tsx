@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSessionState } from "@/hooks/useSessionState";
 import { dueColor, dueLabel, dueState } from "@/lib/debt";
 import { budgetImpact, budgetStatus } from "@/lib/budget";
 import { ymOf } from "@/lib/profit";
@@ -64,21 +65,24 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const deleteVendorM = useDeleteVendor();
 
   const [params] = useSearchParams();
-  const [sub, setSub] = useState<SubTab>(params.get("tab") === "settle" ? "settle" : "list");
-  const [search, setSearch] = useState("");
-  const [catFilter, setCatFilter] = useState<Set<string>>(new Set());
-  const [vendorFilter, setVendorFilter] = useState<Set<string>>(new Set());
-  const [monthFilter, setMonthFilter] = useState(""); // "" = all time, else "YYYY-MM"
+  const [sub, setSub] = useSessionState<SubTab>("exp:sub", params.get("tab") === "settle" ? "settle" : "list");
+  // A link like /expenses?tab=settle (from the home page) wins over the remembered tab.
+  const tabParam = params.get("tab");
+  useEffect(() => { if (tabParam === "settle" || tabParam === "list") setSub(tabParam); }, [tabParam, setSub]);
+  const [search, setSearch] = useSessionState("exp:search", "");
+  const [catFilter, setCatFilter] = useSessionState<Set<string>>("exp:cat", () => new Set());
+  const [vendorFilter, setVendorFilter] = useSessionState<Set<string>>("exp:vendor", () => new Set());
+  const [monthFilter, setMonthFilter] = useSessionState("exp:month", ""); // "" = all time, else "YYYY-MM"
   // Budget follows the month filter; with "all time" it shows this month.
   const budget = useMemo(
     () => budgetStatus(cats.defs, expensesQ.data ?? [], monthFilter || ymOf(localISO(new Date()))),
     [cats.defs, expensesQ.data, monthFilter],
   );
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [sort, setSort] = useState<SortValue<SortKey>>({ key: "recent", dir: "desc" });
-  const [settleCatFilter, setSettleCatFilter] = useState<Set<string>>(new Set());
-  const [settleVendor, setSettleVendor] = useState<string>(""); // "" = all vendors
-  const [settleSort, setSettleSort] = useState<SortValue<SettleSortKey>>({ key: "date", dir: "asc" });
+  const [statusFilter, setStatusFilter] = useSessionState<StatusFilter>("exp:status", "all");
+  const [sort, setSort] = useSessionState<SortValue<SortKey>>("exp:sort", { key: "recent", dir: "desc" });
+  const [settleCatFilter, setSettleCatFilter] = useSessionState<Set<string>>("exp:scat", () => new Set());
+  const [settleVendor, setSettleVendor] = useSessionState<string>("exp:svendor", ""); // "" = all vendors
+  const [settleSort, setSettleSort] = useSessionState<SortValue<SettleSortKey>>("exp:ssort", { key: "date", dir: "asc" });
   const [modal, setModal] = useState<{ mode: "add" | "edit"; expense?: Expense } | null>(null);
   const [detailExpense, setDetailExpense] = useState<Expense | null>(null);
   const [selected, setSelected] = useState<Record<string, boolean>>({});
@@ -87,10 +91,10 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const [managingCats, setManagingCats] = useState(false);
   const [editingBudget, setEditingBudget] = useState(false);
   const [vendorModal, setVendorModal] = useState<{ vendor?: Vendor } | null>(null);
-  const [vendorSearch, setVendorSearch] = useState("");
+  const [vendorSearch, setVendorSearch] = useSessionState("exp:vsearch", "");
   // After settling: one receipt per vendor among the items just paid.
   const [justSettled, setJustSettled] = useState<{ date: string; groups: { key: string; name: string; ids: string[]; total: Totals }[] } | null>(null);
-  const [currencyFilter, setCurrencyFilter] = useState<Currency | "">("");
+  const [currencyFilter, setCurrencyFilter] = useSessionState<Currency | "">("exp:cur", "");
 
   const expenses = useMemo(() => expensesQ.data ?? [], [expensesQ.data]);
   const trees = treesQ.data ?? [];

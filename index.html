@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // iPhone/iPad zoom in when a text box with small text is tapped, and
+      // stay zoomed. maximum-scale=1 stops that; iOS still allows pinch zoom.
+      if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+        document.querySelector('meta[name=viewport]').setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover");
+      }
+    </script>
     <meta name="theme-color" content="#1F3A2E" />
     <meta name="description" content="ប្រព័ន្ធគ្រប់គ្រងចំការទុរេន ពីការដាំ រហូតដល់លក់ទិន្នផល" />
     <!-- Home-screen app on iPhone/iPad -->
