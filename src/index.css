@@ -31,9 +31,21 @@ input:focus, select:focus, textarea:focus {
 
 @media print {
   .no-print { display: none !important; }
-  body * { visibility: hidden; }
-  .print-area, .print-area * { visibility: visible; }
-  .print-area { position: absolute; left: 0; top: 0; width: 100%; }
+  /* Report pages are full-screen scroll panes (position: fixed with
+     overflow), which a browser prints as a single clipped page. When a
+     page has a .print-area, print only that: drop everything else from
+     the layout and let its ancestors flow normally, so every page of a
+     long table prints. */
+  html, body, #root { height: auto !important; overflow: visible !important; background: #fff !important; }
+  body:has(.print-area) *:not(:has(.print-area)):not(.print-area):not(.print-area *) { display: none !important; }
+  body:has(.print-area) *:has(.print-area) {
+    position: static !important; overflow: visible !important; height: auto !important; max-height: none !important;
+    min-height: 0 !important; transform: none !important; animation: none !important;
+    margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important;
+  }
+  .print-area { position: static !important; width: 100% !important; max-width: none !important; margin: 0 !important; }
+  .print-area tr, .print-area img { break-inside: avoid; }
+  .print-area thead { display: table-header-group; } /* repeat table headers on each page */
 }
 
 /* iOS Safari gives date/month inputs a fixed intrinsic width, so in a
