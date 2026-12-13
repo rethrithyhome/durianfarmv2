@@ -16,4 +16,5 @@ export const qk = {
   vendors: ["vendors"] as const,
   expenseCategories: ["expenseCategories"] as const,
   batches: ["batches"] as const,
+  paidStamps: ["paidStamps"] as const,
 };

@@ -483,6 +483,11 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                         {!!st && !totalsIsZero(st.debt) && <ChevronRight size={14} color={C.goldDeep} />}
                       </button>
                     </div>
+                    {can(role, "addExpense") && (
+                      <button onClick={() => navigate(`/paid-stamp?tab=history&vendor=${v.id}`)} className="w-full flex items-center justify-center gap-1.5 rounded-xl py-1.5 mt-2 text-[11px] font-semibold" style={{ background: C.bgAlt, color: "#C62828" }}>
+                        <Stamp size={12} /> វិក្កយបត្របោះត្រា «ទូទាត់រួច»
+                      </button>
+                    )}
                     {!!st && !totalsIsZero(st.debt) && (
                       <button onClick={() => openReceipt(v.id, { mode: "statement" })} className="w-full flex items-center justify-center gap-1.5 rounded-xl py-1.5 mt-2 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}>
                         <Printer size={12} /> ព្រីនរបាយការណ៍បំណុល

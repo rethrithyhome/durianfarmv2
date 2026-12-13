@@ -20,7 +20,7 @@ const KEEP = 12; // about three months of weekly copies
 const TABLES = [
   "expenses", "vendors", "expense_categories", "workers", "work_logs", "payroll_payments",
   "trees", "care_logs", "yield_cycles", "yield_events", "harvest_batches",
-  "sales", "customers", "sale_locations", "profiles", "audit_logs",
+  "sales", "customers", "sale_locations", "profiles", "audit_logs", "paid_stamps",
 ];
 
 const json = (body: unknown, status = 200) =>

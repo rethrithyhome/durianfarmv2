@@ -32,6 +32,7 @@ const executors: Record<string, Executor> = {
   "sales:delete": (p) => api.deleteSale(p.id),
   "workLogs:update": api.saveAttendanceDay, // a whole day of attendance
   "workLogs:delete": (p) => api.deleteWorkLog(p.id),
+  "paidStamps:create": api.createPaidStamp, // photos travel in the queue as Blobs
 };
 
 function isNetworkError(err: unknown): boolean {

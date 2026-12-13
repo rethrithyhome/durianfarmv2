@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ImagePlus, Share2, Download, X, Stamp, ImageDown } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, ImagePlus, Share2, Download, X, Stamp, ImageDown, CloudCheck, CloudUpload } from "lucide-react";
 import { zipSync } from "fflate";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
+import { useVendors } from "@/hooks/useVendors";
+import { useCreatePaidStamp } from "@/hooks/usePaidStamps";
+import { PaidStampHistory } from "@/components/expenses/PaidStampHistory";
+import { uuid } from "@/lib/format";
 import { downloadBlob } from "@/lib/xlsx";
 import { todayISO } from "@/lib/format";
 import { errorMessage } from "@/lib/errors";
@@ -29,13 +33,30 @@ interface Item {
 /**
  * Stand-alone tool: pick receipt photos, they're resized and stamped
  * "ទូទាត់រួច / PAID" with the farm logo, then shared (Telegram…) or
- * downloaded. Runs entirely on the phone; nothing is saved in the app.
+ * saved. Stamping runs on the phone; whenever the stamped photos are sent
+ * or saved they are also kept in the app (with the depot), so a depot
+ * asking to be paid twice can be checked in the History tab.
  */
 export function PaidStampPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
   const farmQ = useFarmSettings(!!profile?.farmId);
   const farm = farmQ.data;
+
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "history" ? "history" : "new";
+  const setTab = (t: "new" | "history") => setParams(t === "history" ? { tab: "history" } : {}, { replace: true });
+  const canDelete = profile?.role === "owner";
+
+  const vendorsQ = useVendors(true);
+  const vendors = vendorsQ.data ?? [];
+  const [vendorId, setVendorId] = useState("");
+  const [invoiceNo, setInvoiceNo] = useState("");
+  const [note, setNote] = useState("");
+  const createStamp = useCreatePaidStamp();
+  // What was last kept in the app, so sending again doesn't save twice.
+  const [savedSig, setSavedSig] = useState("");
+  const [saveState, setSaveState] = useState<"" | "saving" | "saved" | "queued" | "error">("");
 
   const [date, setDate] = useState(todayISO());
   const [allPos, setAllPos] = useState<StampPos>("br");
@@ -123,8 +144,31 @@ export function PaidStampPage() {
   const files = () => items.map((it, i) => new File([it.blob!], fileName(i), { type: "image/jpeg" }));
   const canShare = typeof navigator !== "undefined" && !!navigator.canShare && ready && navigator.canShare({ files: files().slice(0, 1) });
 
+  // Keep this batch in the app. Started without awaiting, so the share
+  // sheet still opens straight from the tap (iPhone requires that).
+  const sig = `${items.map((i) => i.key + "#" + i.id).join(",")}|${vendorId}|${invoiceNo.trim()}|${note.trim()}`;
+  const needVendor = () => {
+    if (vendorId) return false;
+    setError("សូមជ្រើសដេប៉ូជាមុនសិន ដើម្បីរក្សាទុកក្នុងប្រព័ន្ធ");
+    document.getElementById("stamp-vendor")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return true;
+  };
+  const keepInApp = () => {
+    if (!profile?.farmId || sig === savedSig) return;
+    const thisSig = sig;
+    setSaveState("saving");
+    createStamp.mutateAsync({
+      id: uuid(), farmId: profile.farmId, stampDate: date,
+      vendorId, vendorName: vendors.find((v) => v.id === vendorId)?.name ?? null,
+      invoiceNo, note, files: items.map((it) => it.blob!),
+    }).then(({ queued }) => { setSavedSig(thisSig); setSaveState(queued ? "queued" : "saved"); })
+      .catch((e) => { setSaveState("error"); setError("រក្សាទុកក្នុងប្រព័ន្ធមិនបាន — " + errorMessage(e)); });
+  };
+
   const share = async () => {
     setError("");
+    if (needVendor()) return;
+    keepInApp();
     try {
       await navigator.share({ files: files(), title: "វិក្កយបត្រទូទាត់រួច" });
     } catch (e) {
@@ -134,6 +178,8 @@ export function PaidStampPage() {
 
   const download = async () => {
     setError("");
+    if (needVendor()) return;
+    keepInApp();
     if (items.length === 1) { downloadBlob(items[0].blob!, fileName(0)); return; }
     setBusy("កំពុងរៀបចំ ZIP...");
     try {
@@ -152,6 +198,8 @@ export function PaidStampPage() {
   const [saveHint, setSaveHint] = useState(false);
   const save = async () => {
     setError("");
+    if (needVendor()) return;
+    keepInApp();
     if (isIOS && canShare) {
       setSaveHint(true);
       try { await navigator.share({ files: files() }); }
@@ -182,7 +230,35 @@ export function PaidStampPage() {
           </div>
         </div>
 
+        <div className="flex rounded-xl p-1 mb-3" style={{ background: C.bgAlt }}>
+          {([["new", "បោះត្រាថ្មី"], ["history", "ប្រវត្តិ (បានរក្សាទុក)"]] as const).map(([k, label]) => (
+            <button key={k} onClick={() => setTab(k)} className="flex-1 rounded-lg py-2 text-xs font-semibold"
+              style={{ background: tab === k ? C.card : "transparent", color: tab === k ? C.green : C.inkSoft }}>{label}</button>
+          ))}
+        </div>
+
+        {tab === "history" ? (
+          <PaidStampHistory canDelete={canDelete} initialVendor={params.get("vendor") ?? ""} />
+        ) : (<>
         <div className="rounded-2xl p-3 mb-3 space-y-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+          <label className="block" id="stamp-vendor">
+            <span className="text-[11px] font-semibold" style={{ color: C.ink }}>ដេប៉ូ / អ្នកលក់ <span style={{ color: C.red }}>*</span></span>
+            <select value={vendorId} onChange={(e) => { setVendorId(e.target.value); setError(""); }} className={inputCls + " mt-1"}
+              style={{ ...inputStyle, ...(error && !vendorId ? { borderColor: C.red } : {}) }}>
+              <option value="">— ជ្រើសដេប៉ូ —</option>
+              {vendors.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+            </select>
+          </label>
+          <div className="flex gap-2">
+            <label className="block flex-1">
+              <span className="text-[11px] font-semibold" style={{ color: C.ink }}>លេខវិក្កយបត្រ <span className="font-normal" style={{ color: C.inkSoft }}>(ស្រេចចិត្ត)</span></span>
+              <input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} placeholder="ឧ. INV-00123" className={inputCls + " mt-1"} style={inputStyle} />
+            </label>
+            <label className="block flex-1">
+              <span className="text-[11px] font-semibold" style={{ color: C.ink }}>កំណត់ចំណាំ <span className="font-normal" style={{ color: C.inkSoft }}>(ស្រេចចិត្ត)</span></span>
+              <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="ឧ. ជី ខែ១២" className={inputCls + " mt-1"} style={inputStyle} />
+            </label>
+          </div>
           <label className="block">
             <span className="text-[11px] font-semibold" style={{ color: C.ink }}>កាលបរិច្ឆេទលើត្រា</span>
             <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className={inputCls + " mt-1"} style={inputStyle} />
@@ -229,14 +305,22 @@ export function PaidStampPage() {
             </div>
           ))}
         </div>
+        </>)}
       </div>
 
-      {items.length > 0 && (
+      {tab === "new" && items.length > 0 && (
         <div className="fixed bottom-0 inset-x-0 z-50 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]" style={{ background: C.card, borderTop: `1px solid ${C.line}` }}>
           <div className="max-w-2xl mx-auto">
             <div className="text-[10.5px] text-center mb-2" style={{ color: C.inkSoft }}>
               {busy || (ready ? `${khmerDigits(String(items.length))} រូប · ${totalKb >= 1024 ? (totalKb / 1024).toFixed(1) + " MB" : totalKb + " KB"}` : "កំពុងបោះត្រា...")}
             </div>
+            {saveState && saveState !== "error" && (
+              <div className="text-[11px] text-center mb-2 flex items-center justify-center gap-1 font-semibold" style={{ color: saveState === "queued" ? C.goldDeep : C.greenMid }}>
+                {saveState === "saving" && <><CloudUpload size={13} /> កំពុងរក្សាទុកក្នុងប្រព័ន្ធ...</>}
+                {saveState === "saved" && <><CloudCheck size={13} /> បានរក្សាទុកក្នុងប្រព័ន្ធ — មើលបានក្នុង «ប្រវត្តិ»</>}
+                {saveState === "queued" && <><CloudUpload size={13} /> គ្មានអ៊ីនធឺណិត — នឹងរក្សាទុកក្នុងប្រព័ន្ធ ពេលមានអ៊ីនធឺណិតវិញ</>}
+              </div>
+            )}
             {saveHint && (
               <div className="text-[11px] text-center mb-2 rounded-lg px-2 py-1.5" style={{ background: tint(C.greenMid, 10), color: C.green }}>
                 {isIOS && canShare
