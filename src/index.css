@@ -57,3 +57,13 @@ input[type="date"], input[type="month"] {
   appearance: none;
 }
 input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+
+/* PDF export (lib/pdf.ts): the on-screen report text (10–11px) comes out
+   tiny on an A4 page, so enlarge it while the PDF is being made. */
+.pdf-export .text-\[10px\],
+.pdf-export .text-\[10\.5px\],
+.pdf-export .text-\[11px\],
+.pdf-export .text-\[11\.5px\],
+.pdf-export .text-xs { font-size: 15px !important; line-height: 1.45 !important; }
+.pdf-export .text-sm { font-size: 17px !important; }
+.pdf-export td, .pdf-export th { padding-top: 6px !important; padding-bottom: 6px !important; }

@@ -33,6 +33,7 @@ export async function downloadPdf(root: HTMLElement, filename: string): Promise<
   root.style.width = `${CAPTURE_WIDTH}px`;
   root.style.maxWidth = "none";
   root.style.background = "#ffffff";
+  root.classList.add("pdf-export"); // larger text, see index.css
   try {
     await document.fonts?.ready;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -62,7 +63,7 @@ export async function downloadPdf(root: HTMLElement, filename: string): Promise<
     // exceed what a phone's browser allows for one canvas (iPhone: about
     // 16 million pixels), and the PDF then comes out cut off part-way.
     const fontEmbedCSS = await getFontEmbedCSS(root).catch(() => undefined);
-    const scale = 2;
+    const scale = 3; // sharp text when zoomed in on a phone; ~8M pixels a page, under the iPhone limit
     for (const [i, [start, end]] of pages.entries()) {
       const h = end - start;
       const canvas = await toCanvas(root, {
@@ -78,7 +79,7 @@ export async function downloadPdf(root: HTMLElement, filename: string): Promise<
         filter: (n) => !(n instanceof HTMLElement && n.classList.contains("no-print")),
       });
       if (i > 0) pdf.addPage();
-      pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", MARGIN_MM, MARGIN_MM, contentW, h * mmPerPx);
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", MARGIN_MM, MARGIN_MM, contentW, h * mmPerPx);
       canvas.width = canvas.height = 0; // free the memory before the next page
     }
 
@@ -93,5 +94,6 @@ export async function downloadPdf(root: HTMLElement, filename: string): Promise<
     root.style.width = prev.width;
     root.style.maxWidth = prev.maxWidth;
     root.style.background = prev.background;
+    root.classList.remove("pdf-export");
   }
 }
