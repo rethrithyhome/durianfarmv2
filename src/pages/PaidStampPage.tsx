@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ImagePlus, Share2, Download, X, Stamp } from "lucide-react";
+import { ArrowLeft, ImagePlus, Share2, Download, X, Stamp, ImageDown } from "lucide-react";
 import { zipSync } from "fflate";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
@@ -92,6 +92,7 @@ export function PaidStampPage() {
   const addFiles = async (files: FileList | null) => {
     if (!files?.length) return;
     setError("");
+    setSaveHint(false);
     const room = MAX_PHOTOS - items.length;
     const picked = Array.from(files).filter((f) => f.type.startsWith("image/")).slice(0, room);
     if (files.length > room) setError(`អាចដាក់បានច្រើនបំផុត ${MAX_PHOTOS} រូបក្នុងមួយលើក`);
@@ -141,6 +142,30 @@ export function PaidStampPage() {
       const zip = zipSync(entries, { level: 0 }); // JPEGs don't compress further
       downloadBlob(new Blob([zip as Uint8Array<ArrayBuffer>], { type: "application/zip" }), `paid-${date}.zip`);
     } catch (e) { setError(errorMessage(e)); } finally { setBusy(""); }
+  };
+
+  // Save to the phone's photos. iPhone: a web page can't write to Photos
+  // itself, so open the share sheet, which has "Save Images". Android and
+  // computers: download each picture as its own JPG (shows up in Gallery).
+  const isIOS = typeof navigator !== "undefined" &&
+    (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+  const [saveHint, setSaveHint] = useState(false);
+  const save = async () => {
+    setError("");
+    if (isIOS && canShare) {
+      setSaveHint(true);
+      try { await navigator.share({ files: files() }); }
+      catch (e) { if ((e as Error)?.name !== "AbortError") setError("រក្សាទុកមិនបាន — សូមប្រើប៊ូតុងទាញយកជំនួស"); }
+      return;
+    }
+    setBusy("កំពុងរក្សាទុក...");
+    try {
+      for (const [i, it] of items.entries()) {
+        downloadBlob(it.blob!, fileName(i));
+        await new Promise((r) => setTimeout(r, 400)); // browsers drop downloads fired all at once
+      }
+      setSaveHint(true);
+    } finally { setBusy(""); }
   };
 
   const totalKb = Math.round(items.reduce((a, i) => a + (i.blob?.size ?? 0), 0) / 1024);
@@ -212,17 +237,28 @@ export function PaidStampPage() {
             <div className="text-[10.5px] text-center mb-2" style={{ color: C.inkSoft }}>
               {busy || (ready ? `${khmerDigits(String(items.length))} រូប · ${totalKb >= 1024 ? (totalKb / 1024).toFixed(1) + " MB" : totalKb + " KB"}` : "កំពុងបោះត្រា...")}
             </div>
+            {saveHint && (
+              <div className="text-[11px] text-center mb-2 rounded-lg px-2 py-1.5" style={{ background: tint(C.greenMid, 10), color: C.green }}>
+                {isIOS && canShare
+                  ? "ក្នុងផ្ទាំងដែលបើកឡើង ចុច «រក្សាទុករូបភាព / Save Images» ដើម្បីដាក់ចូលអាល់ប៊ុម"
+                  : "បានរក្សាទុក — រកមើលក្នុង Gallery ឬថត Downloads"}
+              </div>
+            )}
             <div className="flex gap-2">
+              <button onClick={save} disabled={!ready || !!busy} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold disabled:opacity-60" style={{ background: "var(--grad-primary)", color: "#fff" }}>
+                <ImageDown size={16} /> រក្សាទុកក្នុងទូរស័ព្ទ
+              </button>
               {canShare && (
-                <button onClick={share} disabled={!ready || !!busy} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold disabled:opacity-60" style={{ background: "var(--grad-primary)", color: "#fff" }}>
-                  <Share2 size={16} /> ចែករំលែក / Telegram
+                <button onClick={share} disabled={!ready || !!busy} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold disabled:opacity-60" style={{ background: C.bgAlt, color: C.green }}>
+                  <Share2 size={16} /> Telegram / ចែករំលែក
                 </button>
               )}
-              <button onClick={download} disabled={!ready || !!busy} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold disabled:opacity-60"
-                style={canShare ? { background: C.bgAlt, color: C.green } : { background: "var(--grad-primary)", color: "#fff" }}>
-                <Download size={16} /> {items.length > 1 ? "ទាញយក (ZIP)" : "ទាញយក"}
-              </button>
             </div>
+            {items.length > 1 && (
+              <button onClick={download} disabled={!ready || !!busy} className="w-full flex items-center justify-center gap-1.5 pt-2 text-[11px] font-semibold disabled:opacity-60" style={{ color: C.greenMid }}>
+                <Download size={13} /> ទាញយកជាឯកសារ ZIP តែមួយ
+              </button>
+            )}
           </div>
         </div>
       )}
