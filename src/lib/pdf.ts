@@ -25,7 +25,7 @@ function breakPoints(root: HTMLElement): number[] {
 }
 
 export async function downloadPdf(root: HTMLElement, filename: string): Promise<void> {
-  const [{ toCanvas }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
+  const [{ toCanvas, getFontEmbedCSS }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
 
   // Lay the area out at A4 width while capturing, so a PDF made on a
   // phone looks like one made on a computer.
@@ -38,15 +38,6 @@ export async function downloadPdf(root: HTMLElement, filename: string): Promise<
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const cssHeight = root.scrollHeight;
     const breaks = breakPoints(root);
-    const scale = 2;
-    const canvas = await toCanvas(root, {
-      pixelRatio: scale,
-      width: CAPTURE_WIDTH,
-      height: cssHeight,
-      backgroundColor: "#ffffff",
-      cacheBust: false,
-      filter: (n) => !(n instanceof HTMLElement && n.classList.contains("no-print")),
-    });
 
     const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
     const pageW = pdf.internal.pageSize.getWidth();
@@ -55,25 +46,40 @@ export async function downloadPdf(root: HTMLElement, filename: string): Promise<
     const mmPerPx = contentW / CAPTURE_WIDTH;
     const pagePx = Math.floor((pageH - MARGIN_MM * 2) / mmPerPx);
 
-    let start = 0;
-    let first = true;
-    while (start < cssHeight - 2) {
+    // Where each page starts and ends, breaking between rows.
+    const pages: [number, number][] = [];
+    for (let start = 0; start < cssHeight - 2;) {
       let end = Math.min(start + pagePx, cssHeight);
       if (end < cssHeight) {
         const fit = breaks.filter((b) => b > start + pagePx * 0.5 && b <= end);
         if (fit.length) end = fit[fit.length - 1];
       }
-      const slice = document.createElement("canvas");
-      slice.width = canvas.width;
-      slice.height = Math.round((end - start) * scale);
-      const ctx = slice.getContext("2d")!;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, slice.width, slice.height);
-      ctx.drawImage(canvas, 0, Math.round(start * scale), canvas.width, slice.height, 0, 0, slice.width, slice.height);
-      if (!first) pdf.addPage();
-      pdf.addImage(slice.toDataURL("image/jpeg", 0.92), "JPEG", MARGIN_MM, MARGIN_MM, contentW, (end - start) * mmPerPx);
-      first = false;
+      pages.push([start, end]);
       start = end;
+    }
+
+    // Capture one page at a time. A single image of a long report can
+    // exceed what a phone's browser allows for one canvas (iPhone: about
+    // 16 million pixels), and the PDF then comes out cut off part-way.
+    const fontEmbedCSS = await getFontEmbedCSS(root).catch(() => undefined);
+    const scale = 2;
+    for (const [i, [start, end]] of pages.entries()) {
+      const h = end - start;
+      const canvas = await toCanvas(root, {
+        pixelRatio: scale,
+        width: CAPTURE_WIDTH,
+        height: h,
+        canvasWidth: CAPTURE_WIDTH,
+        canvasHeight: h,
+        backgroundColor: "#ffffff",
+        cacheBust: false,
+        fontEmbedCSS,
+        style: { transform: `translateY(-${start}px)`, transformOrigin: "top left", margin: "0" },
+        filter: (n) => !(n instanceof HTMLElement && n.classList.contains("no-print")),
+      });
+      if (i > 0) pdf.addPage();
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", MARGIN_MM, MARGIN_MM, contentW, h * mmPerPx);
+      canvas.width = canvas.height = 0; // free the memory before the next page
     }
 
     const name = filename.endsWith(".pdf") ? filename : `${filename}.pdf`;
