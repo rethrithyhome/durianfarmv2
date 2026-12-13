@@ -32,13 +32,13 @@ function isNetworkError(err: unknown): boolean {
  * so a modal can never get stuck waiting on a connection that isn't
  * actually going to come through in time.
  */
-export async function runOrQueue<T>(resource: string, action: MutationAction, payload: unknown, apiCall: () => Promise<T>, offlineResult: () => T): Promise<T> {
+export async function runOrQueue<T>(resource: string, action: MutationAction, payload: unknown, apiCall: () => Promise<T>, offlineResult: () => T, timeoutMs = NETWORK_TIMEOUT_MS): Promise<T> {
   if (!navigator.onLine) {
     await enqueueMutation({ resource, action, payload });
     return offlineResult();
   }
   try {
-    return await withTimeout(apiCall(), NETWORK_TIMEOUT_MS);
+    return await withTimeout(apiCall(), timeoutMs);
   } catch (err) {
     if (isNetworkError(err)) {
       await enqueueMutation({ resource, action, payload });

@@ -25,6 +25,7 @@ const TABLES: { table: string; label: string }[] = [
   { table: "sale_locations", label: "ទីតាំងលក់" },
   { table: "profiles", label: "អ្នកប្រើប្រាស់" },
   { table: "audit_logs", label: "ប្រវត្តិកែប្រែ" },
+  { table: "paid_stamps", label: "វិក្កយបត្របោះត្រា" },
 ];
 
 async function fetchAll(table: string): Promise<Record<string, unknown>[]> {

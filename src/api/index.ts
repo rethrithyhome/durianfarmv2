@@ -11,3 +11,4 @@ export * from "./batches";
 export * from "./vendors";
 export * from "./audit";
 export * from "./misc";
+export * from "./paidStamps";
