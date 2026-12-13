@@ -3,7 +3,9 @@ import { supabase } from "@/lib/supabaseClient";
 export async function uploadPhoto(file: File, folder = "misc"): Promise<string> {
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
-  const up = await supabase.storage.from("photos").upload(path, file, { cacheControl: "3600", contentType: file.type || "image/jpeg" });
+  // Every upload gets a new random name and is never changed afterwards,
+  // so phones may keep it for a year instead of re-checking it hourly.
+  const up = await supabase.storage.from("photos").upload(path, file, { cacheControl: "31536000", contentType: file.type || "image/jpeg" });
   if (up.error) throw up.error;
   return supabase.storage.from("photos").getPublicUrl(path).data.publicUrl;
 }

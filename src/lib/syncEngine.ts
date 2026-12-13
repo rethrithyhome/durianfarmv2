@@ -55,7 +55,24 @@ const code = (err: unknown) => (err as { code?: string })?.code;
  *   Failed items stay in the queue for the person to retry or discard.
  * Calls onFlushed(resource) for every resource that had something synced.
  */
-export async function flushQueue(onFlushed?: (resource: string) => void): Promise<void> {
+// Only one replay at a time. The "back online" event, the 30-second timer
+// and the sync button can all fire together; running in parallel sent
+// every queued write (photos included) twice. A call made while a replay
+// is running waits for it, then runs once more for anything queued since.
+let running: Promise<void> | null = null;
+let again = false;
+
+export function flushQueue(onFlushed?: (resource: string) => void): Promise<void> {
+  if (running) { again = true; return running; }
+  running = (async () => {
+    try {
+      do { again = false; await flushOnce(onFlushed); } while (again);
+    } finally { running = null; }
+  })();
+  return running;
+}
+
+async function flushOnce(onFlushed?: (resource: string) => void): Promise<void> {
   const items: QueuedMutation[] = (await listQueue()).sort((a, b) => a.createdAt - b.createdAt);
   for (const item of items) {
     const key = `${item.resource}:${item.action}`;

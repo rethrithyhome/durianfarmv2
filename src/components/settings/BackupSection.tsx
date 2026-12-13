@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Download, Archive } from "lucide-react";
+import { Download, Archive, Images } from "lucide-react";
+import { listFarmPhotos, buildPhotoZip } from "@/lib/photoBackup";
 import { supabase } from "@/lib/supabaseClient";
 import { buildXlsx, downloadBlob, type Cell } from "@/lib/xlsx";
 import { todayISO } from "@/lib/format";
@@ -106,6 +107,27 @@ export function BackupSection({ farmId }: { farmId?: string }) {
     } finally { setBusy(false); }
   };
 
+  // Photos: one ZIP, a month at a time or everything.
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  });
+  const [photoMonth, setPhotoMonth] = useState(months[0]);
+  const [photoStatus, setPhotoStatus] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const runPhotos = async () => {
+    setPhotoBusy(true); setError(""); setPhotoStatus("កំពុងរករូប...");
+    try {
+      const files = await listFarmPhotos(photoMonth);
+      if (files.length === 0) { setPhotoStatus("គ្មានរូបក្នុងរយៈពេលនេះទេ"); return; }
+      const zip = await buildPhotoZip(files, (d, t) => setPhotoStatus(`កំពុងទាញរូប ${d}/${t}...`));
+      downloadBlob(zip, `jeslekafarm-photos-${photoMonth || "all"}.zip`);
+      setPhotoStatus(`✓ បានទាញយក ${files.length} រូប (${(zip.size / 1048576).toFixed(1)} MB)`);
+    } catch (err) {
+      setError(errorMessage(err)); setPhotoStatus("");
+    } finally { setPhotoBusy(false); }
+  };
+
   const auto = useQuery({ queryKey: ["auto-backups", farmId], queryFn: () => listAutoBackups(farmId!), enabled: !!farmId });
   const [opening, setOpening] = useState("");
 
@@ -164,6 +186,28 @@ export function BackupSection({ farmId }: { farmId?: string }) {
       </button>
       {!busy && status && <div className="text-[11px] mt-2" style={{ color: C.greenMid }}>{status}</div>}
       {error && <div className="rounded-xl px-3 py-2 text-[11px] mt-2" style={{ background: tint(C.red, 10), color: C.red }}>{error}</div>}
+    </div>
+
+    <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+      <div className="flex items-center gap-2 mb-2">
+        <Images size={16} color={C.green} />
+        <span className="text-sm font-semibold" style={{ color: C.green }}>Backup រូបភាព (ZIP)</span>
+      </div>
+      <div className="text-[11.5px] mb-3" style={{ color: C.inkSoft }}>
+        Backup ខាងលើ មានតែទិន្នន័យ — រូបវិក្កយបត្រ រូបបោះត្រា និងរូបកម្មករ មានតែមួយច្បាប់ក្នុងប្រព័ន្ធ។
+        ទាញយកជា ZIP ម្តងក្នុងមួយខែ ហើយទុកក្នុង Google Drive។ រូបកម្មករ និងដើមទុរេន ត្រូវបានដាក់បញ្ចូលរាល់លើក។
+      </div>
+      <div className="flex gap-2">
+        <select value={photoMonth} onChange={(e) => setPhotoMonth(e.target.value)} disabled={photoBusy}
+          className="rounded-xl px-3 text-sm outline-none" style={{ background: C.bgAlt, color: C.ink, border: `1px solid ${C.line}` }}>
+          {months.map((m) => <option key={m} value={m}>{khDate(m + "-01").replace(/^\S+\s/, "")}</option>)}
+          <option value="">ទាំងអស់</option>
+        </select>
+        <button onClick={runPhotos} disabled={photoBusy} className="flex-1 rounded-xl py-3 text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60" style={{ background: "var(--grad-primary)", color: "#fff" }}>
+          <Download size={16} /> {photoBusy ? "កំពុងទាញ..." : "ទាញយករូប (ZIP)"}
+        </button>
+      </div>
+      {photoStatus && <div className="text-[11px] mt-2" style={{ color: C.greenMid }}>{photoStatus}</div>}
     </div>
     </div>
   );

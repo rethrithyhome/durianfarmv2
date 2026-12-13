@@ -21,7 +21,7 @@ export function WorkerDetailSheet({
     <SheetModal title="ព័ត៌មានកម្មករ" onClose={onClose}>
       <div className="flex items-center gap-3 mb-4">
         <div className="w-16 h-16 rounded-full overflow-hidden flex items-center justify-center shrink-0" style={{ background: C.bgAlt }}>
-          {worker.photo ? <img src={worker.photo} className="w-full h-full object-cover" alt="" /> : <div className="text-xl font-bold" style={{ color: C.greenMid }}>{worker.name.charAt(0)}</div>}
+          {worker.photo ? <img src={worker.photo} className="w-full h-full object-cover" alt="" loading="lazy" decoding="async" /> : <div className="text-xl font-bold" style={{ color: C.greenMid }}>{worker.name.charAt(0)}</div>}
         </div>
         <div className="min-w-0">
           <div className="text-base font-bold flex items-center gap-1.5 flex-wrap" style={{ color: C.green }}>

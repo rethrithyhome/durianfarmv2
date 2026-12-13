@@ -28,13 +28,26 @@ registerRoute(
   })
 );
 
+// Public photos (workers, trees, receipts, logo) never change once
+// uploaded (each upload gets a new name), so keep them on the phone.
+// Only public ones: private files (stamped receipts, backups) are fetched
+// through short-lived signed links that differ every time — caching those
+// would only push the worker photos out of the cache.
 registerRoute(
-  ({ url }) => url.hostname.endsWith(".supabase.co") && url.pathname.startsWith("/storage/"),
+  // destination "image": only <img> loads. A script's fetch() of the same
+  // photo (e.g. the photo backup ZIP) goes to the network, because <img>
+  // copies are stored "opaque" and can't be read by scripts.
+  ({ url, request }) => request.destination === "image" && url.hostname.endsWith(".supabase.co") && url.pathname.startsWith("/storage/v1/object/public/"),
   new CacheFirst({
-    cacheName: "supabase-storage-cache",
-    plugins: [new ExpirationPlugin({ maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 30 })],
+    cacheName: "supabase-photos",
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [0, 200] }),
+      new ExpirationPlugin({ maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 90, purgeOnQuotaError: true }),
+    ],
   })
 );
+// The old cache mixed in signed links; drop it.
+self.addEventListener("activate", (event) => { event.waitUntil(caches.delete("supabase-storage-cache")); });
 
 // ---- Push notifications ----
 interface PushPayload {
