@@ -116,7 +116,7 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
           {filtered.map((w) => (
             <button key={w.id} onClick={() => setDetailWorker(w)} className="w-full flex items-center gap-3 rounded-2xl p-3 text-left" style={{ background: C.card, border: `1px solid ${C.line}` }}>
               <div className="w-11 h-11 rounded-full overflow-hidden flex items-center justify-center shrink-0" style={{ background: C.bgAlt }}>
-                {w.photo ? <img src={w.photo} className="w-full h-full object-cover" alt="" /> : <User size={18} color={C.greenMid} />}
+                {w.photo ? <img src={w.photo} className="w-full h-full object-cover" alt="" loading="lazy" decoding="async" /> : <User size={18} color={C.greenMid} />}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold flex items-center gap-1.5" style={{ color: C.ink }}>

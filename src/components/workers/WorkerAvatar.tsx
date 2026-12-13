@@ -7,7 +7,7 @@ export function WorkerAvatar({ photo, size = 40 }: { photo?: string | null; size
       className="rounded-full overflow-hidden flex items-center justify-center shrink-0"
       style={{ width: size, height: size, background: C.bgAlt }}
     >
-      {photo ? <img src={photo} className="w-full h-full object-cover" alt="" /> : <User size={size * 0.45} color={C.greenMid} />}
+      {photo ? <img src={photo} className="w-full h-full object-cover" alt="" loading="lazy" decoding="async" /> : <User size={size * 0.45} color={C.greenMid} />}
     </div>
   );
 }
