@@ -57,3 +57,9 @@ create policy "paid-stamps: delete" on storage.objects for delete to authenticat
   using (bucket_id = 'paid-stamps'
          and (storage.foldername(name))[1] = (select public.current_farm_id())::text
          and (select public.current_user_role()) = 'owner');
+-- Uploads use upsert (a retried save rewrites the same file), which needs update too.
+drop policy if exists "paid-stamps: overwrite" on storage.objects;
+create policy "paid-stamps: overwrite" on storage.objects for update to authenticated
+  using (bucket_id = 'paid-stamps'
+         and (storage.foldername(name))[1] = (select public.current_farm_id())::text
+         and (select public.current_user_role()) in ('owner', 'general_manager', 'finance_manager'));
