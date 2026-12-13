@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Building2, Palette, Coins, Users as UsersIcon, Eye, FileText,
   KeyRound, AlertTriangle, LogOut, ChevronRight, ArrowLeft, Map, Bell, Smartphone,
@@ -39,7 +39,11 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
   const confirm = useConfirm();
   const { profile } = useAuth();
   const updateFarmM = useUpdateFarmSettings();
-  const [open, setOpen] = useState<SectionKey | null>(null);
+  // The open section lives in the URL, so going back from a report opened
+  // inside a section (e.g. Reports) lands in that section again.
+  const [params, setParams] = useSearchParams();
+  const open = params.get("s") as SectionKey | null;
+  const setOpen = (k: SectionKey | null) => setParams(k ? { s: k } : {});
 
   const allSections: SectionDef[] = [
     { key: "install", label: "ដំឡើង App លើទូរស័ព្ទ", desc: "បន្ថែម icon ទៅអេក្រង់ដើម", icon: Smartphone, show: true },
