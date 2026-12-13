@@ -1,3 +1,4 @@
+import { AppErrorBoundary } from "@/components/AppErrorBoundary";
 import { ScrollMemory } from "@/components/ScrollMemory";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -43,12 +44,21 @@ const AttendancePage = lazy(() => import("@/pages/AttendancePage").then((m) => (
 const BatchesPage = lazy(() => import("@/pages/BatchesPage").then((m) => ({ default: m.BatchesPage })));
 const PublicTracePage = lazy(() => import("@/pages/PublicTracePage").then((m) => ({ default: m.PublicTracePage })));
 
-function LoadingScreen() {
+function LoadingScreen({ failed, onRetry }: { failed?: boolean; onRetry?: () => void }) {
   return (
     <div className="min-h-screen flex items-center justify-center" style={{ background: C.bg }}>
-      <div className="flex flex-col items-center gap-3">
+      <div className="flex flex-col items-center gap-3 px-6 text-center">
         <DurianMark size={52} />
-        <div className="text-sm" style={{ color: C.inkSoft }}>កំពុងផ្ទុកទិន្នន័យ...</div>
+        {failed ? (
+          <>
+            <div className="text-sm" style={{ color: C.ink }}>
+              {navigator.onLine ? "ផ្ទុកទិន្នន័យមិនបាន — អ៊ីនធឺណិតខ្សោយ" : "គ្មានអ៊ីនធឺណិត"}
+            </div>
+            <button onClick={onRetry} className="rounded-xl px-5 py-2.5 text-sm font-bold" style={{ background: "var(--grad-primary)", color: "#fff" }}>ព្យាយាមម្តងទៀត</button>
+          </>
+        ) : (
+          <div className="text-sm" style={{ color: C.inkSoft }}>កំពុងផ្ទុកទិន្នន័យ...</div>
+        )}
       </div>
     </div>
   );
@@ -170,13 +180,18 @@ function RestorePendingRedirect() {
 }
 
 function AuthedShell() {
-  const { profile } = useAuth();
+  const { profile, refreshProfile } = useAuth();
   const farmQuery = useFarmSettings(true);
   const sync = useOnlineSync();
   const { online, pending } = sync;
   const location = useLocation();
 
-  if (farmQuery.isLoading || !farmQuery.data || !profile) return <LoadingScreen />;
+  // Couldn't load (weak/no signal and nothing saved on the phone yet):
+  // offer a retry instead of spinning forever.
+  if (!farmQuery.data || !profile) {
+    const failed = (!farmQuery.data && farmQuery.isError) || (!profile && !farmQuery.isLoading);
+    return <LoadingScreen failed={failed} onRetry={() => { if (!profile) refreshProfile(); farmQuery.refetch(); }} />;
+  }
   const farm = farmQuery.data;
   const role = profile.role;
 
@@ -193,6 +208,7 @@ function AuthedShell() {
 
           <main className="flex-1 px-4 lg:px-8 py-1 lg:py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 rise" key={location.pathname}>
             <div className="max-w-6xl mx-auto">
+              <AppErrorBoundary resetKey={location.pathname}>
               <Suspense fallback={<SkeletonList count={5} />}>
               <Routes>
                 <Route path="/" element={<HomePage role={role} />} />
@@ -218,6 +234,7 @@ function AuthedShell() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
               </Suspense>
+              </AppErrorBoundary>
             </div>
           </main>
         </div>
