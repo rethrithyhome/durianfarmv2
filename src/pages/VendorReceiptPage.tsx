@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useExpenses } from "@/hooks/useExpenses";
@@ -12,6 +12,7 @@ import { PrintHeader, PrintFooter } from "@/components/ui/PrintLayout";
 import { inputCls, inputStyle } from "@/components/ui/primitives";
 import type { Currency, Expense } from "@/types/domain";
 import { PdfButton } from "@/components/ui/PdfButton";
+import { PrintButton } from "@/components/ui/PrintButton";
 
 /** Matches ExpensesPage's key for expenses with no vendor attached. */
 const NO_VENDOR = "__none__";
@@ -91,7 +92,7 @@ export function VendorReceiptPage() {
           <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
           <div className="flex items-center gap-2">
             <PdfButton filename={docNo} dated={false} disabled={rows.length === 0} />
-            <button onClick={() => window.print()} disabled={rows.length === 0} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-50" style={{ background: C.green, color: "#fff" }}><Printer size={13} /> បោះពុម្ព</button>
+            <PrintButton filename="vendor-receipt" disabled={rows.length === 0} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-50" />
           </div>
         </div>
         {isPaid && (

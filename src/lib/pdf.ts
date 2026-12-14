@@ -24,7 +24,8 @@ function breakPoints(root: HTMLElement): number[] {
   return [...pts].sort((a, b) => a - b);
 }
 
-export async function downloadPdf(root: HTMLElement, filename: string): Promise<void> {
+/** Renders `root` (a page's `.print-area`) as an A4 PDF. */
+export async function renderPdf(root: HTMLElement): Promise<Blob> {
   const [{ toCanvas, getFontEmbedCSS }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
 
   // Lay the area out at A4 width while capturing, so a PDF made on a
@@ -83,17 +84,24 @@ export async function downloadPdf(root: HTMLElement, filename: string): Promise<
       canvas.width = canvas.height = 0; // free the memory before the next page
     }
 
-    const name = filename.endsWith(".pdf") ? filename : `${filename}.pdf`;
-    const blob = pdf.output("blob");
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = name;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    return pdf.output("blob");
   } finally {
     root.style.width = prev.width;
     root.style.maxWidth = prev.maxWidth;
     root.style.background = prev.background;
     root.classList.remove("pdf-export");
   }
+}
+
+export function pdfName(filename: string): string {
+  return filename.endsWith(".pdf") ? filename : `${filename}.pdf`;
+}
+
+export async function downloadPdf(root: HTMLElement, filename: string): Promise<void> {
+  const blob = await renderPdf(root);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = pdfName(filename);
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
 }

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Printer, Download } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useWorkers } from "@/hooks/useWorkers";
@@ -12,6 +12,7 @@ import { C } from "@/lib/tokens";
 import { PrintHeader, PrintFooter } from "@/components/ui/PrintLayout";
 import type { Worker } from "@/types/domain";
 import { PdfButton } from "@/components/ui/PdfButton";
+import { PrintButton } from "@/components/ui/PrintButton";
 
 export function WorkerReportPage() {
   const navigate = useNavigate();
@@ -56,7 +57,7 @@ export function WorkerReportPage() {
           <div className="flex items-center gap-2">
             <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
             <PdfButton filename={"workers"} />
-            <button onClick={() => window.print()} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Printer size={13} /> បោះពុម្ព</button>
+            <PrintButton filename="workers-report" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" />
           </div>
         </div>
         {!passedWorkers && (

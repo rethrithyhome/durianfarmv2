@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/ui/primitives";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { BatchForm } from "@/components/sales/BatchForm";
+import { PrintButton } from "@/components/ui/PrintButton";
 
 export function BatchesPage() {
   const navigate = useNavigate();
@@ -90,12 +91,12 @@ export function BatchesPage() {
 
       {printBatch && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center" style={{ background: "rgba(0,0,0,0.5)" }} onClick={() => setPrintBatch(null)}>
-          <div className="bg-white rounded-2xl p-6 text-center" onClick={(e) => e.stopPropagation()}>
+          <div className="print-area bg-white rounded-2xl p-6 text-center" onClick={(e) => e.stopPropagation()}>
             <QrImage value={traceUrl(printBatch.code)} size={260} alt={printBatch.code} className="mx-auto rounded-lg" />
             <div className="text-sm font-bold mt-3" style={{ color: C.green }}>{printBatch.code}</div>
-            <div className="flex gap-2 mt-4">
+            <div className="no-print flex gap-2 mt-4">
               <button onClick={() => setPrintBatch(null)} className="flex-1 rounded-xl py-2 text-xs font-semibold" style={{ background: C.bgAlt, color: C.ink }}>បិទ</button>
-              <button onClick={() => window.print()} className="flex-1 rounded-xl py-2 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}>បោះពុម្ព</button>
+              <PrintButton filename={`batch-${printBatch.code}`} icon={false} className="flex-1 rounded-xl py-2 text-xs font-semibold" />
             </div>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { NONE } from "@/lib/empty";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Printer, Download } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useWorkers } from "@/hooks/useWorkers";
@@ -14,6 +14,7 @@ import { C } from "@/lib/tokens";
 import { PrintHeader, PrintFooter } from "@/components/ui/PrintLayout";
 import { inputCls, inputStyle } from "@/components/ui/primitives";
 import { PdfButton } from "@/components/ui/PdfButton";
+import { PrintButton } from "@/components/ui/PrintButton";
 
 type Mode = "daily" | "salary";
 
@@ -134,7 +135,7 @@ export function PayrollReportPage() {
           <div className="flex items-center gap-2">
             <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
             <PdfButton filename={"payroll"} />
-            <button onClick={() => window.print()} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Printer size={13} /> បោះពុម្ព</button>
+            <PrintButton filename="payroll-report" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" />
           </div>
         </div>
 
