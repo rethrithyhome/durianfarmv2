@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useTrees } from "@/hooks/useTrees";
@@ -7,6 +7,7 @@ import { treeDeepLink } from "@/lib/qr";
 import { QrImage } from "@/components/ui/QrImage";
 import { C } from "@/lib/tokens";
 import { PdfButton } from "@/components/ui/PdfButton";
+import { PrintButton } from "@/components/ui/PrintButton";
 
 export function PrintQRPage() {
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ export function PrintQRPage() {
         <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
         <div className="flex items-center gap-2">
           <PdfButton filename={"tree-qr-codes"} />
-          <button onClick={() => window.print()} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Printer size={13} /> បោះពុម្ព</button>
+          <PrintButton filename="tree-qr-codes" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" />
         </div>
       </div>
       <div className="print-area p-4 lg:p-8 max-w-4xl mx-auto">
