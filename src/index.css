@@ -52,6 +52,25 @@ input:focus, select:focus, textarea:focus {
   .print-area thead { display: table-header-group; } /* repeat table headers on each page */
 }
 
+/* Report tables wider than the phone scroll inside their own box, with the
+   first column kept in view, so the page itself never slides sideways.
+   On paper (print / PDF) the whole table is laid out. */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll tr > :first-child { position: sticky; left: -2px; z-index: 1; background: var(--c-bg); }
+/* Collapsed borders don't travel with a sticky cell, so draw its edge. */
+.table-scroll tr > :first-child::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 1px; background: var(--c-line); }
+.pdf-export .table-scroll { overflow: visible; }
+.pdf-export .table-scroll tr > :first-child { position: static; background: none; }
+.pdf-export .table-scroll tr > :first-child::after { display: none; }
+@media print {
+  .table-scroll { overflow: visible; }
+  .table-scroll tr > :first-child { position: static; background: none; }
+  .table-scroll tr > :first-child::after { display: none; }
+}
+/* The PDF is a picture of the screen: swap in the print-only versions. */
+.pdf-export .no-print { display: none !important; }
+.pdf-export .print\:table { display: table !important; }
+
 /* iOS Safari gives date/month inputs a fixed intrinsic width, so in a
    two-column grid the second one spills past the screen edge. */
 input[type="date"], input[type="month"] {

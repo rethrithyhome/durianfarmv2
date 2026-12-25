@@ -119,12 +119,12 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                 {w.photo ? <img src={w.photo} className="w-full h-full object-cover" alt="" loading="lazy" decoding="async" /> : <User size={18} color={C.greenMid} />}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold flex items-center gap-1.5" style={{ color: C.ink }}>
-                  <span className="break-words">{w.name}</span>
+                <div className="text-sm font-semibold flex flex-wrap items-center gap-x-1.5 gap-y-0.5" style={{ color: C.ink }}>
+                  <span className="break-words min-w-0">{w.name}</span>
                   {w.gender && <Badge label={GENDER_LABELS[w.gender]} color={genderColor(w.gender)} />}
                   {w.idDocUrl && <FileText size={12} color={C.inkSoft} />}
                 </div>
-                <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{w.position || "—"}{w.plot ? ` · ${w.plot}` : ""}{w.specialty ? ` · ${w.specialty}` : ""}</div>
+                {(w.position || w.plot || w.specialty) && <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{[w.position, w.plot, w.specialty].filter(Boolean).join(" · ")}</div>}
                 {w.startDate && <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>ចូលធ្វើការ {fmtDate(w.startDate)}</div>}
                 {w.phone && (
                   <div className="text-[0.65625rem] mt-0.5 flex items-center gap-1" style={{ color: C.greenMid }}>

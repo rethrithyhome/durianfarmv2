@@ -86,7 +86,7 @@ export function ReportPage() {
         </div>
 
         <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>ចំណេញប្រចាំខែ ឆ្នាំ {thisYear}</h2>
-        <table className="w-full text-[0.6875rem] mb-1" style={{ borderCollapse: "collapse" }}>
+        <div className="table-scroll mb-1"><table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
           <thead><tr>{["ខែ", "ចំណូល", "ចំណាយ", "ចំណេញ"].map((h, i) => <th key={h} className={`p-1.5 ${i ? "text-right" : "text-left"}`} style={{ border: `1px solid ${C.line}`, background: C.bgAlt }}>{h}</th>)}</tr></thead>
           <tbody>
             {months.map((m) => (
@@ -104,47 +104,47 @@ export function ReportPage() {
               <td className="p-1.5 text-right font-bold" style={{ border: `1px solid ${C.line}`, color: totalRevenue - totalExpense >= 0 ? C.greenMid : C.red }}>{signed(totalRevenue - totalExpense)}</td>
             </tr>
           </tbody>
-        </table>
+        </table></div>
         <div className="text-[0.625rem] mb-4" style={{ color: C.inkSoft }}>ចំណាយរួមទាំងប្រាក់ឈ្នួលដែលបានបង់រួច។ គិតតាមថ្ងៃខែនៃការលក់ និងចំណាយនីមួយៗ។</div>
 
         <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>ដើមទុរេន ({trees.length})</h2>
-        <table className="w-full text-[0.6875rem] mb-4" style={{ borderCollapse: "collapse" }}>
+        <div className="table-scroll mb-4"><table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
           <thead><tr>{["សុខភាព", "ចំនួន"].map((h) => <th key={h} className="text-left p-1.5" style={{ border: `1px solid ${C.line}`, background: C.bgAlt }}>{h}</th>)}</tr></thead>
           <tbody>{healthCounts.map((h) => <tr key={h.key}><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{h.label}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{h.count}</td></tr>)}</tbody>
-        </table>
+        </table></div>
 
         <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>ទិន្នផលឆ្នាំ {thisYear}</h2>
-        <table className="w-full text-[0.6875rem] mb-4" style={{ borderCollapse: "collapse" }}>
+        <div className="table-scroll mb-4"><table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
           <thead><tr>{["ប្រភេទ", "ចំនួនផ្លែ"].map((h) => <th key={h} className="text-left p-1.5" style={{ border: `1px solid ${C.line}`, background: C.bgAlt }}>{h}</th>)}</tr></thead>
           <tbody>
             {YIELD_EVENT_TYPES.map((y) => <tr key={y.key}><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{y.label}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{sums[y.key] || 0}</td></tr>)}
             <tr><td className="p-1.5 font-semibold" style={{ border: `1px solid ${C.line}` }}>ទម្ងន់សរុប</td><td className="p-1.5 font-semibold" style={{ border: `1px solid ${C.line}` }}>{totalWeight.toFixed(1)} kg</td></tr>
           </tbody>
-        </table>
+        </table></div>
 
         {expenseByCat.length > 0 && (
           <>
             <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>ចំណាយតាមប្រភេទ</h2>
-            <table className="w-full text-[0.6875rem] mb-4" style={{ borderCollapse: "collapse" }}>
+            <div className="table-scroll mb-4"><table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
               <thead><tr>{["ប្រភេទ", "ចំនួន"].map((h) => <th key={h} className="text-left p-1.5" style={{ border: `1px solid ${C.line}`, background: C.bgAlt }}>{h}</th>)}</tr></thead>
               <tbody>{expenseByCat.map((c) => <tr key={c.key}><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{c.label}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{fmtCurrency(c.total, "KHR")}</td></tr>)}</tbody>
-            </table>
+            </table></div>
           </>
         )}
 
         <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>ទីតាំងលក់ ({locations.length})</h2>
-        <table className="w-full text-[0.6875rem] mb-4" style={{ borderCollapse: "collapse" }}>
+        <div className="table-scroll mb-4"><table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
           <thead><tr>{["ទីតាំង", "ចំណូល"].map((h) => <th key={h} className="text-left p-1.5" style={{ border: `1px solid ${C.line}`, background: C.bgAlt }}>{h}</th>)}</tr></thead>
           <tbody>{locations.map((l) => <tr key={l.id}><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{l.name}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{fmtCurrency(yearSales.filter((s) => s.locationId === l.id).reduce((s, r) => s + r.totalRevenueKhr, 0), "KHR")}</td></tr>)}</tbody>
-        </table>
+        </table></div>
 
         {topCustomers.length > 0 && (
           <>
             <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>អតិថិជនកំពូល ឆ្នាំ {thisYear}</h2>
-            <table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
+            <div className="table-scroll"><table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
               <thead><tr>{["អតិថិជន", "ប្រភេទ", "ចំនួនផ្លែ", "ចំណូល"].map((h) => <th key={h} className="text-left p-1.5" style={{ border: `1px solid ${C.line}`, background: C.bgAlt }}>{h}</th>)}</tr></thead>
               <tbody>{topCustomers.map((cu) => <tr key={cu.id}><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{cu.name}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{SALE_TYPES.find((t) => t.key === cu.type)?.label}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{cu.qty}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{fmtCurrency(cu.revenue, "KHR")}</td></tr>)}</tbody>
-            </table>
+            </table></div>
           </>
         )}
       </div>
