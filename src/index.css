@@ -47,11 +47,13 @@ input:focus, select:focus, textarea:focus {
 @keyframes moreItem { from { opacity: 0; transform: translateY(14px) scale(0.8); } 70% { transform: translateY(-2px) scale(1.03); } to { opacity: 1; transform: none; } }
 @keyframes moreDim { from { opacity: 0; } }
 @keyframes moreDimOut { to { opacity: 0; } }
-.more-pop, .more-pop-out { transform-origin: calc(100% - 2.25rem) calc(100% + 1.5rem); }
-@variant short { .more-pop, .more-pop-out { transform-origin: -1.5rem calc(100% - 2.25rem); } }
+.more-pop, .more-pop-out { transform-origin: 50% calc(100% + 2.75rem); }
+@variant short { .more-pop, .more-pop-out { transform-origin: -2.75rem 50%; } }
 .more-pop { animation: morePop .28s cubic-bezier(.2,.8,.3,1) backwards; }
 .more-pop-out { animation: morePopOut .15s ease-in forwards; pointer-events: none; }
 .more-item { animation: moreItem .26s ease-out backwards; }
+.more-row:active { background: color-mix(in srgb, var(--c-accent) 14%, transparent) !important; transform: none; }
+@media (hover: hover) { .more-row:hover { background: color-mix(in srgb, var(--c-accent) 8%, transparent); } }
 .more-dim { animation: moreDim .2s ease-out; }
 .more-dim-out { animation: moreDimOut .15s ease-in forwards; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .more-pop, .more-item, .more-pop-out, .more-dim, .more-dim-out { animation-duration: 1ms; animation-delay: 0s !important; } }

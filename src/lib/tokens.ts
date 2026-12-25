@@ -12,6 +12,8 @@ export const C = {
   /** Payment status. The same two colours in every theme — theme accents
    * can be near each other, and paid/owed must never be confused. */
   paid: "var(--c-paid)", owed: "var(--c-owed)",
+  /** The theme's signature colour, for the menu bar. */
+  accent: "var(--c-accent)",
   /** Text on a solid accent fill: white in light mode, dark in dark mode
    * (where the accents themselves are light). */
   onAccent: "var(--c-onAccent)",

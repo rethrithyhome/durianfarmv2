@@ -32,6 +32,8 @@ export interface ThemeDef {
   gradient: (dark: boolean) => string;
   /** Highlight drawn on top of the gradient, e.g. the active nav icon. */
   onGradient: string;
+  /** Signature colour, [light, dark]: the round menu button and icons. */
+  accent: [string, string];
   /** Subtle background texture drawn behind every page. */
   pattern: (c: ThemeColors, dark: boolean) => string;
 }
@@ -70,6 +72,7 @@ export const THEMES: Record<string, ThemeDef> = {
     mark: "leaf",
     gradient: (dark) => dark ? "linear-gradient(135deg, #35603F 0%, #4D7856 100%)" : "linear-gradient(135deg, #0C3B2E 0%, #44704C 100%)",
     onGradient: "#FFBA00",
+    accent: ["#2F7145", "#86B38D"],
     pattern: (c, dark) => svg(
       `<g fill='${c.goldDeep}' fill-opacity='${dark ? 0.07 : 0.09}'><path d='M14 8l3 6-3 6-3-6z'/><path d='M50 40l3 6-3 6-3-6z'/></g>`, 64, 64),
   },
@@ -98,6 +101,7 @@ export const THEMES: Record<string, ThemeDef> = {
     mark: "hex",
     gradient: (dark) => dark ? "linear-gradient(115deg, #0F5E83 0%, #1478A2 100%)" : "linear-gradient(115deg, #0A3C55 0%, #0F5E83 100%)",
     onGradient: "#98D5EE",
+    accent: ["#0F6E9C", "#4FB3DA"],
     pattern: (c, dark) => svg(
       `<path d='M24 0V24H0' fill='none' stroke='${c.greenMid}' stroke-opacity='${dark ? 0.10 : 0.08}' stroke-width='1'/>`, 24, 24),
   },
@@ -125,6 +129,7 @@ export const THEMES: Record<string, ThemeDef> = {
     mark: "sprout",
     gradient: (dark) => dark ? "linear-gradient(160deg, #7E3D2B 0%, #A35139 100%)" : "linear-gradient(160deg, #1B2632 0%, #2C3B4D 100%)",
     onGradient: "#FFB162",
+    accent: ["#A35139", "#FFB162"],
     pattern: (c, dark) => {
       const o = dark ? 0.045 : 0.03;
       return svg(
@@ -156,6 +161,7 @@ export const THEMES: Record<string, ThemeDef> = {
     mark: "circle",
     gradient: () => "linear-gradient(120deg, #000000 0%, #C10801 45%, #E85002 105%)",
     onGradient: "#FFE3C2",
+    accent: ["#D04400", "#FF7A2E"],
     pattern: (c, dark) => `radial-gradient(120% 55% at 50% -10%, color-mix(in srgb, ${c.gold} ${dark ? 14 : 28}%, transparent), transparent 70%)`,
   },
 };
@@ -192,6 +198,7 @@ export function applyThemeVars(themeKey: string, dark = false) {
   root.style.setProperty("--c-owed", status.owed);
   root.style.setProperty("--light-paid", STATUS.light.paid);
   root.style.setProperty("--light-owed", STATUS.light.owed);
+  root.style.setProperty("--c-accent", t.accent[dark ? 1 : 0]);
   root.style.setProperty("--c-onAccent", dark ? palette.bg : "#FFFFFF");
   ensureFont(t.fontUrl);
   root.style.setProperty("--font-app", t.font);

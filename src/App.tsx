@@ -1,6 +1,6 @@
 import { AppErrorBoundary } from "@/components/AppErrorBoundary";
 import { ScrollMemory } from "@/components/ScrollMemory";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
@@ -10,12 +10,13 @@ import { LoginPage } from "@/pages/LoginPage";
 import { PendingApprovalPage } from "@/pages/PendingApprovalPage";
 import { HomePage } from "@/pages/HomePage";
 import { DurianMark } from "@/components/ui/DurianMark";
+import { BottomNav } from "@/components/layout/BottomNav";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { C, R, SHADOW, tint } from "@/lib/tokens";
-import { APP_TABS, getVisibleTabs, roleInfo } from "@/lib/permissions";
-import { LogOut, MoreHorizontal, X } from "lucide-react";
+import { C } from "@/lib/tokens";
+import { APP_TABS, currentTabKey, roleInfo } from "@/lib/permissions";
+import { LogOut } from "lucide-react";
 import * as api from "@/api";
-import type { FarmSettings, Role, TabKey } from "@/types/domain";
+import type { FarmSettings, Role } from "@/types/domain";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { SyncStatus } from "@/components/layout/SyncStatus";
@@ -60,88 +61,6 @@ function LoadingScreen({ failed, onRetry }: { failed?: boolean; onRetry?: () => 
         )}
       </div>
     </div>
-  );
-}
-
-function currentTabKey(pathname: string): TabKey {
-  return (pathname.split("/")[1] || "home") as TabKey;
-}
-
-function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings["visibility"] }) {
-  const tabs = getVisibleTabs(role, visibility);
-  const location = useLocation();
-  const navigate = useNavigate();
-  const currentTab = currentTabKey(location.pathname);
-  // "closing" keeps the menu on screen while it shrinks back into the button.
-  const [more, setMore] = useState<"closed" | "open" | "closing">("closed");
-  const moreOpen = more === "open";
-  const closeMore = () => setMore((m) => (m === "open" ? "closing" : m));
-  useEffect(() => {
-    if (more === "closing") {
-      const t = setTimeout(() => setMore("closed"), 140);
-      return () => clearTimeout(t);
-    }
-    if (more === "open") {
-      const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMore("closing"); };
-      window.addEventListener("keydown", onKey);
-      return () => window.removeEventListener("keydown", onKey);
-    }
-  }, [more]);
-
-  // More than 5 tabs is cramped on a phone screen — keep the first 4
-  // directly reachable and tuck the rest behind a "More" sheet instead
-  // of shrinking every icon to fit.
-  const MAX_VISIBLE = 4;
-  const overflowing = tabs.length > MAX_VISIBLE + 1;
-  const primary = overflowing ? tabs.slice(0, MAX_VISIBLE) : tabs;
-  const overflow = overflowing ? tabs.slice(MAX_VISIBLE) : [];
-  const overflowActive = overflow.some((t) => t.key === currentTab);
-
-  const go = (key: TabKey) => { navigate(key === "home" ? "/" : `/${key}`); closeMore(); };
-
-  return (
-      <div className="fixed bottom-0 left-0 right-0 z-30 flex justify-center no-print lg:hidden short:top-0 short:right-auto short:items-center short:pl-[env(safe-area-inset-left)]">
-        {more !== "closed" && <div className={`fixed inset-0 ${moreOpen ? "more-dim" : "more-dim-out"}`} style={{ background: "rgba(20,26,18,0.35)" }} onClick={closeMore} />}
-        <div className="relative w-full max-w-md px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] short:w-[84px] short:h-full short:px-2 short:pt-2 short:pb-[max(8px,env(safe-area-inset-bottom))]">
-          <div className="relative flex items-center justify-between px-1 py-1.5 short:flex-col short:items-stretch short:h-full" style={{ background: "var(--grad-primary)", borderRadius: R.lg, boxShadow: SHADOW.float }}>
-            {primary.map((it) => {
-              const Icon = it.icon;
-              const activeItem = currentTab === it.key || (it.key === "home" && location.pathname === "/");
-              return (
-                <button key={it.key} onClick={() => go(it.key)} className="relative flex-1 flex flex-col items-center gap-0.5 py-1.5 short:justify-center" style={{ background: activeItem ? "rgba(255,255,255,0.14)" : "transparent", borderRadius: R.base }}>
-                  {activeItem && <span className="absolute -top-0.5 w-6 h-0.5 rounded-full" style={{ background: C.onGradient }} />}
-                  <Icon size={17} color={activeItem ? C.onGradient : "rgba(255,255,255,0.9)"} />
-                  <span className="text-[0.5625rem] font-medium" style={{ color: activeItem ? "#fff" : "rgba(255,255,255,0.88)" }}>{it.label}</span>
-                </button>
-              );
-            })}
-            {overflow.length > 0 && (
-              <button onClick={() => (moreOpen ? closeMore() : setMore("open"))} aria-expanded={moreOpen} aria-haspopup="menu" className="relative flex-1 flex flex-col items-center gap-0.5 py-1.5 short:justify-center" style={{ background: overflowActive || moreOpen ? "rgba(255,255,255,0.14)" : "transparent", borderRadius: R.base }}>
-                {overflowActive && <span className="absolute -top-0.5 w-6 h-0.5 rounded-full" style={{ background: C.onGradient }} />}
-                <span className="transition-transform duration-200" style={{ transform: moreOpen ? "rotate(90deg)" : undefined }}>
-                  {moreOpen ? <X size={17} color={C.onGradient} /> : <MoreHorizontal size={17} color={overflowActive ? C.onGradient : "rgba(255,255,255,0.9)"} />}
-                </span>
-                <span className="text-[0.5625rem] font-medium" style={{ color: overflowActive ? "#fff" : "rgba(255,255,255,0.88)" }}>បន្ថែម</span>
-              </button>
-            )}
-            {more !== "closed" && (
-              <div role="menu" className={`${moreOpen ? "more-pop" : "more-pop-out"} absolute right-0 bottom-[calc(100%+10px)] short:right-auto short:left-[calc(100%+10px)] short:bottom-0 grid gap-2 p-2.5`}
-                style={{ gridTemplateColumns: `repeat(${Math.min(overflow.length, 3)}, min(5.25rem, calc((100vw - 60px) / 3)))`, background: C.card, borderRadius: R.lg, boxShadow: SHADOW.float }}>
-                {overflow.map((it, i) => {
-                  const Icon = it.icon;
-                  const active = currentTab === it.key;
-                  return (
-                    <button key={it.key} role="menuitem" onClick={() => go(it.key)} className="more-item flex flex-col items-center gap-1.5 px-1 py-3" style={{ animationDelay: `${40 + i * 45}ms`, borderRadius: R.base, background: active ? tint(C.green, 12) : C.bgAlt, border: `1.5px solid ${active ? C.green : "transparent"}` }}>
-                      <Icon size={20} color={active ? C.green : C.ink} />
-                      <span className="text-[0.6875rem] font-medium text-center" style={{ color: active ? C.green : C.ink }}>{it.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
   );
 }
 
