@@ -96,17 +96,17 @@ function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings[
               const activeItem = currentTab === it.key || (it.key === "home" && location.pathname === "/");
               return (
                 <button key={it.key} onClick={() => go(it.key)} className="relative flex-1 flex flex-col items-center gap-0.5 py-1.5" style={{ background: activeItem ? "rgba(255,255,255,0.14)" : "transparent", borderRadius: R.base }}>
-                  {activeItem && <span className="absolute -top-0.5 w-6 h-0.5 rounded-full" style={{ background: C.gold }} />}
-                  <Icon size={17} color={activeItem ? C.gold : "#C9D2C4"} />
-                  <span className="text-[9px] font-medium" style={{ color: activeItem ? "#fff" : "#B7C2B1" }}>{it.label}</span>
+                  {activeItem && <span className="absolute -top-0.5 w-6 h-0.5 rounded-full" style={{ background: C.onGradient }} />}
+                  <Icon size={17} color={activeItem ? C.onGradient : "rgba(255,255,255,0.9)"} />
+                  <span className="text-[9px] font-medium" style={{ color: activeItem ? "#fff" : "rgba(255,255,255,0.88)" }}>{it.label}</span>
                 </button>
               );
             })}
             {overflow.length > 0 && (
               <button onClick={() => setMoreOpen(true)} className="relative flex-1 flex flex-col items-center gap-0.5 py-1.5" style={{ background: overflowActive ? "rgba(255,255,255,0.14)" : "transparent", borderRadius: R.base }}>
-                {overflowActive && <span className="absolute -top-0.5 w-6 h-0.5 rounded-full" style={{ background: C.gold }} />}
-                <MoreHorizontal size={17} color={overflowActive ? C.gold : "#C9D2C4"} />
-                <span className="text-[9px] font-medium" style={{ color: overflowActive ? "#fff" : "#B7C2B1" }}>បន្ថែម</span>
+                {overflowActive && <span className="absolute -top-0.5 w-6 h-0.5 rounded-full" style={{ background: C.onGradient }} />}
+                <MoreHorizontal size={17} color={overflowActive ? C.onGradient : "rgba(255,255,255,0.9)"} />
+                <span className="text-[9px] font-medium" style={{ color: overflowActive ? "#fff" : "rgba(255,255,255,0.88)" }}>បន្ថែម</span>
               </button>
             )}
           </div>

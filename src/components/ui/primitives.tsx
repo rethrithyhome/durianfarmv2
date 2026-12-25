@@ -82,7 +82,7 @@ export function FilterChip({ active, onClick, label, color }: { active: boolean;
     <button
       onClick={onClick}
       className="whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-medium shrink-0"
-      style={{ background: active ? (color || C.green) : C.card, color: active ? "#fff" : C.inkSoft, border: `1px solid ${active ? "transparent" : C.line}` }}
+      style={{ background: active ? (color || C.green) : C.card, color: active ? (color?.startsWith("#") ? "#fff" : C.onAccent) : C.inkSoft, border: `1px solid ${active ? "transparent" : C.line}` }}
     >
       {label}
     </button>

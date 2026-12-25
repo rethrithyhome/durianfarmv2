@@ -49,7 +49,7 @@ export function MultiSelectFilter<K extends string>({
               return (
                 <button key={o.key} onClick={() => toggle(o.key)} className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left" style={{ background: on ? tint(C.greenMid, 10) : C.bgAlt }}>
                   <div className="w-5 h-5 rounded-md flex items-center justify-center shrink-0" style={{ background: on ? C.greenMid : C.card, border: `1px solid ${on ? C.greenMid : C.line}` }}>
-                    {on && <Check size={13} color="#fff" />}
+                    {on && <Check size={13} color={C.onAccent} />}
                   </div>
                   <span className="text-xs font-medium" style={{ color: C.ink }}>{o.label}</span>
                 </button>

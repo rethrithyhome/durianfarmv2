@@ -78,7 +78,7 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
 
       {sub === "locations" && (
         <>
-          <div className="flex justify-end mb-3">{can(role, "addLocation") && <button onClick={() => setLocModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Plus size={13} /> ទីតាំងថ្មី</button>}</div>
+          <div className="flex justify-end mb-3">{can(role, "addLocation") && <button onClick={() => setLocModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: C.onAccent }}><Plus size={13} /> ទីតាំងថ្មី</button>}</div>
           {locationsQ.isPending ? (
             <SkeletonList count={3} avatar={false} />
           ) : locations.length === 0 ? (
@@ -107,7 +107,7 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
 
       {sub === "customers" && (
         <>
-          <div className="flex justify-end mb-3">{can(role, "addCustomer") && <button onClick={() => setCustModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Plus size={13} /> អតិថិជនថ្មី</button>}</div>
+          <div className="flex justify-end mb-3">{can(role, "addCustomer") && <button onClick={() => setCustModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: C.green, color: C.onAccent }}><Plus size={13} /> អតិថិជនថ្មី</button>}</div>
           {customersQ.isPending ? (
             <SkeletonList count={3} avatar={false} />
           ) : customers.length === 0 ? (

@@ -258,7 +258,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
           </button>
         )}
         {can(role, "addExpense") && (
-          <button onClick={() => navigate("/paid-stamp")} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: "#C62828" }}>
+          <button onClick={() => navigate("/paid-stamp")} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.red }}>
             <Stamp size={15} /> បោះត្រា «ទូទាត់រួច»
           </button>
         )}
@@ -414,7 +414,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                 return (
                   <button key={e.id} onClick={() => setSelected((s) => ({ ...s, [e.id]: !on }))} className="w-full flex items-center gap-3 rounded-2xl p-3 text-left" style={{ background: C.card, border: `1.5px solid ${on ? C.green : C.line}` }}>
                     <div className="w-5 h-5 rounded-md flex items-center justify-center shrink-0" style={{ background: on ? C.green : C.bgAlt, border: `1px solid ${on ? C.green : C.line}` }}>
-                      {on && <Check size={13} color="#fff" />}
+                      {on && <Check size={13} color={C.onAccent} />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-semibold truncate" style={{ color: C.ink }}>{catLabel(e.category)}</div>
@@ -445,7 +445,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
               <Search size={14} color={C.inkSoft} className="absolute left-3 top-1/2 -translate-y-1/2" />
               <input value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} placeholder="ស្វែងរកដេប៉ូ..." className={inputCls} style={{ ...inputStyle, paddingLeft: 34 }} />
             </div>
-            {can(role, "addExpense") && <button onClick={() => setVendorModal({})} className="shrink-0 flex items-center gap-1 rounded-full px-3 py-2 text-xs font-semibold" style={{ background: C.green, color: "#fff" }}><Plus size={13} /> ដេប៉ូថ្មី</button>}
+            {can(role, "addExpense") && <button onClick={() => setVendorModal({})} className="shrink-0 flex items-center gap-1 rounded-full px-3 py-2 text-xs font-semibold" style={{ background: C.green, color: C.onAccent }}><Plus size={13} /> ដេប៉ូថ្មី</button>}
           </div>
           {vendorsQ.isPending ? (
             <SkeletonList count={4} />
@@ -484,7 +484,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                       </button>
                     </div>
                     {can(role, "addExpense") && (
-                      <button onClick={() => navigate(`/paid-stamp?tab=history&vendor=${v.id}`)} className="w-full flex items-center justify-center gap-1.5 rounded-xl py-1.5 mt-2 text-[11px] font-semibold" style={{ background: C.bgAlt, color: "#C62828" }}>
+                      <button onClick={() => navigate(`/paid-stamp?tab=history&vendor=${v.id}`)} className="w-full flex items-center justify-center gap-1.5 rounded-xl py-1.5 mt-2 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.red }}>
                         <Stamp size={12} /> វិក្កយបត្របោះត្រា «ទូទាត់រួច»
                       </button>
                     )}

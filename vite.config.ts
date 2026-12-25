@@ -20,7 +20,7 @@ export default defineConfig({
         name: "ប្រព័ន្ធគ្រប់គ្រងចំការទុរេន",
         short_name: "ចំការទុរេន",
         description: "ប្រព័ន្ធគ្រប់គ្រងចំការទុរេន ពីការដាំ រហូតដល់លក់ទិន្នផល",
-        theme_color: "#1F3A2E",
+        theme_color: "#0C3B2E",
         background_color: "#F7F3E7",
         id: "/",
         lang: "km",

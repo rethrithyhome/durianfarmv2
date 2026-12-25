@@ -31,7 +31,7 @@ export function UsersSection({ role }: { role: Role }) {
   return (
     <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
       {can(role, "manageUsers") && (
-        <button onClick={() => setUserModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold mb-3" style={{ background: C.green, color: "#fff" }}>
+        <button onClick={() => setUserModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold mb-3" style={{ background: C.green, color: C.onAccent }}>
           <UserPlus size={12} /> បន្ថែមអ្នកប្រើប្រាស់
         </button>
       )}

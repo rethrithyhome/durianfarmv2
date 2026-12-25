@@ -62,7 +62,7 @@ function AmountPad({ worker, value, onPick, onClose }: { worker: Worker; value: 
         <input type="number" inputMode="numeric" min="0" step="500" autoFocus value={raw} onChange={(e) => setRaw(e.target.value)}
           placeholder="ចំនួនផ្សេង" className={inputCls + " text-lg font-bold text-right"} style={inputStyle} />
         <button onClick={() => raw !== "" && Number(raw) >= 0 && onPick(Math.round(Number(raw)))} disabled={raw === "" || !(Number(raw) >= 0)}
-          className="shrink-0 rounded-xl px-5 text-sm font-bold disabled:opacity-50" style={{ background: C.green, color: "#fff" }}>យក</button>
+          className="shrink-0 rounded-xl px-5 text-sm font-bold disabled:opacity-50" style={{ background: C.green, color: C.onAccent }}>យក</button>
       </div>
       <button onClick={() => onPick(null)} className="w-full text-[11px] py-2" style={{ color: C.inkSoft }}>សម្អាត (មិនកត់ថ្ងៃនេះ)</button>
     </SheetModal>
@@ -107,7 +107,7 @@ function TeamEditor({ workers, teams, onClose }: { workers: Worker[]; teams: str
         <datalist id="att-teams">{teams.filter((t) => t !== NO_TEAM).map((t) => <option key={t} value={t} />)}</datalist>
         <div className="flex gap-1.5 flex-wrap">
           {[25000, 30000].map((a) => (
-            <button key={a} onClick={() => setAmount(String(a))} className="rounded-lg px-3 py-1.5 text-[11px] font-semibold" style={{ background: amount === String(a) ? C.green : C.card, color: amount === String(a) ? "#fff" : C.ink }}>✓ = {a.toLocaleString("en-US")}</button>
+            <button key={a} onClick={() => setAmount(String(a))} className="rounded-lg px-3 py-1.5 text-[11px] font-semibold" style={{ background: amount === String(a) ? C.green : C.card, color: amount === String(a) ? C.onAccent : C.ink }}>✓ = {a.toLocaleString("en-US")}</button>
           ))}
           <input type="number" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="ឈ្នួលពេញថ្ងៃ ៛" className="flex-1 min-w-24 rounded-lg px-2.5 py-1.5 text-[11px] outline-none" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.ink }} />
         </div>

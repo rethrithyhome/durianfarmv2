@@ -67,7 +67,7 @@ export function BatchForm({ events, trees, farmName, onClose, onSubmit }: Props)
               return (
                 <button key={e.id} onClick={() => setSelected((s) => ({ ...s, [e.id]: !on }))} className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-left" style={{ background: on ? `color-mix(in srgb, ${C.greenMid} 10%, transparent)` : C.bgAlt, border: `1px solid ${on ? C.greenMid : "transparent"}` }}>
                   <div className="w-5 h-5 rounded-md flex items-center justify-center shrink-0" style={{ background: on ? C.greenMid : C.card, border: `1px solid ${on ? C.greenMid : C.line}` }}>
-                    {on && <Check size={13} color="#fff" />}
+                    {on && <Check size={13} color={C.onAccent} />}
                   </div>
                   <div className="flex-1 min-w-0 text-xs" style={{ color: C.ink }}>{treeName(e.treeId)} · {fmtDate(e.date)} · {e.quantity} ផ្លែ{e.weightKg ? ` · ${e.weightKg}kg` : ""}</div>
                 </button>

@@ -10,7 +10,7 @@ const DISMISS_KEY = "durian-install-dismissed";
 function IOSSteps() {
   const step = (n: number, body: React.ReactNode) => (
     <div className="flex items-start gap-3">
-      <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold" style={{ background: C.green, color: "#fff" }}>{n}</div>
+      <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold" style={{ background: C.green, color: C.onAccent }}>{n}</div>
       <div className="text-xs pt-0.5" style={{ color: C.ink }}>{body}</div>
     </div>
   );

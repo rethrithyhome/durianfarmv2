@@ -29,8 +29,8 @@ export function ThemePicker({ current, onChange }: { current: string; onChange: 
               }}
             >
               {/* Preview header — uses the theme's own colors and mark */}
-              <div className="flex items-center gap-2.5 px-3.5 py-3" style={{ background: t.gradient(t.colors) }}>
-                <ThemeMark style={t.mark} size={30} primary="#fff" accent={t.colors.gold} />
+              <div className="flex items-center gap-2.5 px-3.5 py-3" style={{ background: t.gradient(false) }}>
+                <ThemeMark style={t.mark} size={30} primary="#fff" accent={t.onGradient} />
                 <div className="min-w-0 flex-1">
                   <div className="text-[13px] truncate" style={{ color: "#fff", fontFamily: t.font, fontWeight: t.headingWeight }}>{t.label}</div>
                   <div className="text-[10px] truncate" style={{ color: "rgba(255,255,255,0.75)", fontFamily: t.font }}>{t.tagline}</div>
@@ -49,7 +49,7 @@ export function ThemePicker({ current, onChange }: { current: string; onChange: 
                   <div className="text-lg leading-tight" style={{ color: t.colors.green, fontFamily: t.font, fontWeight: t.headingWeight }}>128</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="px-2.5 py-1 text-[10px]" style={{ background: t.gradient(t.colors), color: "#fff", borderRadius: t.radius, fontFamily: t.font, fontWeight: 700 }}>
+                  <div className="px-2.5 py-1 text-[10px]" style={{ background: t.gradient(false), color: "#fff", borderRadius: t.radius, fontFamily: t.font, fontWeight: 700 }}>
                     រក្សាទុក
                   </div>
                   <div className="px-2.5 py-1 text-[10px]" style={{ background: tint(t.colors.gold, 30), color: t.colors.goldDeep, borderRadius: t.radius, fontFamily: t.font }}>

@@ -103,17 +103,17 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
           </div>
           <div className="grid grid-cols-2 gap-2">
             {canAddCare && (
-              <button onClick={() => setCareOpen(true)} className="flex items-center justify-center gap-2 py-3 text-xs font-semibold" style={{ background: C.green, color: "#fff", borderRadius: "var(--r-base)" }}>
+              <button onClick={() => setCareOpen(true)} className="flex items-center justify-center gap-2 py-3 text-xs font-semibold" style={{ background: C.green, color: C.onAccent, borderRadius: "var(--r-base)" }}>
                 <Droplet size={15} /> កត់ត្រាការថែទាំ
               </button>
             )}
             {canAddEvent && cycles.length > 0 && (
-              <button onClick={() => setEventCycleId(cycles[0].id)} className="flex items-center justify-center gap-2 py-3 text-xs font-semibold" style={{ background: C.greenMid, color: "#fff", borderRadius: "var(--r-base)" }}>
+              <button onClick={() => setEventCycleId(cycles[0].id)} className="flex items-center justify-center gap-2 py-3 text-xs font-semibold" style={{ background: C.greenMid, color: C.onAccent, borderRadius: "var(--r-base)" }}>
                 <Package size={15} /> កត់ត្រាទិន្នផល
               </button>
             )}
             {canAddCycle && cycles.length === 0 && (
-              <button onClick={() => setCycleOpen(true)} className="flex items-center justify-center gap-2 py-3 text-xs font-semibold" style={{ background: C.greenMid, color: "#fff", borderRadius: "var(--r-base)" }}>
+              <button onClick={() => setCycleOpen(true)} className="flex items-center justify-center gap-2 py-3 text-xs font-semibold" style={{ background: C.greenMid, color: C.onAccent, borderRadius: "var(--r-base)" }}>
                 <Package size={15} /> ចាប់ផ្តើមឆ្នាំថ្មី
               </button>
             )}
