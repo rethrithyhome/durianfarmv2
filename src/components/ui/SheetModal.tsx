@@ -32,7 +32,7 @@ export function SheetModal({ title, onClose, children, guard, changed }: { title
           <p className="text-xs leading-relaxed mb-5" style={{ color: C.inkSoft }}>បើបិទឥឡូវ អ្វីដែលអ្នកបានបំពេញនឹងបាត់។</p>
           <div className="flex gap-2">
             <button type="button" onClick={onClose} className="flex-1 rounded-xl py-3 text-sm font-semibold" style={{ background: tint(C.red, 10), color: C.red }}>បិទចោល</button>
-            <button type="button" onClick={() => setAsking(false)} className="flex-1 rounded-xl py-3 text-sm font-bold" style={{ background: C.green, color: C.onAccent }}>បំពេញបន្ត</button>
+            <button type="button" onClick={() => setAsking(false)} className="flex-1 rounded-xl py-3 text-sm font-bold" style={{ background: "var(--grad-primary)", color: "#fff" }}>បំពេញបន្ត</button>
           </div>
         </SheetModal>
       )}

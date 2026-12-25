@@ -55,7 +55,7 @@ export function CategoryManager({ expenses, canDelete, onClose }: { expenses: Ex
     <SheetModal title="គ្រប់គ្រងប្រភេទចំណាយ" onClose={onClose}>
       <div className="flex gap-2 mb-4">
         <input value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") add(); }} placeholder="ឈ្មោះប្រភេទថ្មី..." className={inputCls} style={inputStyle} />
-        <button onClick={add} disabled={!newName.trim() || saveM.isPending} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-xs font-semibold disabled:opacity-50" style={{ background: C.green, color: C.onAccent }}><Plus size={14} /> បន្ថែម</button>
+        <button onClick={add} disabled={!newName.trim() || saveM.isPending} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-xs font-semibold disabled:opacity-50" style={{ background: "var(--grad-primary)", color: "#fff" }}><Plus size={14} /> បន្ថែម</button>
       </div>
       {error && <div className="text-[0.6875rem] mb-3" style={{ color: C.red }}>{error}</div>}
       <div className="space-y-1.5">
@@ -68,14 +68,14 @@ export function CategoryManager({ expenses, canDelete, onClose }: { expenses: Ex
               {isEditing ? (
                 <>
                   <input value={editing.name} onChange={(e) => setEditing({ id: d.id, name: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") saveRename(); }} autoFocus className="flex-1 min-w-0 rounded-lg px-2 py-1 text-sm outline-none" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.ink }} />
-                  <button onClick={saveRename} className="p-1.5 rounded-lg" style={{ background: tint(C.greenMid, 14) }}><Check size={14} color={C.greenMid} /></button>
-                  <button onClick={() => setEditing(null)} className="p-1.5 rounded-lg"><X size={14} color={C.inkSoft} /></button>
+                  <button aria-label="រក្សាទុកឈ្មោះ" onClick={saveRename} className="p-1.5 rounded-lg" style={{ background: tint(C.greenMid, 14) }}><Check size={14} color={C.greenMid} /></button>
+                  <button aria-label="បោះបង់" onClick={() => setEditing(null)} className="p-1.5 rounded-lg"><X size={14} color={C.inkSoft} /></button>
                 </>
               ) : (
                 <>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-medium truncate flex items-center gap-1" style={{ color: C.ink }}>{d.name}{locked && <Lock size={10} color={C.inkSoft} />}</div>
-                    <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>{used > 0 ? `ប្រើក្នុង ${used} ចំណាយ` : "មិនទាន់ប្រើ"}</div>
+                    <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{used > 0 ? `ប្រើក្នុង ${used} ចំណាយ` : "មិនទាន់ប្រើ"}</div>
                   </div>
                   <button onClick={() => { setError(""); setEditing({ id: d.id, name: d.name }); }} aria-label="ប្តូរឈ្មោះ" className="w-11 h-11 -my-2 flex items-center justify-center shrink-0"><Pencil size={13} color={C.inkSoft} /></button>
                   {canDelete && (

@@ -11,14 +11,14 @@ export function DarkModeToggle() {
           {dark ? <Moon size={16} color={C.goldDeep} /> : <Sun size={16} color={C.goldDeep} />}
         </div>
         <div>
-          <div className="text-sm font-semibold" style={{ color: C.green }}>ពន្លឺងងឹត (Dark Mode)</div>
-          <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>សម្រាប់ពេលយប់ ឬពន្លឺខ្លាំង — កំណត់ចំពោះឧបករណ៍នេះប៉ុណ្ណោះ</div>
+          <div className="text-sm font-semibold" style={{ color: C.green }}>មុខងងឹត (Dark Mode)</div>
+          <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ស្រួលភ្នែកពេលយប់ — កំណត់ចំពោះឧបករណ៍នេះប៉ុណ្ណោះ</div>
         </div>
       </div>
       <button
-        onClick={toggle}
+        onClick={toggle} role="switch" aria-checked={dark} aria-label="មុខងងឹត"
         className="relative w-12 h-7 rounded-full shrink-0"
-        style={{ background: dark ? C.greenMid : C.line }}
+        style={{ background: dark ? "var(--grad-primary)" : C.line }}
       >
         <span
           className="absolute top-0.5 w-6 h-6 rounded-full bg-white transition-transform"

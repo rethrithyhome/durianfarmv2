@@ -81,7 +81,7 @@ export function ScanQRModal({ trees, onClose, onFound }: Props) {
       {error && <div className="rounded-xl px-3 py-2.5 text-[0.6875rem] mb-3" style={{ background: tint(C.red, 10), color: C.red }}>{error}</div>}
 
       <label className="block w-full mb-4">
-        <div className="w-full rounded-xl px-4 py-3 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer" style={camError ? { background: C.green, color: "#fff", opacity: busy ? 0.7 : 1 } : { background: C.bgAlt, color: C.green, border: `1px solid ${C.line}`, opacity: busy ? 0.7 : 1 }}>
+        <div className="w-full rounded-xl px-4 py-3 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer" style={camError ? { background: "var(--grad-primary)", color: "#fff", opacity: busy ? 0.7 : 1 } : { background: C.bgAlt, color: C.green, border: `1px solid ${C.line}`, opacity: busy ? 0.7 : 1 }}>
           {camError ? <Camera size={16} /> : <ImageIcon size={16} />} {busy ? (status || "កំពុងស្កេន...") : "ថតរូប ឬជ្រើសរូបកូដ QR"}
         </div>
         <input type="file" accept="image/*" className="hidden" onChange={handleFile} disabled={busy} />

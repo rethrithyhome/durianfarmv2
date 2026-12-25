@@ -39,7 +39,7 @@ export function PhotoPicker({ value, onChange, label = "រូបភាព", max
       {value ? (
         <div className="relative w-full h-36 rounded-xl overflow-hidden">
           <img src={value} alt={label} className="w-full h-full object-cover" />
-          <button onClick={() => onChange(null)} className="absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center" style={{ background: "rgba(0,0,0,0.55)" }}><X size={14} color="#fff" /></button>
+          <button aria-label="ដករូប" onClick={() => onChange(null)} className="absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center" style={{ background: "rgba(0,0,0,0.55)" }}><X size={14} color="#fff" /></button>
           <label htmlFor={inputId} className="absolute bottom-2 right-2 rounded-full px-2.5 py-1 text-[0.65625rem] font-semibold flex items-center gap-1 cursor-pointer" style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}><ImagePlus size={12} /> ប្តូរ</label>
         </div>
       ) : (

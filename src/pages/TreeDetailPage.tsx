@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, QrCode, Pencil, Trash2, Flower2, Lock, ScanLine, Droplet, Package, Navigation } from "lucide-react";
+import { TreeDeciduous, ArrowLeft, QrCode, Pencil, Trash2, Flower2, Lock, ScanLine, Droplet, Package, Navigation } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTrees, useUpdateTree, useDeleteTree } from "@/hooks/useTrees";
 import { useCareLogs, useCreateCareLog, useDeleteCareLog, useCycles, useCreateCycle, useDeleteCycle, useEvents, useCreateEvent, useDeleteEvent } from "@/hooks/useYield";
@@ -16,7 +16,6 @@ import { fmtDate } from "@/lib/format";
 import { C, tint } from "@/lib/tokens";
 import { Badge, PrimaryButton } from "@/components/ui/primitives";
 import { SheetModal } from "@/components/ui/SheetModal";
-import { DurianMark } from "@/components/ui/DurianMark";
 import { TreeForm } from "@/components/trees/TreeForm";
 import { CareForm } from "@/components/trees/CareForm";
 import { CycleForm } from "@/components/trees/CycleForm";
@@ -103,7 +102,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
           </div>
           <div className="grid grid-cols-2 gap-2">
             {canAddCare && (
-              <button onClick={() => setCareOpen(true)} className="flex items-center justify-center gap-2 py-3 text-xs font-semibold" style={{ background: C.green, color: C.onAccent, borderRadius: "var(--r-base)" }}>
+              <button onClick={() => setCareOpen(true)} className="flex items-center justify-center gap-2 py-3 text-xs font-semibold" style={{ background: "var(--grad-primary)", color: "#fff", borderRadius: "var(--r-base)" }}>
                 <Droplet size={15} /> កត់ត្រាការថែទាំ
               </button>
             )}
@@ -133,7 +132,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
       <div className="rounded-2xl p-4 mb-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
         {tree.photo && <img src={tree.photo} alt={tree.code} className="w-full h-40 object-cover rounded-xl mb-3" />}
         <div className="flex items-center gap-3">
-          {!tree.photo && <DurianMark size={44} />}
+          {!tree.photo && <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style={{ background: tint(healthInfo(tree.health).color, 12) }}><TreeDeciduous size={22} color={healthInfo(tree.health).color} /></div>}
           <div className="flex-1"><div className="text-base font-bold" style={{ color: C.green }}>{tree.code}</div><div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{tree.variety || "មិនបញ្ជាក់ពូជ"}</div></div>
           <Badge label={healthInfo(tree.health).label} color={healthInfo(tree.health).color} size="md" />
         </div>
@@ -179,7 +178,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
                 <div className="text-[0.6875rem] mb-2" style={{ color: C.inkSoft }}>ចំនួនផ្លែតូចដំបូង៖ <b style={{ color: C.ink }}>{cy.initialCount}</b> · នៅសល់លើដើម៖ <b style={{ color: C.ink }}>{remaining}</b></div>
                 <div className="grid grid-cols-4 gap-1.5 text-center mb-2">
                   {YIELD_EVENT_TYPES.map((y) => (
-                    <div key={y.key} className="rounded-lg py-1.5" style={{ background: tint(y.color, 10) }}><div className="text-xs font-bold" style={{ color: y.color }}>{sums[y.key] || 0}</div><div className="text-[0.5625rem]" style={{ color: C.inkSoft }}>{y.label}</div></div>
+                    <div key={y.key} className="rounded-lg py-1.5" style={{ background: tint(y.color, 10) }}><div className="text-xs font-bold" style={{ color: y.color }}>{sums[y.key] || 0}</div><div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{y.label}</div></div>
                   ))}
                 </div>
                 {totalWeight > 0 && <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ទម្ងន់សរុបប្រមូលផល៖ <b style={{ color: C.ink }}>{totalWeight} kg</b></div>}

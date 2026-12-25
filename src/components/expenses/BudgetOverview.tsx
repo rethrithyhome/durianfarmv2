@@ -29,7 +29,7 @@ function Line({ r, pace }: { r: BudgetRow; pace: number }) {
         </span>
       </div>
       <Bar pct={r.pct} state={r.state} pace={pace} />
-      <div className="text-[0.625rem] mt-0.5" style={{ color: r.state === "over" ? C.red : C.inkSoft }}>
+      <div className="text-[0.6875rem] mt-0.5" style={{ color: r.state === "over" ? C.red : C.inkSoft }}>
         {r.state === "over" ? `លើសថវិកា ${fmtCurrency(-left, "KHR")}` : `នៅសល់ ${fmtCurrency(left, "KHR")} · ប្រើ ${Math.round(r.pct * 100)}%`}
       </div>
     </div>
@@ -67,7 +67,7 @@ export function BudgetOverview({ status, compact, onOpen, onEdit }: { status: Bu
         </span>
       </div>
       <Bar pct={totalPct} state={totalState} pace={pace} />
-      <div className="flex justify-between text-[0.625rem] mt-1 mb-3" style={{ color: C.inkSoft }}>
+      <div className="flex justify-between text-[0.6875rem] mt-1 mb-3" style={{ color: C.inkSoft }}>
         <span>ប្រើ {Math.round(totalPct * 100)}%{pace > 0 && pace < 1 ? ` · ខែកន្លងទៅ ${Math.round(pace * 100)}%` : ""}</span>
         {status.unbudgetedSpent > 0 && <span>គ្មានថវិកា៖ {fmtCurrency(status.unbudgetedSpent, "KHR")}</span>}
       </div>

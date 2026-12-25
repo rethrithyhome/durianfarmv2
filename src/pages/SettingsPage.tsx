@@ -8,7 +8,7 @@ import * as api from "@/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUpdateFarmSettings } from "@/hooks/useFarmSettings";
 import { can, roleInfo, SCOPED_ROLES } from "@/lib/permissions";
-import { C, tint } from "@/lib/tokens";
+import { C, R, tint } from "@/lib/tokens";
 import { FarmInfoSection } from "@/components/settings/FarmInfoSection";
 import { CurrencySection } from "@/components/settings/CurrencySection";
 import { UsersSection } from "@/components/settings/UsersSection";
@@ -36,6 +36,12 @@ interface SectionDef {
   tone?: string;
 }
 
+const GROUPS: { title: string; keys: SectionKey[] }[] = [
+  { title: "គណនី និងទូរស័ព្ទនេះ", keys: ["textsize", "password", "notifications", "install", "plots"] },
+  { title: "ចម្ការ", keys: ["farm", "theme", "currency", "users", "visibility"] },
+  { title: "ទិន្នន័យ", keys: ["reports", "backup", "danger"] },
+];
+
 export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings }) {
   const confirm = useConfirm();
   const { profile } = useAuth();
@@ -49,8 +55,8 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
   const allSections: SectionDef[] = [
     { key: "install", label: "ដំឡើង App លើទូរស័ព្ទ", desc: "បន្ថែម icon ទៅអេក្រង់ដើម", icon: Smartphone, show: true },
     { key: "farm", label: "ព័ត៌មានចម្ការ", desc: "ឈ្មោះ, Logo, PIN", icon: Building2, show: true },
-    { key: "theme", label: "ពណ៌ Interface", desc: "ជ្រើសរើសរចនាបថពណ៌", icon: Palette, show: can(role, "settings") },
-    { key: "textsize", label: "ទំហំអក្សរ", desc: "ពង្រីក ឬបង្រួមអក្សរលើឧបករណ៍នេះ", icon: ALargeSmall, show: true },
+    { key: "theme", label: "ពណ៌ Interface", desc: "រចនាបថពណ៌សម្រាប់ទាំងចម្ការ", icon: Palette, show: can(role, "settings") },
+    { key: "textsize", label: "ទំហំអក្សរ និងមុខងងឹត", desc: "សម្រាប់ទូរស័ព្ទនេះប៉ុណ្ណោះ", icon: ALargeSmall, show: true },
     { key: "currency", label: "រូបិយប័ណ្ណ & ខួបប្រាក់ឈ្នួល", desc: "អត្រាប្តូរប្រាក់, ថ្ងៃចាប់ផ្តើមខួប", icon: Coins, show: can(role, "settings") },
     { key: "users", label: "អ្នកប្រើប្រាស់ប្រព័ន្ធ", desc: "បន្ថែម និងកំណត់តួនាទី", icon: UsersIcon, show: can(role, "viewUsers") },
     { key: "visibility", label: "ការបង្ហាញតាមតួនាទី", desc: "កំណត់អ្វីដែលនីមួយៗឃើញ", icon: Eye, show: can(role, "manageVisibility") },
@@ -85,8 +91,8 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
 
         {open === "install" && <InstallAppCard />}
         {open === "farm" && <FarmInfoSection role={role} farm={farm} />}
-        {open === "theme" && <><DarkModeToggle /><ThemePicker current={farm.theme} onChange={(key) => updateFarmM.mutate({ theme: key })} /></>}
-        {open === "textsize" && <TextSizePicker />}
+        {open === "theme" && <ThemePicker current={farm.theme} onChange={(key) => updateFarmM.mutate({ theme: key })} />}
+        {open === "textsize" && <><DarkModeToggle /><TextSizePicker /></>}
         {open === "currency" && <CurrencySection farm={farm} />}
         {open === "users" && <UsersSection role={role} />}
         {open === "visibility" && <VisibilitySection farm={farm} />}
@@ -117,7 +123,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
 
   // Menu view
   return (
-    <div className="pt-1 pb-4 space-y-4">
+    <div className="pt-1 pb-4 space-y-5 max-w-2xl">
       {profile && (
         <div className="flex items-center gap-3 rounded-2xl p-3.5" style={{ background: C.card, border: `1px solid ${C.line}` }}>
           <div className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center shrink-0" style={{ background: C.bgAlt }}>
@@ -133,29 +139,30 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        {sections.map((s) => {
-          const Icon = s.icon;
-          const tone = s.tone ?? C.green;
-          return (
-            <button
-              key={s.key}
-              onClick={() => setOpen(s.key)}
-              className="flex items-center gap-3 rounded-2xl p-3.5 text-left"
-              style={{ background: C.card, border: `1px solid ${s.tone ? tint(C.red, 20) : C.line}` }}
-            >
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: tint(tone, 12) }}>
-                <Icon size={18} color={tone} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold truncate" style={{ color: tone }}>{s.label}</div>
-                <div className="text-[0.6875rem] truncate" style={{ color: C.inkSoft }}>{s.desc}</div>
-              </div>
-              <ChevronRight size={16} color={C.inkSoft} />
-            </button>
-          );
-        })}
-      </div>
+      {GROUPS.map((g) => {
+        const items = g.keys.map((k) => sections.find((s) => s.key === k)).filter((s) => !!s);
+        if (!items.length) return null;
+        return (
+          <section key={g.title}>
+            <h2 className="text-xs font-bold mb-2 px-1" style={{ color: C.inkSoft }}>{g.title}</h2>
+            <div className="overflow-hidden" style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: R.lg }}>
+              {items.map((s, i) => {
+                const Icon = s.icon;
+                return (
+                  <button key={s.key} onClick={() => setOpen(s.key)} className="more-row w-full min-h-15 flex items-center gap-3 px-4 py-2.5 text-left" style={{ borderTop: i ? `1px solid ${tint(C.line, 70)}` : undefined }}>
+                    <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: tint(s.tone ?? C.accent, 12) }}><Icon size={17} color={s.tone ?? C.accent} /></span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[0.8125rem] font-semibold" style={{ color: s.tone ?? C.ink }}>{s.label}</span>
+                      <span className="block text-[0.6875rem] truncate" style={{ color: C.inkSoft }}>{s.desc}</span>
+                    </span>
+                    <ChevronRight size={16} color={C.inkSoft} className="shrink-0" />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

@@ -28,7 +28,7 @@ import { customerDebts, vendorDebts, type DueState } from "@/lib/debt";
 import { fmtCurrency } from "@/lib/currency";
 import { isDailyWorker } from "@/lib/attendance";
 import { payrollSummary } from "@/lib/payroll";
-import { C, tint } from "@/lib/tokens";
+import { C, T, tint } from "@/lib/tokens";
 import { SummaryStrip } from "@/components/ui/SummaryStrip";
 import { TodayCard, type TodayItem } from "@/components/home/TodayCard";
 import { Badge } from "@/components/ui/primitives";
@@ -38,7 +38,7 @@ import { InstallAppCard } from "@/components/ui/InstallApp";
 import type { Role } from "@/types/domain";
 
 const AUDIT_ACTION_ICON: Record<AuditAction, typeof Plus> = { INSERT: Plus, UPDATE: Pencil, DELETE: Trash2 };
-const AUDIT_ACTION_COLOR: Record<AuditAction, string> = { INSERT: "#3D6B4F", UPDATE: "#B9832C", DELETE: "#B54B3A" };
+const AUDIT_ACTION_COLOR: Record<AuditAction, string> = { INSERT: T.green, UPDATE: T.amber, DELETE: T.red };
 
 function relativeTime(iso: string): string {
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
@@ -148,6 +148,7 @@ export function HomePage({ role }: { role: Role }) {
       <div className="lg:hidden"><InstallAppCard dismissible /></div>
       {todayLoading ? <SkeletonBlock height={120} /> : (showToday || today.length > 0) && <TodayCard items={today} />}
 
+      <div className="space-y-4 lg:space-y-0 lg:columns-2 lg:gap-4 *:break-inside-avoid lg:*:mb-4 empty:hidden">
       {(showSales || showDebt) && !(showSales && (salesQ.isPending || customersQ.isPending)) && !(showDebt && expensesQ.isPending) && (
         <DebtRemindersCard
           sales={sales} customers={customers} expenses={expenses} vendors={vendors}
@@ -172,6 +173,7 @@ export function HomePage({ role }: { role: Role }) {
       )}
 
       {budget.rows.length > 0 && <BudgetOverview status={budget} compact onOpen={() => navigate("/expenses")} />}
+      </div>
 
       {/* Sales staff don't see profit, so show them what was sold. */}
       {showSales && !showProfit && !salesQ.isPending && (

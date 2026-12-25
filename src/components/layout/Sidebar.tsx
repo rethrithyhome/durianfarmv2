@@ -76,7 +76,7 @@ export function Sidebar({ role, visibility, farm, profile, online, pending }: Pr
             <div className="text-xs font-semibold truncate" style={{ color: C.ink }}>{profile.name}</div>
             <div className="text-[0.65625rem] truncate" style={{ color: C.inkSoft }}>{ri.label}</div>
           </div>
-          <button onClick={async () => { if (await confirm({ title: "ចាកចេញពីគណនី?", message: "អ្នកនឹងត្រូវបញ្ចូល email និងពាក្យសម្ងាត់ម្តងទៀត ដើម្បីចូលប្រើប្រព័ន្ធ។", confirmLabel: "ចាកចេញ", danger: true })) api.signOut(); }} className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={{ background: C.bgAlt }} title="ចាកចេញ">
+          <button aria-label="ចាកចេញ" onClick={async () => { if (await confirm({ title: "ចាកចេញពីគណនី?", message: "អ្នកនឹងត្រូវបញ្ចូល email និងពាក្យសម្ងាត់ម្តងទៀត ដើម្បីចូលប្រើប្រព័ន្ធ។", confirmLabel: "ចាកចេញ", danger: true })) api.signOut(); }} className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={{ background: C.bgAlt }} title="ចាកចេញ">
             <LogOut size={13} color={C.red} />
           </button>
         </div>

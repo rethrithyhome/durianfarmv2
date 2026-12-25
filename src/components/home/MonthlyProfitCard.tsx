@@ -92,7 +92,7 @@ export function MonthlyProfitCard({
       <div className="h-2 rounded-full overflow-hidden mb-1" style={{ background: tint(C.greenMid, 25) }} title="ចំណាយធៀបនឹងចំណូល">
         <div className="h-full rounded-full" style={{ width: `${expenseShare}%`, background: C.red }} />
       </div>
-      <div className="text-[0.625rem] mb-3" style={{ color: C.inkSoft }}>
+      <div className="text-[0.6875rem] mb-3" style={{ color: C.inkSoft }}>
         {cur.revenue > 0 ? `ចំណាយស្មើ ${Math.round((cur.expense / cur.revenue) * 100)}% នៃចំណូល` : cur.expense > 0 ? "មិនទាន់មានចំណូលខែនេះ" : "មិនទាន់មានទិន្នន័យ"}
       </div>
 
@@ -145,7 +145,7 @@ export function MonthlyProfitCard({
           const sel = m.ym === ym;
           return (
             <button key={m.ym} onClick={() => setYm(m.ym)} className="flex flex-col items-center rounded-lg pt-1 pb-0.5" style={{ background: sel ? tint(C.green, 10) : "transparent" }}>
-              <div className="text-[0.5625rem] font-semibold mb-0.5" style={{ color: pos ? C.greenMid : C.red }}>{m.profit === 0 ? "–" : compact(m.profit)}</div>
+              <div className="text-[0.6875rem] font-semibold mb-0.5" style={{ color: pos ? C.greenMid : C.red }}>{m.profit === 0 ? "–" : compact(m.profit)}</div>
               <div className="w-full flex flex-col" style={{ height: anyNegative ? 64 : 48 }}>
                 <div className="flex-1 flex items-end justify-center">
                   {pos && <div className="w-3/5 rounded-t" style={{ height: `${h}%`, minHeight: m.profit ? 2 : 0, background: sel ? C.greenMid : tint(C.greenMid, 55) }} />}
@@ -156,7 +156,7 @@ export function MonthlyProfitCard({
                   </div>
                 )}
               </div>
-              <div className="text-[0.59375rem] mt-0.5" style={{ color: sel ? C.green : C.inkSoft, fontWeight: sel ? 700 : 400 }}>{monthName(m.ym, false)}</div>
+              <div className="text-[0.6875rem] mt-0.5" style={{ color: sel ? C.green : C.inkSoft, fontWeight: sel ? 700 : 400 }}>{monthName(m.ym, false)}</div>
             </button>
           );
         })}

@@ -72,14 +72,14 @@ export function PayrollCard({ summary, onOpen }: { summary: PayrollSummary; onOp
               <div className="h-1.5 rounded-full mt-1.5 overflow-hidden" style={{ background: tint(C.goldDeep, 18) }}>
                 <div className="h-full rounded-full" style={{ width: `${(paidCount / salaryWorkers.length) * 100}%`, background: C.greenMid }} />
               </div>
-              <div className="text-[0.625rem] mt-0.5" style={{ color: C.inkSoft }}>បង់រួច {paidCount}/{salaryWorkers.length} នាក់</div>
+              <div className="text-[0.6875rem] mt-0.5" style={{ color: C.inkSoft }}>បង់រួច {paidCount}/{salaryWorkers.length} នាក់</div>
             </>
           )}
         </div>
         <div className="rounded-xl p-2.5" style={{ background: C.bgAlt }}>
           <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>ប្រាក់ថ្ងៃ · {daily.length} នាក់ជំពាក់</div>
           <div className="text-sm font-bold" style={{ color: C.ink }}>{fmtCurrency(summary.dailyDueKhr, "KHR")}</div>
-          <div className="text-[0.625rem] mt-1.5" style={{ color: C.inkSoft }}>
+          <div className="text-[0.6875rem] mt-1.5" style={{ color: C.inkSoft }}>
             {daily.length ? `សរុប ${daily.reduce((s, r) => s + r.days, 0)} ថ្ងៃមិនទាន់បង់` : "បង់អស់ហើយ ✓"}
           </div>
         </div>
@@ -110,7 +110,7 @@ export function PayrollCard({ summary, onOpen }: { summary: PayrollSummary; onOp
               </div>
               <div className="text-right shrink-0">
                 <div className="text-xs font-bold" style={{ color: it.tone }}>{fmtCurrency(it.amount, it.worker.wageCurrency)}</div>
-                {it.worker.wageCurrency === "USD" && <div className="text-[0.59375rem]" style={{ color: C.inkSoft }}>≈ {fmtCurrency(it.amountKhr, "KHR")}</div>}
+                {it.worker.wageCurrency === "USD" && <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>≈ {fmtCurrency(it.amountKhr, "KHR")}</div>}
               </div>
             </div>
           ))}

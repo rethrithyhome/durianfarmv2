@@ -98,7 +98,7 @@ export function PublicTracePage() {
           ))}
         </div>
 
-        <div className="text-center text-[0.625rem] mt-8" style={{ color: C.inkSoft }}>
+        <div className="text-center text-[0.6875rem] mt-8" style={{ color: C.inkSoft }}>
           ព័ត៌មាននេះផ្តល់ដោយចម្ការផ្ទាល់ ដើម្បីតម្លាភាពនិងទំនុកចិត្តរបស់អតិថិជន
         </div>
       </div>

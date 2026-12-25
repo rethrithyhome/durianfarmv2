@@ -61,7 +61,7 @@ export function GpsPicker({ lat, lng, trees, onChange }: { lat: number | null; l
               {moved ? "បានកែទីតាំងដោយដៃ" : q ? `ភាពត្រឹមត្រូវ៖ ${q.label} (±${Math.round(accuracy!)} ម៉ែត្រ)` : "មានទីតាំងរួចហើយ"}
             </div>
             {q && !moved && <div className="text-[0.6875rem]" style={{ color: C.ink }}>{q.hint}</div>}
-            <div className="text-[0.625rem] mt-0.5" style={{ color: C.inkSoft }}>{lat.toFixed(6)}, {lng.toFixed(6)}</div>
+            <div className="text-[0.6875rem] mt-0.5" style={{ color: C.inkSoft }}>{lat.toFixed(6)}, {lng.toFixed(6)}</div>
           </div>
         </div>
       )}

@@ -1,12 +1,14 @@
 import { NONE } from "@/lib/empty";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, Plus, Users, User, Wallet, Clock, FileText, Phone, ChevronRight } from "lucide-react";
+import { Search, Plus, Users, FileText, ChevronRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkers, useCreateWorker, useUpdateWorker, useDeleteWorker } from "@/hooks/useWorkers";
 import { can } from "@/lib/permissions";
-import { C } from "@/lib/tokens";
-import { Badge, EmptyState, FilterChip, StatCard } from "@/components/ui/primitives";
+import { C, R, tint } from "@/lib/tokens";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { DataTable } from "@/components/ui/DataTable";
+import { Badge, EmptyState, FilterChip } from "@/components/ui/primitives";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { SortMenu, type SortValue } from "@/components/ui/SortMenu";
 import { fmtDate } from "@/lib/format";
@@ -29,6 +31,19 @@ const SORT_OPTIONS: { key: SortKey; label: string; defaultDir?: "asc" | "desc" }
 ];
 const genderRank = (g?: string | null) => (g === "male" ? 0 : g === "female" ? 1 : g === "other" ? 2 : 3);
 
+const MONTHLY = "បុគ្គលិកប្រាក់ខែ";
+const NO_TEAM_LABEL = "ប្រាក់ថ្ងៃ — មិនទាន់មានក្រុម";
+const groupOf = (w: Worker) => (w.wageType === "monthly" ? MONTHLY : w.team || NO_TEAM_LABEL);
+const meta = (w: Worker) => [w.position, w.plot, w.specialty].filter(Boolean).join(" · ");
+
+function Avatar({ w }: { w: Worker }) {
+  return (
+    <span className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 text-xs font-bold" style={{ background: tint(genderColor(w.gender), 14), color: genderColor(w.gender) }}>
+      {w.photo ? <img src={w.photo} className="w-full h-full object-cover" alt="" loading="lazy" decoding="async" /> : w.name.trim().charAt(0)}
+    </span>
+  );
+}
+
 export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) {
   const confirm = useConfirm();
   const navigate = useNavigate();
@@ -39,6 +54,8 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
   const updateM = useUpdateWorker();
   const deleteM = useDeleteWorker();
 
+  const desktop = useIsDesktop();
+  const [closed, setClosed] = useState<Set<string>>(new Set());
   const [q, setQ] = useState("");
   const [wageFilter, setWageFilter] = useState<WageType | "all">("all");
   const [sort, setSort] = useState<SortValue<SortKey>>({ key: "name", dir: "asc" });
@@ -76,26 +93,25 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
     return sorted;
   }, [workers, q, wageFilter, sort, farm.exchangeRate]);
 
+  // By name, the list is split into monthly staff and daily teams; other
+  // sort orders run through everyone.
+  const grouped = sort.key === "name";
+  const groups = useMemo(() => {
+    if (sort.key !== "name") return [{ key: "all", list: filtered }];
+    const map = new Map<string, Worker[]>();
+    for (const w of filtered) map.set(groupOf(w), [...(map.get(groupOf(w)) ?? []), w]);
+    const rank = (k: string) => (k === MONTHLY ? 0 : k === NO_TEAM_LABEL ? 2 : 1);
+    return [...map].map(([key, list]) => ({ key, list })).sort((a, b) => rank(a.key) - rank(b.key) || a.key.localeCompare(b.key, "km"));
+  }, [filtered, sort.key]);
+
   return (
     <div className="pt-1 pb-4">
-      {can(role, "viewReports") && (
-        <button onClick={() => navigate("/worker-report", { state: { workers: filtered } })} className="w-full flex items-center justify-center gap-2 rounded-2xl py-2.5 mb-3 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
-          <FileText size={15} /> តារាងកម្មករ (ព្រីន/CSV) — {filtered.length} នាក់តាមការច្រោះបច្ចុប្បន្ន
-        </button>
-      )}
-
       <div className="flex items-center gap-2 mb-3">
-        <div className="flex-1 min-w-0 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+        <div className="flex-1 min-w-0 flex items-center gap-2 rounded-xl px-3 min-h-11" style={{ background: C.card, border: `1px solid ${C.line}` }}>
           <Search size={15} color={C.inkSoft} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ស្វែងរកកម្មករ..." className="flex-1 min-w-0 bg-transparent text-xs outline-none" style={{ color: C.ink }} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="ស្វែងរកកម្មករ" placeholder="ស្វែងរកកម្មករ..." className="flex-1 min-w-0 bg-transparent text-xs outline-none" style={{ color: C.ink }} />
         </div>
-        {can(role, "addWorker") && <button onClick={() => setModal({ mode: "add" })} className="h-9 rounded-xl px-3 flex items-center justify-center gap-1 shrink-0 text-xs font-bold" style={{ background: C.green, color: C.onAccent }}><Plus size={16} strokeWidth={2.5} /> កម្មករថ្មី</button>}
-      </div>
-
-      <div className="grid grid-cols-3 gap-3 mb-3">
-        <StatCard icon={Users} label="កម្មករសរុប" value={workers.length} />
-        <StatCard icon={Wallet} label="ប្រាក់ខែ" value={monthlyCount} accent={C.greenMid} />
-        <StatCard icon={Clock} label="ប្រាក់ថ្ងៃ" value={hourlyCount} accent={C.blue} />
+        {can(role, "addWorker") && <button onClick={() => setModal({ mode: "add" })} className="min-h-11 rounded-xl px-3 flex items-center justify-center gap-1 shrink-0 text-xs font-bold" style={{ background: "var(--grad-primary)", color: "#fff" }}><Plus size={16} strokeWidth={2.5} /> កម្មករថ្មី</button>}
       </div>
 
       <div className="flex items-center gap-2 mb-3">
@@ -104,7 +120,14 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
         <FilterChip active={wageFilter === "monthly"} onClick={() => setWageFilter("monthly")} label={`ប្រាក់ខែ (${monthlyCount})`} color={C.greenMid} />
         <FilterChip active={wageFilter === "hourly"} onClick={() => setWageFilter("hourly")} label={`ប្រាក់ថ្ងៃ (${hourlyCount})`} color={C.blue} />
         </div>
+      </div>
+      <div className="flex items-center justify-between gap-2 mb-3">
         <SortMenu value={sort} options={SORT_OPTIONS} onChange={setSort} />
+        {can(role, "viewReports") && (
+          <button onClick={() => navigate("/worker-report", { state: { workers: filtered } })} className="min-h-10 flex items-center gap-1.5 rounded-xl px-3 text-[0.6875rem] font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
+            <FileText size={14} /> ព្រីន / CSV ({filtered.length})
+          </button>
+        )}
       </div>
 
       {workersQ.isPending ? (
@@ -112,33 +135,44 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
       ) : filtered.length === 0 ? (
         <EmptyState icon={Users} title="មិនទាន់មានកម្មករ" hint="បន្ថែមកម្មករដំបូងរបស់អ្នក" />
       ) : (
-        <div className="space-y-2">
-          {filtered.map((w) => (
-            <button key={w.id} onClick={() => setDetailWorker(w)} className="w-full flex items-center gap-3 rounded-2xl p-3 text-left" style={{ background: C.card, border: `1px solid ${C.line}` }}>
-              <div className="w-11 h-11 rounded-full overflow-hidden flex items-center justify-center shrink-0" style={{ background: C.bgAlt }}>
-                {w.photo ? <img src={w.photo} className="w-full h-full object-cover" alt="" loading="lazy" decoding="async" /> : <User size={18} color={C.greenMid} />}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold flex flex-wrap items-center gap-x-1.5 gap-y-0.5" style={{ color: C.ink }}>
-                  <span className="break-words min-w-0">{w.name}</span>
-                  {w.gender && <Badge label={GENDER_LABELS[w.gender]} color={genderColor(w.gender)} />}
-                  {w.idDocUrl && <FileText size={12} color={C.inkSoft} />}
-                </div>
-                {(w.position || w.plot || w.specialty) && <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{[w.position, w.plot, w.specialty].filter(Boolean).join(" · ")}</div>}
-                {w.startDate && <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>ចូលធ្វើការ {fmtDate(w.startDate)}</div>}
-                {w.phone && (
-                  <div className="text-[0.65625rem] mt-0.5 flex items-center gap-1" style={{ color: C.greenMid }}>
-                    <Phone size={10} /> {w.phone}
-                  </div>
+        desktop ? (
+          <DataTable rows={groups.flatMap((g) => g.list)} group={grouped ? groupOf : undefined} onOpen={setDetailWorker} columns={[
+            { key: "name", label: "ឈ្មោះ", cell: (w) => <span className="flex items-center gap-3 font-semibold"><Avatar w={w} /> {w.name}</span> },
+            { key: "gender", label: "ភេទ", cell: (w) => (w.gender ? GENDER_LABELS[w.gender] : "—") },
+            { key: "pos", label: "តួនាទី", cell: (w) => [w.position, w.specialty].filter(Boolean).join(" · ") || "—" },
+            { key: "plot", label: "ចម្រៀក", cell: (w) => w.plot || "—" },
+            { key: "phone", label: "ទូរស័ព្ទ", className: "whitespace-nowrap", cell: (w) => w.phone || "—" },
+            { key: "start", label: "ចូលធ្វើការ", className: "whitespace-nowrap", cell: (w) => (w.startDate ? fmtDate(w.startDate) : "—") },
+            { key: "wage", label: "ឈ្នួល", cell: (w) => <span className="inline-flex items-center gap-1.5">{w.wageType === "monthly" ? "ប្រាក់ខែ" : "ប្រាក់ថ្ងៃ"}{w.status === "inactive" && <Badge label="ឈប់" color={C.red} />}</span> },
+          ]} />
+        ) :
+        <div className="space-y-3">
+          {groups.map((g) => {
+            const shut = grouped && !q && closed.has(g.key);
+            return (
+              <section key={g.key} className="overflow-hidden" style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: R.lg }}>
+                {grouped && (
+                  <button onClick={() => setClosed((s) => { const n = new Set(s); if (!n.delete(g.key)) n.add(g.key); return n; })} aria-expanded={!shut} className="w-full min-h-11 flex items-center gap-2 px-4 text-xs font-bold text-left" style={{ background: C.bgAlt, color: C.greenMid }}>
+                    <span className="flex-1">{g.key}</span>
+                    <span className="font-medium" style={{ color: C.inkSoft }}>{g.list.length} នាក់</span>
+                    <ChevronRight size={15} color={C.inkSoft} className={`transition-transform ${shut ? "" : "rotate-90"}`} />
+                  </button>
                 )}
-              </div>
-              <div className="flex flex-col items-end gap-1 shrink-0">
-                <Badge label={w.wageType === "monthly" ? "ប្រាក់ខែ" : "ប្រាក់ថ្ងៃ"} color={w.wageType === "monthly" ? C.greenMid : C.blue} />
-                {w.status === "inactive" && <Badge label="ឈប់ធ្វើការ" color={C.red} />}
-              </div>
-              <ChevronRight size={16} color={C.inkSoft} className="shrink-0" />
-            </button>
-          ))}
+                {!shut && g.list.map((w, i) => (
+                  <button key={w.id} onClick={() => setDetailWorker(w)} className="w-full min-h-13 flex items-center gap-3 px-4 py-1.5 text-left" style={{ borderTop: i || grouped ? `1px solid ${tint(C.line, 70)}` : undefined }}>
+                    <Avatar w={w} />
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[0.8125rem] font-semibold break-words" style={{ color: C.ink }}>{w.name}</span>
+                      {meta(w) && <span className="block text-[0.6875rem] truncate" style={{ color: C.inkSoft }}>{meta(w)}</span>}
+                    </span>
+                    {w.status === "inactive" && <Badge label="ឈប់" color={C.red} />}
+                    {!grouped && <span className="text-[0.6875rem] shrink-0" style={{ color: C.inkSoft }}>{w.wageType === "monthly" ? "ប្រាក់ខែ" : "ប្រាក់ថ្ងៃ"}</span>}
+                    <ChevronRight size={16} color={C.inkSoft} className="shrink-0" />
+                  </button>
+                ))}
+              </section>
+            );
+          })}
         </div>
       )}
 
