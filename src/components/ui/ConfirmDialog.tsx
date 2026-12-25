@@ -40,7 +40,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             <p className="text-xs leading-relaxed pt-1.5" style={{ color: C.inkSoft }}>{state.opts.message}</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => close(false)} className="flex-1 rounded-xl py-2.5 text-sm font-semibold" style={{ background: C.bgAlt, color: C.ink }}>
+            <button onClick={() => close(false)} className="basis-1/3 shrink-0 min-h-11 rounded-xl px-2 text-sm font-semibold" style={{ background: C.bgAlt, color: C.ink }}>
               {state.opts.cancelLabel ?? "បោះបង់"}
             </button>
             <PrimaryButton full danger={state.opts.danger} onClick={() => close(true)}>

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { DataTable } from "@/components/ui/DataTable";
 import { useSessionState } from "@/hooks/useSessionState";
 import { dueColor, dueLabel, dueState } from "@/lib/debt";
 import { budgetImpact, budgetStatus } from "@/lib/budget";
@@ -81,6 +83,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const settleM = useSettleExpenses();
   const deleteVendorM = useDeleteVendor();
 
+  const desktop = useIsDesktop();
   const [params, setParams] = useSearchParams();
   const [sub, setSub] = useSessionState<SubTab>("exp:sub", params.get("tab") === "settle" ? "settle" : "list");
   // A link like /expenses?tab=settle (from the home page) wins over the remembered tab.
@@ -291,7 +294,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
     <div className="pt-1 pb-4">
       <div className="flex gap-2 mb-3">
         {can(role, "addExpense") && (
-          <button onClick={() => setModal({ mode: "add" })} className="flex-1 min-h-12 flex items-center justify-center gap-2 rounded-2xl text-sm font-bold" style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: "var(--shadow-float)" }}>
+          <button onClick={() => setModal({ mode: "add" })} className="flex-1 min-h-12 flex items-center justify-center gap-2 rounded-2xl text-sm font-bold lg:flex-none lg:px-10" style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: "var(--shadow-float)" }}>
             <Plus size={18} strokeWidth={2.5} /> ចំណាយថ្មី
           </button>
         )}
@@ -347,6 +350,16 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
             <SkeletonList count={5} />
           ) : sorted.length === 0 ? (
             <EmptyState icon={Wallet} title={anyListFilter ? "រកមិនឃើញចំណាយតាមតម្រងនេះ" : "មិនទាន់មានកំណត់ត្រាចំណាយ"} hint={anyListFilter ? "សាកល្បងសម្អាតតម្រង" : "បន្ថែមចំណាយពីការដាំរហូតដល់លក់"} />
+          ) : desktop ? (
+            <DataTable rows={sorted} onOpen={setDetailExpense} columns={[
+              { key: "date", label: "ថ្ងៃទី", className: "whitespace-nowrap", cell: (e) => fmtDate(e.date) },
+              { key: "cat", label: "ប្រភេទ", cell: (e) => <b className="font-semibold">{catLabel(e.category)}</b> },
+              { key: "vendor", label: "អ្នកលក់/ដេប៉ូ", cell: (e) => vendorName(e) || "—" },
+              { key: "inv", label: "វិក្កយបត្រ", cell: (e) => <span className="inline-flex items-center gap-1">{e.invoiceNo || "—"}{e.receiptUrl && <FileText size={12} color={C.inkSoft} aria-label="មានរូប" />}</span> },
+              { key: "note", label: "ចំណាំ", className: "max-w-[260px] truncate", cell: (e) => <span style={{ color: C.inkSoft }}>{e.note}</span> },
+              { key: "status", label: "ស្ថានភាព", cell: (e) => <PayBadge paid={e.paid} /> },
+              { key: "amount", label: "ចំនួន", right: true, className: "whitespace-nowrap", cell: (e) => <b className="text-sm" style={{ color: e.paid ? C.paid : C.owed }}>{fmtCurrency(e.amount, e.currency)}</b> },
+            ]} />
           ) : (
             <div className="space-y-2">
               {sorted.map((e) => {
@@ -389,7 +402,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
               <button onClick={() => { setSettleVendor(""); setSelected({}); }} className="shrink-0 rounded-xl px-3 py-2 text-left" style={{ background: settleVendor === "" ? tint(C.goldDeep, 14) : C.card, border: `1.5px solid ${settleVendor === "" ? C.goldDeep : C.line}` }}>
                 <div className="text-[0.6875rem] font-semibold" style={{ color: C.ink }}>ទាំងអស់</div>
                 <div className="text-xs font-bold" style={{ color: C.owed }}>{fmtTotals(totalDebt)}</div>
-                <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>{unpaid.length} ធាតុ</div>
+                <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{unpaid.length} ធាតុ</div>
               </button>
               {debtByVendor.map((d) => {
                 const on = settleVendor === d.key;
@@ -397,7 +410,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                   <button key={d.key} onClick={() => { setSettleVendor(on ? "" : d.key); setSelected({}); }} className="shrink-0 rounded-xl px-3 py-2 text-left max-w-[170px]" style={{ background: on ? tint(C.goldDeep, 14) : C.card, border: `1.5px solid ${on ? C.goldDeep : C.line}` }}>
                     <div className="text-[0.6875rem] font-semibold truncate" style={{ color: C.ink }}>{d.name}</div>
                     <div className="text-xs font-bold" style={{ color: C.goldDeep }}>{fmtTotals(d.total)}</div>
-                    <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>{d.count} ធាតុ · ចាប់ពី {fmtDate(d.oldest)}</div>
+                    <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{d.count} ធាតុ · ចាប់ពី {fmtDate(d.oldest)}</div>
                   </button>
                 );
               })}
@@ -460,7 +473,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
               <Search size={14} color={C.inkSoft} className="absolute left-3 top-1/2 -translate-y-1/2" />
               <input value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} placeholder="ស្វែងរកដេប៉ូ..." className={inputCls} style={{ ...inputStyle, paddingLeft: 34 }} />
             </div>
-            {can(role, "addExpense") && <button onClick={() => setVendorModal({})} className="shrink-0 flex items-center gap-1 rounded-full px-3 py-2 text-xs font-semibold" style={{ background: C.green, color: C.onAccent }}><Plus size={13} /> ដេប៉ូថ្មី</button>}
+            {can(role, "addExpense") && <button onClick={() => setVendorModal({})} className="shrink-0 flex items-center gap-1 rounded-full px-3 py-2 text-xs font-semibold" style={{ background: "var(--grad-primary)", color: "#fff" }}><Plus size={13} /> ដេប៉ូថ្មី</button>}
           </div>
           {vendorsQ.isPending ? (
             <SkeletonList count={4} />
@@ -489,12 +502,12 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                     </div>
                     <div className="grid grid-cols-2 gap-2 mt-2.5">
                       <div className="rounded-xl px-2.5 py-1.5" style={{ background: C.bgAlt }}>
-                        <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ទិញសរុប ({st?.count ?? 0})</div>
+                        <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ទិញសរុប ({st?.count ?? 0})</div>
                         <div className="text-xs font-bold" style={{ color: C.ink }}>{fmtTotals(st?.spent ?? emptyTotals())}</div>
                       </div>
                       <button disabled={!st || totalsIsZero(st.debt)} onClick={() => showVendorDebts(v.id)} className="rounded-xl px-2.5 py-1.5 text-left flex items-center justify-between disabled:cursor-default" style={{ background: st && !totalsIsZero(st.debt) ? tint(C.owed, 10) : C.bgAlt }}>
                         <div>
-                          <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>នៅជំពាក់ ({st?.debtCount ?? 0})</div>
+                          <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>នៅជំពាក់ ({st?.debtCount ?? 0})</div>
                           <div className="text-xs font-bold" style={{ color: st && !totalsIsZero(st.debt) ? C.owed : C.paid }}>{fmtTotals(st?.debt ?? emptyTotals())}</div>
                         </div>
                         {!!st && !totalsIsZero(st.debt) && <ChevronRight size={14} color={C.owed} />}

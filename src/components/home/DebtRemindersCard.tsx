@@ -35,7 +35,7 @@ export function DebtRemindersCard({
       <div className="flex items-center gap-2 mb-3">
         <BellRing size={16} color={overdueCount ? C.red : C.green} />
         <span className="text-sm font-semibold" style={{ color: C.green }}>រំលឹកបំណុល</span>
-        {overdueCount > 0 && <span className="ml-auto rounded-full px-2 py-0.5 text-[0.625rem] font-bold" style={{ background: C.red, color: C.onAccent }}>ហួសកំណត់ {overdueCount}</span>}
+        {overdueCount > 0 && <span className="ml-auto rounded-full px-2 py-0.5 text-[0.6875rem] font-bold" style={{ background: C.red, color: C.onAccent }}>ហួសកំណត់ {overdueCount}</span>}
       </div>
 
       <div className={`grid gap-2 mb-3 ${showIn && showOut ? "grid-cols-2" : "grid-cols-1"}`}>
@@ -43,14 +43,14 @@ export function DebtRemindersCard({
           <button onClick={onOpenIn} className="rounded-xl p-2.5 text-left" style={{ background: tint(C.greenMid, 10) }}>
             <div className="flex items-center gap-1 text-[0.65625rem]" style={{ color: C.inkSoft }}><ArrowDownLeft size={12} color={C.greenMid} /> ត្រូវប្រមូលពីអតិថិជន</div>
             <div className="text-sm font-bold mt-0.5" style={{ color: C.greenMid }}>{fmtTotals(sum(inGroups))}</div>
-            <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>{inGroups.length} នាក់</div>
+            <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{inGroups.length} នាក់</div>
           </button>
         )}
         {showOut && (
           <button onClick={onOpenOut} className="rounded-xl p-2.5 text-left" style={{ background: tint(C.red, 9) }}>
             <div className="flex items-center gap-1 text-[0.65625rem]" style={{ color: C.inkSoft }}><ArrowUpRight size={12} color={C.red} /> យើងត្រូវបង់ដេប៉ូ</div>
             <div className="text-sm font-bold mt-0.5" style={{ color: C.red }}>{fmtTotals(sum(outGroups))}</div>
-            <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>{outGroups.length} កន្លែង</div>
+            <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{outGroups.length} កន្លែង</div>
           </button>
         )}
       </div>

@@ -70,7 +70,7 @@ export function BottomNav({ role, visibility }: { role: Role; visibility: FarmSe
   const go = (to: string) => { navigate(to); close(); };
 
   const cell = "flex-1 min-w-0 min-h-12 flex flex-col items-center justify-center gap-1 py-1.5";
-  const label = (text: string, active: boolean) => <span className={`text-[0.625rem] whitespace-nowrap ${active ? "font-bold" : "font-medium"}`}>{text}</span>;
+  const label = (text: string, active: boolean) => <span className={`text-[length:min(0.6875rem,3.3vw,13px)] whitespace-nowrap ${active ? "font-bold" : "font-medium"}`}>{text}</span>;
   const cells = primary.map((it) => {
     const Icon = it.icon;
     const active = litTab === it.key;
@@ -101,7 +101,7 @@ export function BottomNav({ role, visibility }: { role: Role; visibility: FarmSe
           {hasAdd && (
             <button onClick={(e) => toggle("add", e.currentTarget)} aria-label="បន្ថែមថ្មី" aria-expanded={isOpen("add")} aria-haspopup="menu"
               className="shrink-0 w-12 h-12 mx-1.5 short:mx-auto short:my-1 rounded-full flex items-center justify-center"
-              style={{ background: C.accent, color: C.onAccent, boxShadow: `0 4px 12px ${tint(C.accent, 40)}` }}>
+              style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: `0 4px 12px ${tint(C.accent, 40)}` }}>
               <Plus size={24} strokeWidth={2.4} className="transition-transform duration-200" style={{ transform: isOpen("add") ? "rotate(45deg)" : undefined }} />
             </button>
           )}

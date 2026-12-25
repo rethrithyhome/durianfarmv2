@@ -91,7 +91,7 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
             {categoryList.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
           </select>
           {onManageCategories && (
-            <button type="button" onClick={(e) => { e.preventDefault(); onManageCategories(); }} title="គ្រប់គ្រងប្រភេទ" className="shrink-0 rounded-xl px-3 flex items-center" style={{ background: C.bgAlt, border: `1px solid ${C.line}` }}>
+            <button aria-label="កែប្រភេទចំណាយ" type="button" onClick={(e) => { e.preventDefault(); onManageCategories(); }} title="គ្រប់គ្រងប្រភេទ" className="shrink-0 rounded-xl px-3 flex items-center" style={{ background: C.bgAlt, border: `1px solid ${C.line}` }}>
               <Settings2 size={16} color={C.greenMid} />
             </button>
           )}

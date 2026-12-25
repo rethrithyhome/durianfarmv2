@@ -11,7 +11,7 @@ import { uuid } from "@/lib/format";
 import { downloadBlob } from "@/lib/xlsx";
 import { todayISO } from "@/lib/format";
 import { errorMessage } from "@/lib/errors";
-import { C, tint } from "@/lib/tokens";
+import { C, T, tint } from "@/lib/tokens";
 import { inputCls, inputStyle } from "@/components/ui/primitives";
 import {
   ensureStampFont, fileToImage, loadStampLogo, stampPhoto, khmerDigits,
@@ -223,7 +223,7 @@ export function PaidStampPage() {
       <div className="max-w-2xl mx-auto px-4 pt-4 pb-40">
         <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium mb-3" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
         <div className="flex items-center gap-2.5 mb-3">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: tint("#C62828", 12) }}><Stamp size={18} color="#C62828" /></div>
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: tint(T.red, 12) }}><Stamp size={18} color={T.red} /></div>
           <div>
             <div className="text-base font-bold" style={{ color: C.green }}>បោះត្រា «ទូទាត់រួច»</div>
             <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ជ្រើសរូបវិក្កយបត្រ → បោះត្រា → ផ្ញើតាម Telegram ឬរក្សាទុក</div>
@@ -294,7 +294,7 @@ export function PaidStampPage() {
                   : <span className="text-[0.6875rem]" style={{ color: C.inkSoft }}>កំពុងបោះត្រា...</span>}
                 {it.url && it.key !== keyOf(it) && <span className="absolute inset-0 flex items-center justify-center text-[0.6875rem] font-semibold" style={{ background: "rgba(255,255,255,0.55)", color: C.ink }}>កំពុងបោះត្រា...</span>}
                 <button aria-label="ដកចេញ" onClick={() => remove(it.id)} className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full flex items-center justify-center" style={{ background: "rgba(0,0,0,0.55)" }}><X size={14} color="#fff" /></button>
-                <span className="absolute top-1.5 left-1.5 rounded-full px-2 py-0.5 text-[0.625rem] font-bold" style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}>{khmerDigits(String(i + 1))}</span>
+                <span className="absolute top-1.5 left-1.5 rounded-full px-2 py-0.5 text-[0.6875rem] font-bold" style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}>{khmerDigits(String(i + 1))}</span>
               </div>
               <div className="flex">
                 {STAMP_POSITIONS.map((p) => (

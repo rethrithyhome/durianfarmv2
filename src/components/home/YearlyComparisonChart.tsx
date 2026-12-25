@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BarChart3 } from "lucide-react";
 import { fmtCurrency } from "@/lib/currency";
@@ -28,8 +28,15 @@ export function YearlyComparisonChart({
   showMoney: boolean;
   thisYear: number;
 }) {
-  const [metric, setMetric] = useState<Metric>(showYield ? "yield" : "revenue");
+  const [metric, setMetric] = useState<Metric>(showYield ? "yield" : sales.length ? "revenue" : "expense");
   const lastYear = thisYear - 1;
+
+  // On a phone the chart is wider than the screen: start at the current month.
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = ((new Date().getMonth() + 1.5) / 12) * el.scrollWidth - el.clientWidth;
+  }, []);
 
   const data = useMemo(() => {
     let dates: string[]; let values: number[]; let unit: "count" | "khr";
@@ -74,21 +81,21 @@ export function YearlyComparisonChart({
         </div>
       )}
 
-      <div className="overflow-x-auto">
+      <div ref={scroller} className="overflow-x-auto">
         <div style={{ minWidth: 480, height: 220 }}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data.rows} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
+            <BarChart data={data.rows} margin={{ top: 4, right: 4, left: -4, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={C.line} vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 10, fill: C.inkSoft }} axisLine={{ stroke: C.line }} tickLine={false} />
-              <YAxis tick={{ fontSize: 10, fill: C.inkSoft }} axisLine={false} tickLine={false} width={44}
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: C.inkSoft }} axisLine={{ stroke: C.line }} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: C.inkSoft }} axisLine={false} tickLine={false} width={44}
                 tickFormatter={(v: number) => (data.unit === "khr" ? (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : `${(v / 1000).toFixed(0)}K`) : String(v))} />
               <Tooltip
                 contentStyle={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 10, fontSize: 11 }}
                 formatter={(v) => (data.unit === "khr" ? fmtCurrency(Number(v), "KHR") : `${v} ផ្លែ`)}
               />
-              <Legend wrapperStyle={{ fontSize: 11 }} />
-              <Bar dataKey={`ឆ្នាំ ${lastYear}`} fill={C.line} radius={[4, 4, 0, 0]} />
-              <Bar dataKey={`ឆ្នាំ ${thisYear}`} fill={C.greenMid} radius={[4, 4, 0, 0]} />
+              <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: C.ink }}>{v}</span>} />
+              <Bar dataKey={`ឆ្នាំ ${lastYear}`} fill={C.inkSoft} fillOpacity={0.55} radius={[4, 4, 0, 0]} />
+              <Bar dataKey={`ឆ្នាំ ${thisYear}`} fill={C.accent} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

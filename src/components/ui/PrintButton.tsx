@@ -51,7 +51,7 @@ export function PrintButton({ filename = "report", disabled, className, label = 
     <>
       <button onClick={run} disabled={disabled || busy}
         className={className ?? "shrink-0 whitespace-nowrap flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-50"}
-        style={{ background: C.green, color: C.onAccent }}>
+        style={{ background: "var(--grad-primary)", color: "#fff" }}>
         {icon && <Printer size={13} />} {busy ? "កំពុងរៀបចំ..." : label}
       </button>
       {file && (
@@ -65,7 +65,7 @@ export function PrintButton({ filename = "report", disabled, className, label = 
             <div className="mt-1 text-xs leading-relaxed" style={{ color: C.inkSoft }}>
               ចុចប៊ូតុងខាងក្រោម រួចជ្រើស <b>«បោះពុម្ព / Print»</b> ក្នុងផ្ទាំងដែលលោតឡើង
             </div>
-            <button onClick={openPrint} className="mt-4 w-full flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold" style={{ background: C.green, color: C.onAccent }}>
+            <button onClick={openPrint} className="mt-4 w-full flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold" style={{ background: "var(--grad-primary)", color: "#fff" }}>
               <Printer size={16} /> បោះពុម្ព
             </button>
           </div>

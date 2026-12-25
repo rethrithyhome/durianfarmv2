@@ -21,6 +21,12 @@ export const C = {
   onGradient: "var(--c-onGradient)",
 };
 
+/** Label colours for categories (tree health, care type, gender…). */
+export const T = {
+  green: "var(--t-green)", teal: "var(--t-teal)", amber: "var(--t-amber)", orange: "var(--t-orange)",
+  red: "var(--t-red)", brown: "var(--t-brown)", gray: "var(--t-gray)", pink: "var(--t-pink)",
+};
+
 /** A translucent tint of a token color, e.g. tint(C.red, 12) for a 12%-opacity wash. */
 export function tint(colorVar: string, percent: number): string {
   return `color-mix(in srgb, ${colorVar} ${percent}%, transparent)`;

@@ -63,7 +63,7 @@ export function BudgetEditor({ expenses, onClose }: { expenses: Expense[]; onClo
             <div key={r.key} className="flex items-center gap-2">
               <div className="flex-1 min-w-0">
                 <div className="text-xs font-semibold truncate" style={{ color: C.ink }}>{r.name}</div>
-                <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>
+                <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>
                   {a > 0 ? <>មធ្យម {fmtCurrency(Math.round(a), "KHR")}/ខែ <button type="button" onClick={() => setDraft({ ...draft, [r.key]: String(Math.ceil(a / 10000) * 10000) })} className="font-semibold" style={{ color: C.greenMid }}>· ប្រើ</button></> : "មិនទាន់មានចំណាយ ៣ ខែមុន"}
                 </div>
               </div>

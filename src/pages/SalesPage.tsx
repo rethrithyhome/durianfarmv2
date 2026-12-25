@@ -79,7 +79,7 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
 
       {sub === "locations" && (
         <>
-          <div className="flex justify-end mb-3">{can(role, "addLocation") && <button onClick={() => setLocModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-4 min-h-11 text-xs font-semibold" style={{ background: C.green, color: C.onAccent }}><Plus size={13} /> ទីតាំងថ្មី</button>}</div>
+          <div className="flex justify-end mb-3">{can(role, "addLocation") && <button onClick={() => setLocModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-4 min-h-11 text-xs font-semibold" style={{ background: "var(--grad-primary)", color: "#fff" }}><Plus size={13} /> ទីតាំងថ្មី</button>}</div>
           {locationsQ.isPending ? (
             <SkeletonList count={3} avatar={false} />
           ) : locations.length === 0 ? (
@@ -108,7 +108,7 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
 
       {sub === "customers" && (
         <>
-          <div className="flex justify-end mb-3">{can(role, "addCustomer") && <button onClick={() => setCustModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-4 min-h-11 text-xs font-semibold" style={{ background: C.green, color: C.onAccent }}><Plus size={13} /> អតិថិជនថ្មី</button>}</div>
+          <div className="flex justify-end mb-3">{can(role, "addCustomer") && <button onClick={() => setCustModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-4 min-h-11 text-xs font-semibold" style={{ background: "var(--grad-primary)", color: "#fff" }}><Plus size={13} /> អតិថិជនថ្មី</button>}</div>
           {customersQ.isPending ? (
             <SkeletonList count={3} avatar={false} />
           ) : customers.length === 0 ? (
@@ -154,7 +154,7 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
       {sub === "revenue" && (
         <>
           <div className="flex items-stretch justify-end gap-2 mb-3">
-            {can(role, "addSale") && <button onClick={() => setSaleModal({ mode: "add" })} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold" style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: "var(--shadow-float)" }}><Plus size={18} strokeWidth={2.5} /> ការលក់ថ្មី</button>}
+            {can(role, "addSale") && <button onClick={() => setSaleModal({ mode: "add" })} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold lg:flex-none lg:px-10" style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: "var(--shadow-float)" }}><Plus size={18} strokeWidth={2.5} /> ការលក់ថ្មី</button>}
             <SortMenu value={sort} options={SORT_OPTIONS} onChange={setSort} />
           </div>
           {salesQ.isPending ? (

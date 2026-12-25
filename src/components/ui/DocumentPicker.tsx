@@ -54,7 +54,7 @@ export function DocumentPicker({ url, name, onChange, label = "ឯកសារ",
             </a>
           </div>
           <label htmlFor={inputId} className="text-[0.65625rem] font-semibold cursor-pointer px-2 py-1 rounded-lg shrink-0" style={{ background: C.card, color: C.green }}>ប្តូរ</label>
-          <button onClick={() => onChange(null, null)} className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={{ background: C.card }}>
+          <button aria-label="ដកឯកសារ" onClick={() => onChange(null, null)} className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={{ background: C.card }}>
             <X size={13} color={C.red} />
           </button>
         </div>

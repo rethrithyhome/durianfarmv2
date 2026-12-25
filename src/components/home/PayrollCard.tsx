@@ -40,7 +40,7 @@ export function PayrollCard({ summary, onOpen }: { summary: PayrollSummary; onOp
     })),
   ] as Item[]).sort((a, b) => Number(!!b.late) - Number(!!a.late) || b.amountKhr - a.amountKhr);
 
-  const shown = showAll ? items : items.slice(0, 5);
+  const shown = showAll ? items : items.filter((it) => it.late).slice(0, 5);
   const nothingDue = summary.totalDueKhr <= 0;
   const paydayText = daysToPayday === 0 ? "ថ្ងៃបើកប្រាក់ខែ គឺថ្ងៃនេះ" : daysToPayday === 1 ? "បើកប្រាក់ខែ ថ្ងៃស្អែក" : `នៅ ${daysToPayday} ថ្ងៃ ដល់ថ្ងៃបើកប្រាក់ខែ`;
 
@@ -72,14 +72,14 @@ export function PayrollCard({ summary, onOpen }: { summary: PayrollSummary; onOp
               <div className="h-1.5 rounded-full mt-1.5 overflow-hidden" style={{ background: tint(C.goldDeep, 18) }}>
                 <div className="h-full rounded-full" style={{ width: `${(paidCount / salaryWorkers.length) * 100}%`, background: C.greenMid }} />
               </div>
-              <div className="text-[0.625rem] mt-0.5" style={{ color: C.inkSoft }}>បង់រួច {paidCount}/{salaryWorkers.length} នាក់</div>
+              <div className="text-[0.6875rem] mt-0.5" style={{ color: C.inkSoft }}>បង់រួច {paidCount}/{salaryWorkers.length} នាក់</div>
             </>
           )}
         </div>
         <div className="rounded-xl p-2.5" style={{ background: C.bgAlt }}>
           <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>ប្រាក់ថ្ងៃ · {daily.length} នាក់ជំពាក់</div>
           <div className="text-sm font-bold" style={{ color: C.ink }}>{fmtCurrency(summary.dailyDueKhr, "KHR")}</div>
-          <div className="text-[0.625rem] mt-1.5" style={{ color: C.inkSoft }}>
+          <div className="text-[0.6875rem] mt-1.5" style={{ color: C.inkSoft }}>
             {daily.length ? `សរុប ${daily.reduce((s, r) => s + r.days, 0)} ថ្ងៃមិនទាន់បង់` : "បង់អស់ហើយ ✓"}
           </div>
         </div>
@@ -97,7 +97,10 @@ export function PayrollCard({ summary, onOpen }: { summary: PayrollSummary; onOp
         <div className="flex items-center gap-1.5 text-[0.6875rem] mb-1" style={{ color: C.greenMid }}><CheckCircle2 size={13} /> បានបង់ប្រាក់ឈ្នួលគ្រប់គ្នាហើយ</div>
       ) : (
         <div className="space-y-2">
-          <div className="text-[0.6875rem] font-semibold" style={{ color: C.ink }}>អ្នកដែលត្រូវបង់</div>
+          <button onClick={() => setShowAll(!showAll)} aria-expanded={showAll} className="w-full min-h-11 flex items-center justify-between text-xs font-semibold" style={{ color: C.ink }}>
+            អ្នកដែលត្រូវបង់ ({items.length} នាក់)
+            <ChevronRight size={15} color={C.inkSoft} className={`transition-transform ${showAll ? "rotate-90" : ""}`} />
+          </button>
           {shown.map((it, i) => (
             <div key={it.worker.id + i} className="flex items-center gap-2.5">
               <Avatar w={it.worker} />
@@ -107,19 +110,14 @@ export function PayrollCard({ summary, onOpen }: { summary: PayrollSummary; onOp
               </div>
               <div className="text-right shrink-0">
                 <div className="text-xs font-bold" style={{ color: it.tone }}>{fmtCurrency(it.amount, it.worker.wageCurrency)}</div>
-                {it.worker.wageCurrency === "USD" && <div className="text-[0.59375rem]" style={{ color: C.inkSoft }}>≈ {fmtCurrency(it.amountKhr, "KHR")}</div>}
+                {it.worker.wageCurrency === "USD" && <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>≈ {fmtCurrency(it.amountKhr, "KHR")}</div>}
               </div>
             </div>
           ))}
-          {items.length > 5 && (
-            <button onClick={() => setShowAll(!showAll)} className="text-[0.6875rem] font-semibold" style={{ color: C.greenMid }}>
-              {showAll ? "បង្ហាញតិចវិញ" : `+ មើល ${items.length - 5} នាក់ទៀត`}
-            </button>
-          )}
         </div>
       )}
 
-      <button onClick={onOpen} className="w-full mt-3 flex items-center justify-center gap-1 rounded-xl py-2.5 text-xs font-bold" style={{ background: nothingDue ? C.bgAlt : "var(--grad-primary)", color: nothingDue ? C.green : "#fff" }}>
+      <button onClick={onOpen} className="w-full mt-3 flex items-center justify-center gap-1 rounded-xl min-h-11 text-xs font-bold" style={{ background: C.bgAlt, color: C.green }}>
         ទៅទំព័របង់ប្រាក់ឈ្នួល <ChevronRight size={14} />
       </button>
     </div>

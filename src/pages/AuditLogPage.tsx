@@ -5,14 +5,14 @@ import { ArrowLeft, History, Plus, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAuditLogs } from "@/hooks/useAudit";
 import { AUDIT_TABLE_LABELS, AUDIT_ACTION_LABELS, type AuditAction } from "@/api/audit";
-import { C, tint } from "@/lib/tokens";
+import { C, T, tint } from "@/lib/tokens";
 import { EmptyState, FilterChip } from "@/components/ui/primitives";
 import { SkeletonList } from "@/components/ui/Skeleton";
 
 const ACTION_STYLE: Record<AuditAction, { color: string; icon: typeof Plus }> = {
-  INSERT: { color: "#3D6B4F", icon: Plus },
-  UPDATE: { color: "#B9832C", icon: Pencil },
-  DELETE: { color: "#B54B3A", icon: Trash2 },
+  INSERT: { color: T.green, icon: Plus },
+  UPDATE: { color: T.amber, icon: Pencil },
+  DELETE: { color: T.red, icon: Trash2 },
 };
 
 function relativeTime(iso: string): string {

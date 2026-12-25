@@ -69,10 +69,10 @@ export function PrimaryButton({ children, onClick, full, danger, disabled }: { c
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`${full ? "w-full" : ""} px-4 py-2.5 text-sm flex items-center justify-center gap-1.5 disabled:opacity-60`}
+      className={`${full ? "w-full" : ""} px-4 min-h-11 text-sm flex items-center justify-center gap-1.5 disabled:opacity-60`}
       style={{
         background: danger ? C.red : "var(--grad-primary)",
-        color: "#fff",
+        color: danger ? C.onAccent : "#fff",
         fontWeight: 700,
         borderRadius: R.base,
         boxShadow: SHADOW.card,
@@ -98,7 +98,7 @@ export function FilterChip({ active, onClick, label, color }: { active: boolean;
     <button
       onClick={onClick}
       className="whitespace-nowrap rounded-full px-3.5 min-h-10 text-[0.6875rem] font-medium shrink-0"
-      style={{ background: active ? (color || C.green) : C.card, color: active ? (color?.startsWith("#") ? "#fff" : C.onAccent) : C.inkSoft, border: `1px solid ${active ? "transparent" : C.line}` }}
+      style={{ background: active ? (color || C.accent) : C.card, color: active ? C.onAccent : C.inkSoft, border: `1px solid ${active ? "transparent" : C.line}` }}
     >
       {label}
     </button>
