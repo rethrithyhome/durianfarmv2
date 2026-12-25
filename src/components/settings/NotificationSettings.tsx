@@ -51,7 +51,7 @@ export function NotificationSettings({ farmId }: { farmId?: string }) {
 
   if (needsHomeScreenInstall()) {
     return (
-      <div className="rounded-2xl p-4 text-[11px] space-y-1.5" style={card}>
+      <div className="rounded-2xl p-4 text-[0.6875rem] space-y-1.5" style={card}>
         <div className="text-sm font-semibold" style={{ color: C.green }}>ត្រូវដំឡើង App ជាមុនសិន</div>
         <div style={{ color: C.inkSoft }}>
           លើ iPhone/iPad ការរំលឹកដំណើរការតែពេលបើកពី icon លើអេក្រង់ដើមប៉ុណ្ណោះ។
@@ -64,7 +64,7 @@ export function NotificationSettings({ farmId }: { farmId?: string }) {
   if (!pushSupported()) {
     return (
       <div className="rounded-2xl p-4" style={card}>
-        <div className="text-[11px]" style={{ color: C.inkSoft }}>ឧបករណ៍/browser នេះមិនគាំទ្រការជូនដំណឹងទេ</div>
+        <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ឧបករណ៍/browser នេះមិនគាំទ្រការជូនដំណឹងទេ</div>
       </div>
     );
   }
@@ -79,7 +79,7 @@ export function NotificationSettings({ farmId }: { farmId?: string }) {
             </div>
             <div>
               <div className="text-sm font-semibold" style={{ color: C.green }}>រំលឹកលើឧបករណ៍នេះ</div>
-              <div className="text-[11px]" style={{ color: C.inkSoft }}>{enabled ? "បើក — នឹងទទួលការរំលឹកម៉ោង ៧ ព្រឹក" : "បិទ"}</div>
+              <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{enabled ? "បើក — នឹងទទួលការរំលឹកម៉ោង ៧ ព្រឹក" : "បិទ"}</div>
             </div>
           </div>
           <button
@@ -92,19 +92,19 @@ export function NotificationSettings({ farmId }: { farmId?: string }) {
             <span className="absolute top-0.5 w-6 h-6 rounded-full bg-white transition-transform" style={{ left: 2, transform: enabled ? "translateX(20px)" : "translateX(0)", boxShadow: "0 1px 3px rgba(0,0,0,0.3)" }} />
           </button>
         </div>
-        {busy && <div className="text-[10.5px] mt-2" style={{ color: C.inkSoft }}>កំពុងភ្ជាប់...</div>}
+        {busy && <div className="text-[0.65625rem] mt-2" style={{ color: C.inkSoft }}>កំពុងភ្ជាប់...</div>}
         {permission === "denied" && (
-          <div className="text-[10.5px] mt-2" style={{ color: C.red }}>ការជូនដំណឹងត្រូវបានទប់ស្កាត់ — សូមអនុញ្ញាតក្នុងការកំណត់ browser/ទូរស័ព្ទ</div>
+          <div className="text-[0.65625rem] mt-2" style={{ color: C.red }}>ការជូនដំណឹងត្រូវបានទប់ស្កាត់ — សូមអនុញ្ញាតក្នុងការកំណត់ browser/ទូរស័ព្ទ</div>
         )}
-        {error && <div className="text-[10.5px] mt-2" style={{ color: C.red }}>{error}</div>}
+        {error && <div className="text-[0.65625rem] mt-2" style={{ color: C.red }}>{error}</div>}
         {enabled && (
-          <button onClick={test} disabled={testing} className="w-full mt-3 flex items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-semibold disabled:opacity-50" style={{ background: C.bgAlt, color: C.green }}>
+          <button onClick={test} disabled={testing} className="w-full mt-3 flex items-center justify-center gap-1.5 rounded-xl py-2 text-[0.6875rem] font-semibold disabled:opacity-50" style={{ background: C.bgAlt, color: C.green }}>
             <Send size={13} /> {testing ? "កំពុងផ្ញើ..." : "ផ្ញើសាកល្បង"}
           </button>
         )}
       </div>
 
-      <div className="rounded-2xl p-4 text-[11px]" style={card}>
+      <div className="rounded-2xl p-4 text-[0.6875rem]" style={card}>
         <div className="font-semibold mb-2" style={{ color: C.ink }}>រៀងរាល់ព្រឹក ម៉ោង ៧ នឹងរំលឹកពី៖</div>
         <ul className="space-y-1" style={{ color: C.inkSoft }}>
           {WHAT.map((w) => <li key={w}>{w}</li>)}

@@ -27,12 +27,12 @@ export function PrintHeader({
       <div className="flex-1 min-w-0">
         <div className="text-base font-bold" style={{ color: C.green }}>{farmName || "ចម្ការទុរេន"}</div>
         <div className="text-sm font-semibold mt-0.5" style={{ color: C.ink }}>{title}</div>
-        {subtitle && <div className="text-[11px] mt-0.5" style={{ color: C.inkSoft }}>{subtitle}</div>}
+        {subtitle && <div className="text-[0.6875rem] mt-0.5" style={{ color: C.inkSoft }}>{subtitle}</div>}
       </div>
       <div className="text-right shrink-0">
-        <div className="text-[10.5px]" style={{ color: C.inkSoft }}>ចេញកាលបរិច្ឆេទ</div>
-        <div className="text-[11px] font-medium" style={{ color: C.ink }}>{fmtDate(todayISO())}</div>
-        {count && <div className="text-[10.5px] mt-1" style={{ color: C.inkSoft }}>{count}</div>}
+        <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>ចេញកាលបរិច្ឆេទ</div>
+        <div className="text-[0.6875rem] font-medium" style={{ color: C.ink }}>{fmtDate(todayISO())}</div>
+        {count && <div className="text-[0.65625rem] mt-1" style={{ color: C.inkSoft }}>{count}</div>}
       </div>
     </div>
   );
@@ -42,7 +42,7 @@ export function PrintHeader({
  * every report that needs sign-off (payroll, expenses, worker roster). */
 export function PrintFooter({ left = "អ្នករៀបចំ", right = "អ្នកអនុម័ត" }: { left?: string; right?: string } = {}) {
   return (
-    <div className="grid grid-cols-2 gap-8 mt-10 text-[11px]" style={{ color: C.inkSoft }}>
+    <div className="grid grid-cols-2 gap-8 mt-10 text-[0.6875rem]" style={{ color: C.inkSoft }}>
       <div>
         <div className="mb-10">{left}</div>
         <div style={{ borderTop: `1px solid ${C.line}`, paddingTop: 4 }}>ហត្ថលេខា និងឈ្មោះ</div>

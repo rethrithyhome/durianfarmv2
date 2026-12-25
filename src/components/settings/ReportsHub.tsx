@@ -40,7 +40,7 @@ export function ReportsHub({ role }: { role: Role }) {
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-sm font-semibold truncate" style={{ color: C.green }}>{e.label}</div>
-            <div className="text-[11px] truncate" style={{ color: C.inkSoft }}>{e.desc}</div>
+            <div className="text-[0.6875rem] truncate" style={{ color: C.inkSoft }}>{e.desc}</div>
           </div>
           <ChevronRight size={16} color={C.inkSoft} />
         </button>

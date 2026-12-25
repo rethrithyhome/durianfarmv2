@@ -90,7 +90,7 @@ export function WorkerForm({ initial, allowedPlots, exchangeRate, canSetWage, on
                   ថេរក្នុងមួយថ្ងៃ
                 </button>
               </div>
-              <div className="text-[10.5px] mt-1" style={{ color: C.inkSoft }}>
+              <div className="text-[0.65625rem] mt-1" style={{ color: C.inkSoft }}>
                 {dailyRateMode === "hourly"
                   ? "គិត៖ ម៉ោងធ្វើការ × អត្រា/ម៉ោង — ត្រូវកត់ត្រាម៉ោងរាល់ថ្ងៃ"
                   : "ឈ្នួលអាចខុសគ្នារាល់ថ្ងៃ — បញ្ចូលចំនួនទឹកប្រាក់ជាក់ស្តែងនៅកាតប្រាក់ឈ្នួល រាល់ថ្ងៃម្តង"}
@@ -123,7 +123,7 @@ export function WorkerForm({ initial, allowedPlots, exchangeRate, canSetWage, on
           {wageType === "monthly" && (
             <Field label="ថ្ងៃចូលធ្វើការ">
               <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={inputCls} style={inputStyle} />
-              <div className="text-[10.5px] mt-1" style={{ color: C.inkSoft }}>
+              <div className="text-[0.65625rem] mt-1" style={{ color: C.inkSoft }}>
                 បើចូលធ្វើការពាក់កណ្តាលខួប ប្រាក់ខែនឹងគណនាតាមសមាមាត្រថ្ងៃដែលបានធ្វើ
               </div>
             </Field>

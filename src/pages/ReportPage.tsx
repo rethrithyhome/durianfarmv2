@@ -67,26 +67,26 @@ export function ReportPage() {
       <div className="no-print sticky top-0 flex items-center justify-between px-4 lg:px-8 py-3" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
         <button onClick={() => navigate(-1)} className="shrink-0 whitespace-nowrap flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
         <div className="flex items-center gap-2 overflow-x-auto ml-2 [scrollbar-width:none]">
-          <button onClick={() => downloadCSV(`profit-${thisYear}.csv`, [["ខែ", "ចំណូល (៛)", "ចំណាយ (៛)", "ចំណេញ (៛)"], ...months.map((m) => [`${m.name} ${thisYear}`, Math.round(m.revenue), Math.round(m.expense), Math.round(m.profit)]), ["សរុប", Math.round(totalRevenue), Math.round(totalExpense), Math.round(totalRevenue - totalExpense)]])} className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV ចំណេញ</button>
-          <button onClick={() => downloadCSV(`customers-${thisYear}.csv`, [["អតិថិជន", "ប្រភេទ", "ចំនួនផ្លែ", "ចំណូល"], ...topCustomers.map((cu) => [cu.name, SALE_TYPES.find((t) => t.key === cu.type)?.label ?? "", cu.qty, cu.revenue])])} className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV អតិថិជន</button>
-          <button onClick={() => downloadCSV(`expenses-${thisYear}.csv`, [["កាលបរិច្ឆេទ", "ប្រភេទ", "ចំនួន (៛)", "ស្ថានភាព", "អ្នកលក់/ដេប៉ូ", "លេខវិក័យបត្រ", "កំណត់ចំណាំ"], ...yearExpenses.map((e) => [e.date, cats.label(e.category), Math.round(e.amountKhr), e.paid ? "បង់រួច" : "ជំពាក់", e.vendor ?? "", e.invoiceNo ?? "", e.note ?? ""])])} className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV ចំណាយ</button>
+          <button onClick={() => downloadCSV(`profit-${thisYear}.csv`, [["ខែ", "ចំណូល (៛)", "ចំណាយ (៛)", "ចំណេញ (៛)"], ...months.map((m) => [`${m.name} ${thisYear}`, Math.round(m.revenue), Math.round(m.expense), Math.round(m.profit)]), ["សរុប", Math.round(totalRevenue), Math.round(totalExpense), Math.round(totalRevenue - totalExpense)]])} className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV ចំណេញ</button>
+          <button onClick={() => downloadCSV(`customers-${thisYear}.csv`, [["អតិថិជន", "ប្រភេទ", "ចំនួនផ្លែ", "ចំណូល"], ...topCustomers.map((cu) => [cu.name, SALE_TYPES.find((t) => t.key === cu.type)?.label ?? "", cu.qty, cu.revenue])])} className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV អតិថិជន</button>
+          <button onClick={() => downloadCSV(`expenses-${thisYear}.csv`, [["កាលបរិច្ឆេទ", "ប្រភេទ", "ចំនួន (៛)", "ស្ថានភាព", "អ្នកលក់/ដេប៉ូ", "លេខវិក័យបត្រ", "កំណត់ចំណាំ"], ...yearExpenses.map((e) => [e.date, cats.label(e.category), Math.round(e.amountKhr), e.paid ? "បង់រួច" : "ជំពាក់", e.vendor ?? "", e.invoiceNo ?? "", e.note ?? ""])])} className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV ចំណាយ</button>
           <PdfButton filename={"farm-report"} />
           <PrintButton filename="farm-report" className="shrink-0 whitespace-nowrap flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" />
         </div>
       </div>
       <div className="print-area p-5 lg:p-8 max-w-2xl mx-auto">
         <h1 className="text-lg font-bold mb-1" style={{ color: C.green }}>{farmQ.data?.farmName} — របាយការណ៍ឆ្នាំ {thisYear}</h1>
-        <div className="text-[11px] mb-4" style={{ color: C.inkSoft }}>ចេញកាលបរិច្ឆេទ {fmtDate(new Date().toISOString())}</div>
+        <div className="text-[0.6875rem] mb-4" style={{ color: C.inkSoft }}>ចេញកាលបរិច្ឆេទ {fmtDate(new Date().toISOString())}</div>
 
         <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>សង្ខេបហិរញ្ញវត្ថុ</h2>
         <div className="grid grid-cols-3 gap-2 mb-4">
-          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: C.greenMid }}>{fmtCurrency(totalRevenue, "KHR")}</div><div className="text-[10px]" style={{ color: C.inkSoft }}>ចំណូល</div></div>
-          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: C.red }}>{fmtCurrency(totalExpense, "KHR")}</div><div className="text-[10px]" style={{ color: C.inkSoft }}>ចំណាយ</div></div>
-          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: totalRevenue - totalExpense >= 0 ? C.greenMid : C.red }}>{fmtCurrency(totalRevenue - totalExpense, "KHR")}</div><div className="text-[10px]" style={{ color: C.inkSoft }}>ចំណេញសុទ្ធ</div></div>
+          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: C.greenMid }}>{fmtCurrency(totalRevenue, "KHR")}</div><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ចំណូល</div></div>
+          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: C.red }}>{fmtCurrency(totalExpense, "KHR")}</div><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ចំណាយ</div></div>
+          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: totalRevenue - totalExpense >= 0 ? C.greenMid : C.red }}>{fmtCurrency(totalRevenue - totalExpense, "KHR")}</div><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ចំណេញសុទ្ធ</div></div>
         </div>
 
         <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>ចំណេញប្រចាំខែ ឆ្នាំ {thisYear}</h2>
-        <table className="w-full text-[11px] mb-1" style={{ borderCollapse: "collapse" }}>
+        <table className="w-full text-[0.6875rem] mb-1" style={{ borderCollapse: "collapse" }}>
           <thead><tr>{["ខែ", "ចំណូល", "ចំណាយ", "ចំណេញ"].map((h, i) => <th key={h} className={`p-1.5 ${i ? "text-right" : "text-left"}`} style={{ border: `1px solid ${C.line}`, background: C.bgAlt }}>{h}</th>)}</tr></thead>
           <tbody>
             {months.map((m) => (
@@ -105,16 +105,16 @@ export function ReportPage() {
             </tr>
           </tbody>
         </table>
-        <div className="text-[10px] mb-4" style={{ color: C.inkSoft }}>ចំណាយរួមទាំងប្រាក់ឈ្នួលដែលបានបង់រួច។ គិតតាមថ្ងៃខែនៃការលក់ និងចំណាយនីមួយៗ។</div>
+        <div className="text-[0.625rem] mb-4" style={{ color: C.inkSoft }}>ចំណាយរួមទាំងប្រាក់ឈ្នួលដែលបានបង់រួច។ គិតតាមថ្ងៃខែនៃការលក់ និងចំណាយនីមួយៗ។</div>
 
         <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>ដើមទុរេន ({trees.length})</h2>
-        <table className="w-full text-[11px] mb-4" style={{ borderCollapse: "collapse" }}>
+        <table className="w-full text-[0.6875rem] mb-4" style={{ borderCollapse: "collapse" }}>
           <thead><tr>{["សុខភាព", "ចំនួន"].map((h) => <th key={h} className="text-left p-1.5" style={{ border: `1px solid ${C.line}`, background: C.bgAlt }}>{h}</th>)}</tr></thead>
           <tbody>{healthCounts.map((h) => <tr key={h.key}><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{h.label}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{h.count}</td></tr>)}</tbody>
         </table>
 
         <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>ទិន្នផលឆ្នាំ {thisYear}</h2>
-        <table className="w-full text-[11px] mb-4" style={{ borderCollapse: "collapse" }}>
+        <table className="w-full text-[0.6875rem] mb-4" style={{ borderCollapse: "collapse" }}>
           <thead><tr>{["ប្រភេទ", "ចំនួនផ្លែ"].map((h) => <th key={h} className="text-left p-1.5" style={{ border: `1px solid ${C.line}`, background: C.bgAlt }}>{h}</th>)}</tr></thead>
           <tbody>
             {YIELD_EVENT_TYPES.map((y) => <tr key={y.key}><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{y.label}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{sums[y.key] || 0}</td></tr>)}
@@ -125,7 +125,7 @@ export function ReportPage() {
         {expenseByCat.length > 0 && (
           <>
             <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>ចំណាយតាមប្រភេទ</h2>
-            <table className="w-full text-[11px] mb-4" style={{ borderCollapse: "collapse" }}>
+            <table className="w-full text-[0.6875rem] mb-4" style={{ borderCollapse: "collapse" }}>
               <thead><tr>{["ប្រភេទ", "ចំនួន"].map((h) => <th key={h} className="text-left p-1.5" style={{ border: `1px solid ${C.line}`, background: C.bgAlt }}>{h}</th>)}</tr></thead>
               <tbody>{expenseByCat.map((c) => <tr key={c.key}><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{c.label}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{fmtCurrency(c.total, "KHR")}</td></tr>)}</tbody>
             </table>
@@ -133,7 +133,7 @@ export function ReportPage() {
         )}
 
         <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>ទីតាំងលក់ ({locations.length})</h2>
-        <table className="w-full text-[11px] mb-4" style={{ borderCollapse: "collapse" }}>
+        <table className="w-full text-[0.6875rem] mb-4" style={{ borderCollapse: "collapse" }}>
           <thead><tr>{["ទីតាំង", "ចំណូល"].map((h) => <th key={h} className="text-left p-1.5" style={{ border: `1px solid ${C.line}`, background: C.bgAlt }}>{h}</th>)}</tr></thead>
           <tbody>{locations.map((l) => <tr key={l.id}><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{l.name}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{fmtCurrency(yearSales.filter((s) => s.locationId === l.id).reduce((s, r) => s + r.totalRevenueKhr, 0), "KHR")}</td></tr>)}</tbody>
         </table>
@@ -141,7 +141,7 @@ export function ReportPage() {
         {topCustomers.length > 0 && (
           <>
             <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>អតិថិជនកំពូល ឆ្នាំ {thisYear}</h2>
-            <table className="w-full text-[11px]" style={{ borderCollapse: "collapse" }}>
+            <table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
               <thead><tr>{["អតិថិជន", "ប្រភេទ", "ចំនួនផ្លែ", "ចំណូល"].map((h) => <th key={h} className="text-left p-1.5" style={{ border: `1px solid ${C.line}`, background: C.bgAlt }}>{h}</th>)}</tr></thead>
               <tbody>{topCustomers.map((cu) => <tr key={cu.id}><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{cu.name}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{SALE_TYPES.find((t) => t.key === cu.type)?.label}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{cu.qty}</td><td className="p-1.5" style={{ border: `1px solid ${C.line}` }}>{fmtCurrency(cu.revenue, "KHR")}</td></tr>)}</tbody>
             </table>

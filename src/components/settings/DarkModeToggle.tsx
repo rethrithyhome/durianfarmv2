@@ -12,7 +12,7 @@ export function DarkModeToggle() {
         </div>
         <div>
           <div className="text-sm font-semibold" style={{ color: C.green }}>ពន្លឺងងឹត (Dark Mode)</div>
-          <div className="text-[11px]" style={{ color: C.inkSoft }}>សម្រាប់ពេលយប់ ឬពន្លឺខ្លាំង — កំណត់ចំពោះឧបករណ៍នេះប៉ុណ្ណោះ</div>
+          <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>សម្រាប់ពេលយប់ ឬពន្លឺខ្លាំង — កំណត់ចំពោះឧបករណ៍នេះប៉ុណ្ណោះ</div>
         </div>
       </div>
       <button

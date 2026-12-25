@@ -69,9 +69,9 @@ export function TreesPage({ role, scopedPlots }: { role: Role; scopedPlots: stri
       )}
 
       <div className="flex items-center gap-2 mb-3">
-        <div className="flex-1 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+        <div className="flex-1 min-w-0 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: C.card, border: `1px solid ${C.line}` }}>
           <Search size={15} color={C.inkSoft} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ស្វែងរកលេខដើម ចម្រៀក ឬពូជ..." className="flex-1 bg-transparent text-xs outline-none" style={{ color: C.ink }} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ស្វែងរកលេខដើម ចម្រៀក ឬពូជ..." className="flex-1 min-w-0 bg-transparent text-xs outline-none" style={{ color: C.ink }} />
         </div>
         <button onClick={() => setScanOpen(true)} className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: C.bgAlt, border: `1px solid ${C.line}` }} title="ស្កេន QR"><ScanLine size={16} color={C.green} /></button>
         {can(role, "addTree") && <button onClick={() => setAddOpen(true)} className="h-9 rounded-xl px-3 flex items-center justify-center gap-1 shrink-0 text-xs font-bold" style={{ background: C.green, color: C.onAccent }}><Plus size={16} strokeWidth={2.5} /> ដើមថ្មី</button>}
@@ -96,7 +96,7 @@ export function TreesPage({ role, scopedPlots }: { role: Role; scopedPlots: stri
               <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden" style={{ background: C.bgAlt }}>{t.photo ? <img src={t.photo} className="w-full h-full object-cover" alt="" /> : <DurianMark size={24} />}</div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold truncate" style={{ color: C.ink }}>{t.code}</div>
-                <div className="flex items-center gap-1.5 text-[11px] mt-0.5" style={{ color: C.inkSoft }}><MapPin size={11} /> {t.plot || "គ្មានចម្រៀក"} {t.variety ? `· ${t.variety}` : ""}</div>
+                <div className="flex items-center gap-1.5 text-[0.6875rem] mt-0.5" style={{ color: C.inkSoft }}><MapPin size={11} /> {t.plot || "គ្មានចម្រៀក"} {t.variety ? `· ${t.variety}` : ""}</div>
               </div>
               <Badge label={healthInfo(t.health).label} color={healthInfo(t.health).color} />
               <ChevronRight size={15} color={C.inkSoft} />

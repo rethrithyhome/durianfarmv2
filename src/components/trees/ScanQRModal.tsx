@@ -70,15 +70,15 @@ export function ScanQRModal({ trees, onClose, onFound }: Props) {
           <video ref={videoRef} playsInline muted autoPlay className="absolute inset-0 w-full h-full object-cover" />
           {/* Aiming frame */}
           <div className="absolute inset-[14%] rounded-2xl pointer-events-none" style={{ border: "3px solid rgba(255,255,255,0.9)", boxShadow: "0 0 0 9999px rgba(0,0,0,0.35)" }} />
-          <div className="absolute bottom-2 left-0 right-0 text-center text-[11px] font-medium" style={{ color: "#fff" }}>
+          <div className="absolute bottom-2 left-0 right-0 text-center text-[0.6875rem] font-medium" style={{ color: "#fff" }}>
             {ready ? "ដាក់កូដ QR ក្នុងប្រអប់ — នឹងស្កេនដោយស្វ័យប្រវត្តិ" : "កំពុងបើកកាមេរ៉ា..."}
           </div>
         </div>
       ) : (
-        <div className="rounded-xl px-3 py-2.5 text-[11px] mb-3" style={{ background: tint(C.goldDeep, 12), color: C.brown }}>{camError}</div>
+        <div className="rounded-xl px-3 py-2.5 text-[0.6875rem] mb-3" style={{ background: tint(C.goldDeep, 12), color: C.brown }}>{camError}</div>
       )}
 
-      {error && <div className="rounded-xl px-3 py-2.5 text-[11px] mb-3" style={{ background: tint(C.red, 10), color: C.red }}>{error}</div>}
+      {error && <div className="rounded-xl px-3 py-2.5 text-[0.6875rem] mb-3" style={{ background: tint(C.red, 10), color: C.red }}>{error}</div>}
 
       <label className="block w-full mb-4">
         <div className="w-full rounded-xl px-4 py-3 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer" style={camError ? { background: C.green, color: "#fff", opacity: busy ? 0.7 : 1 } : { background: C.bgAlt, color: C.green, border: `1px solid ${C.line}`, opacity: busy ? 0.7 : 1 }}>
@@ -87,14 +87,14 @@ export function ScanQRModal({ trees, onClose, onFound }: Props) {
         <input type="file" accept="image/*" className="hidden" onChange={handleFile} disabled={busy} />
       </label>
 
-      <div className="flex items-center gap-2 mb-4"><div className="flex-1 h-px" style={{ background: C.line }} /><span className="text-[10.5px]" style={{ color: C.inkSoft }}>ឬ</span><div className="flex-1 h-px" style={{ background: C.line }} /></div>
+      <div className="flex items-center gap-2 mb-4"><div className="flex-1 h-px" style={{ background: C.line }} /><span className="text-[0.65625rem]" style={{ color: C.inkSoft }}>ឬ</span><div className="flex-1 h-px" style={{ background: C.line }} /></div>
       <Field label="វាយបញ្ចូលលេខកូដដើមដោយដៃ">
         <div className="flex gap-2">
           <input value={manualCode} onChange={(e) => setManualCode(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") submitManual(); }} placeholder="ឧ. A-001" className={`${inputCls} flex-1`} style={inputStyle} />
           <button onClick={submitManual} className="rounded-xl px-4 text-xs font-semibold" style={{ background: C.bgAlt, color: C.green }}>ស្វែងរក</button>
         </div>
       </Field>
-      <div className="text-[10.5px] mt-1" style={{ color: C.inkSoft }}>
+      <div className="text-[0.65625rem] mt-1" style={{ color: C.inkSoft }}>
         គន្លឹះ៖ ក៏អាចស្កេនស្ទីគ័រលើដើមដោយកាមេរ៉ាធម្មតារបស់ទូរស័ព្ទបានដែរ — វានឹងបើកទំព័រដើមនោះដោយផ្ទាល់។
       </div>
     </SheetModal>

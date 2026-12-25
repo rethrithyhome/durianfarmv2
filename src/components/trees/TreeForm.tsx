@@ -61,7 +61,7 @@ export function TreeForm({ initial, allowedPlots, existingTrees, onClose, onSubm
           className={inputCls}
           style={inputStyle}
         />
-        {codeError && <div className="text-[11px] mt-1" style={{ color: C.red }}>{codeError}</div>}
+        {codeError && <div className="text-[0.6875rem] mt-1" style={{ color: C.red }}>{codeError}</div>}
       </Field>
       <Field label="ចម្រៀក/តំបន់">
         {allowedPlots && allowedPlots.length > 0 ? (
@@ -81,8 +81,8 @@ export function TreeForm({ initial, allowedPlots, existingTrees, onClose, onSubm
         {lat != null && lng != null ? (
           <div className="flex items-center gap-2.5 rounded-xl p-3" style={{ background: tint(C.greenMid, 10), border: `1px solid ${C.line}` }}>
             <Check size={16} color={C.greenMid} />
-            <div className="flex-1 text-[11px]" style={{ color: C.ink }}>ចាប់យករួច៖ {lat.toFixed(5)}, {lng.toFixed(5)}</div>
-            <button onClick={() => { setLat(null); setLng(null); }} className="text-[11px] font-semibold" style={{ color: C.red }}>លុប</button>
+            <div className="flex-1 text-[0.6875rem]" style={{ color: C.ink }}>ចាប់យករួច៖ {lat.toFixed(5)}, {lng.toFixed(5)}</div>
+            <button onClick={() => { setLat(null); setLng(null); }} className="text-[0.6875rem] font-semibold" style={{ color: C.red }}>លុប</button>
           </div>
         ) : (
           <button
@@ -98,7 +98,7 @@ export function TreeForm({ initial, allowedPlots, existingTrees, onClose, onSubm
             <MapPin size={15} /> {gpsBusy ? "កំពុងចាប់យកទីតាំង..." : "ចាប់យកទីតាំង GPS (ត្រូវឈរនៅជិតដើម)"}
           </button>
         )}
-        {gpsError && <div className="text-[11px] mt-1" style={{ color: C.red }}>{gpsError}</div>}
+        {gpsError && <div className="text-[0.6875rem] mt-1" style={{ color: C.red }}>{gpsError}</div>}
       </Field>
       <Field label="កំណត់ចំណាំ"><textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={inputCls} style={inputStyle} /></Field>
       <PrimaryButton full onClick={submit} disabled={busy}>{busy ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : "បន្ថែមដើមទុរេន"}</PrimaryButton>

@@ -85,9 +85,9 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
       )}
 
       <div className="flex items-center gap-2 mb-3">
-        <div className="flex-1 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+        <div className="flex-1 min-w-0 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: C.card, border: `1px solid ${C.line}` }}>
           <Search size={15} color={C.inkSoft} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ស្វែងរកកម្មករ..." className="flex-1 bg-transparent text-xs outline-none" style={{ color: C.ink }} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ស្វែងរកកម្មករ..." className="flex-1 min-w-0 bg-transparent text-xs outline-none" style={{ color: C.ink }} />
         </div>
         {can(role, "addWorker") && <button onClick={() => setModal({ mode: "add" })} className="h-9 rounded-xl px-3 flex items-center justify-center gap-1 shrink-0 text-xs font-bold" style={{ background: C.green, color: C.onAccent }}><Plus size={16} strokeWidth={2.5} /> កម្មករថ្មី</button>}
       </div>
@@ -124,10 +124,10 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                   {w.gender && <Badge label={GENDER_LABELS[w.gender]} color={genderColor(w.gender)} />}
                   {w.idDocUrl && <FileText size={12} color={C.inkSoft} />}
                 </div>
-                <div className="text-[11px]" style={{ color: C.inkSoft }}>{w.position || "—"}{w.plot ? ` · ${w.plot}` : ""}{w.specialty ? ` · ${w.specialty}` : ""}</div>
-                {w.startDate && <div className="text-[10.5px]" style={{ color: C.inkSoft }}>ចូលធ្វើការ {fmtDate(w.startDate)}</div>}
+                <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{w.position || "—"}{w.plot ? ` · ${w.plot}` : ""}{w.specialty ? ` · ${w.specialty}` : ""}</div>
+                {w.startDate && <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>ចូលធ្វើការ {fmtDate(w.startDate)}</div>}
                 {w.phone && (
-                  <div className="text-[10.5px] mt-0.5 flex items-center gap-1" style={{ color: C.greenMid }}>
+                  <div className="text-[0.65625rem] mt-0.5 flex items-center gap-1" style={{ color: C.greenMid }}>
                     <Phone size={10} /> {w.phone}
                   </div>
                 )}

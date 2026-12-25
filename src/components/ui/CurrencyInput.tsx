@@ -47,7 +47,7 @@ export function CurrencyInput({ label, amount, currency, exchangeRate, onAmountC
         </div>
       </div>
       {showConversion && currency === "USD" && numeric > 0 && (
-        <div className="text-[11px] mt-1.5 rounded-lg px-2 py-1 inline-block" style={{ background: tint(C.greenMid, 10), color: C.greenMid }}>
+        <div className="text-[0.6875rem] mt-1.5 rounded-lg px-2 py-1 inline-block" style={{ background: tint(C.greenMid, 10), color: C.greenMid }}>
           ≈ {fmtCurrency(khr, "KHR")} (អត្រា ៛{exchangeRate.toLocaleString()})
         </div>
       )}

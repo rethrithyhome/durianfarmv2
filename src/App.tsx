@@ -98,7 +98,7 @@ function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings[
                 <button key={it.key} onClick={() => go(it.key)} className="relative flex-1 flex flex-col items-center gap-0.5 py-1.5" style={{ background: activeItem ? "rgba(255,255,255,0.14)" : "transparent", borderRadius: R.base }}>
                   {activeItem && <span className="absolute -top-0.5 w-6 h-0.5 rounded-full" style={{ background: C.onGradient }} />}
                   <Icon size={17} color={activeItem ? C.onGradient : "rgba(255,255,255,0.9)"} />
-                  <span className="text-[9px] font-medium" style={{ color: activeItem ? "#fff" : "rgba(255,255,255,0.88)" }}>{it.label}</span>
+                  <span className="text-[0.5625rem] font-medium" style={{ color: activeItem ? "#fff" : "rgba(255,255,255,0.88)" }}>{it.label}</span>
                 </button>
               );
             })}
@@ -106,7 +106,7 @@ function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings[
               <button onClick={() => setMoreOpen(true)} className="relative flex-1 flex flex-col items-center gap-0.5 py-1.5" style={{ background: overflowActive ? "rgba(255,255,255,0.14)" : "transparent", borderRadius: R.base }}>
                 {overflowActive && <span className="absolute -top-0.5 w-6 h-0.5 rounded-full" style={{ background: C.onGradient }} />}
                 <MoreHorizontal size={17} color={overflowActive ? C.onGradient : "rgba(255,255,255,0.9)"} />
-                <span className="text-[9px] font-medium" style={{ color: overflowActive ? "#fff" : "rgba(255,255,255,0.88)" }}>បន្ថែម</span>
+                <span className="text-[0.5625rem] font-medium" style={{ color: overflowActive ? "#fff" : "rgba(255,255,255,0.88)" }}>បន្ថែម</span>
               </button>
             )}
           </div>
@@ -122,7 +122,7 @@ function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings[
               return (
                 <button key={it.key} onClick={() => go(it.key)} className="flex flex-col items-center gap-1.5 rounded-2xl p-3.5" style={{ background: active ? tint(C.green, 12) : C.bgAlt, border: `1.5px solid ${active ? C.green : "transparent"}` }}>
                   <Icon size={20} color={active ? C.green : C.ink} />
-                  <span className="text-[11px] font-medium text-center" style={{ color: active ? C.green : C.ink }}>{it.label}</span>
+                  <span className="text-[0.6875rem] font-medium text-center" style={{ color: active ? C.green : C.ink }}>{it.label}</span>
                 </button>
               );
             })}
@@ -141,8 +141,8 @@ function MobileHeader({ farm, role, profile, sync }: { farm: FarmSettings; role:
         <div className="flex items-center gap-2.5">
           {farm.logo ? <img src={farm.logo} alt="logo" className="w-[34px] h-[34px] rounded-full object-cover" style={{ border: `1px solid ${C.line}` }} /> : <DurianMark size={34} />}
           <div>
-            <div className="font-extrabold text-[15px] leading-tight" style={{ color: C.green }}>{farm.farmName}</div>
-            <div className="text-[11px] flex items-center gap-1.5" style={{ color: C.inkSoft }}>
+            <div className="font-extrabold text-[0.9375rem] leading-tight" style={{ color: C.green }}>{farm.farmName}</div>
+            <div className="text-[0.6875rem] flex items-center gap-1.5" style={{ color: C.inkSoft }}>
               {roleInfo(role).label} · {profile.name}
               <SyncStatus sync={sync} />
             </div>

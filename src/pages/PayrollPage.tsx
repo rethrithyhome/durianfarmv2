@@ -218,7 +218,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
           { key: "salary", label: "បើកប្រាក់ខែ", show: can(role, "payWages") },
           { key: "history", label: "ប្រវត្តិ", show: can(role, "payWages") },
         ] as const).filter((t) => t.show).map((t) => (
-          <button key={t.key} onClick={() => setSub(t.key)} className="flex-1 rounded-lg py-2 text-[11px] font-semibold whitespace-nowrap px-2"
+          <button key={t.key} onClick={() => setSub(t.key)} className="flex-1 rounded-lg py-2 text-[0.6875rem] font-semibold whitespace-nowrap px-2"
             style={{ background: sub === t.key ? C.card : "transparent", color: sub === t.key ? C.green : C.inkSoft }}>
             {t.label}
           </button>
@@ -228,7 +228,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
       {(sub === "hours" || sub === "daily" || sub === "salary") && (
         <div className="flex items-center gap-2 rounded-xl px-3 py-2 mb-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
           <Search size={15} color={C.inkSoft} />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ស្វែងរកឈ្មោះកម្មករ..." className="flex-1 bg-transparent text-xs outline-none" style={{ color: C.ink }} />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ស្វែងរកឈ្មោះកម្មករ..." className="flex-1 min-w-0 bg-transparent text-xs outline-none" style={{ color: C.ink }} />
         </div>
       )}
 
@@ -236,7 +236,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
       {sub === "hours" && (
         <>
           <div className="mb-3">
-            <div className="text-[11px] mb-1.5" style={{ color: C.inkSoft }}>កាលបរិច្ឆេទ</div>
+            <div className="text-[0.6875rem] mb-1.5" style={{ color: C.inkSoft }}>កាលបរិច្ឆេទ</div>
             <input type="date" value={logDate} onChange={(e) => setLogDate(e.target.value)} className={inputCls} style={inputStyle} />
           </div>
           <div className="flex justify-end mb-2"><SortMenu value={sort} options={[{ key: "name", label: "ឈ្មោះ", defaultDir: "asc" }, { key: "amount", label: "ម៉ោងខួបនេះ", defaultDir: "desc" }, { key: "gender", label: "ភេទ", defaultDir: "asc" }]} onChange={setSort} /></div>
@@ -269,7 +269,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                         <span className="truncate">{w.name}</span>
                         {w.gender && <Badge label={GENDER_LABELS[w.gender]} color={genderColor(w.gender)} />}
                       </div>
-                      <div className="text-[10.5px]" style={{ color: C.inkSoft }}>
+                      <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>
                         {can(role, "setWage") && w.dailyRateMode !== "daily" ? `${fmtCurrency(w.wageRate, w.wageCurrency)}/ម៉ោង · ` : ""}
                         {w.dailyRateMode === "daily" ? `ខួបនេះ ${fmtCurrency(amountInCycle(w), w.wageCurrency)}` : `ខួបនេះ ${hoursInCycle(w)} ម៉ោង`}
                         {locked && " · បើកប្រាក់រួច"}
@@ -290,7 +290,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                               className="w-28 rounded-xl px-2.5 py-2 text-sm text-center outline-none disabled:opacity-50"
                               style={{ ...inputStyle, background: boxBg }} placeholder="ចំនួនប្រាក់" />
                             {(isAbsent || isReceived) && !dirtyA ? (
-                              <div className="px-2.5 h-9 rounded-xl flex items-center justify-center shrink-0 text-[11px] font-semibold" style={{ background: isAbsent ? tint(C.red, 15) : tint(C.greenMid, 15), color: isAbsent ? C.red : C.greenMid }}>
+                              <div className="px-2.5 h-9 rounded-xl flex items-center justify-center shrink-0 text-[0.6875rem] font-semibold" style={{ background: isAbsent ? tint(C.red, 15) : tint(C.greenMid, 15), color: isAbsent ? C.red : C.greenMid }}>
                                 {isAbsent ? "អត់ធ្វើការ" : "ទទួលបាន"}
                               </div>
                             ) : (
@@ -328,14 +328,14 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
       {sub === "daily" && can(role, "payWages") && (
         <>
           <div className="rounded-2xl p-3 mb-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
-            <div className="text-[11px] mb-2" style={{ color: C.inkSoft }}>ជ្រើសចន្លោះថ្ងៃដែលចង់បើកប្រាក់ — បង្ហាញតែថ្ងៃដែលមិនទាន់បើក</div>
+            <div className="text-[0.6875rem] mb-2" style={{ color: C.inkSoft }}>ជ្រើសចន្លោះថ្ងៃដែលចង់បើកប្រាក់ — បង្ហាញតែថ្ងៃដែលមិនទាន់បើក</div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <div className="text-[10.5px] mb-1" style={{ color: C.inkSoft }}>ពីថ្ងៃ</div>
+                <div className="text-[0.65625rem] mb-1" style={{ color: C.inkSoft }}>ពីថ្ងៃ</div>
                 <input type="date" value={rangeStart} onChange={(e) => { setRangeStart(e.target.value); setSelected({}); }} className={inputCls} style={inputStyle} />
               </div>
               <div>
-                <div className="text-[10.5px] mb-1" style={{ color: C.inkSoft }}>ដល់ថ្ងៃ</div>
+                <div className="text-[0.65625rem] mb-1" style={{ color: C.inkSoft }}>ដល់ថ្ងៃ</div>
                 <input type="date" value={rangeEnd} onChange={(e) => { setRangeEnd(e.target.value); setSelected({}); }} className={inputCls} style={inputStyle} />
               </div>
             </div>
@@ -354,11 +354,11 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                     const all = hourlyRows.every((r) => selected[r.worker.id]);
                     setSelected(all ? {} : Object.fromEntries(hourlyRows.map((r) => [r.worker.id, true])));
                   }}
-                  className="text-[11px] font-semibold" style={{ color: C.greenMid }}
+                  className="text-[0.6875rem] font-semibold" style={{ color: C.greenMid }}
                 >
                   {hourlyRows.every((r) => selected[r.worker.id]) ? "ដកការជ្រើសទាំងអស់" : "ជ្រើសទាំងអស់"}
                 </button>
-                <div className="text-[11px]" style={{ color: C.inkSoft }}>ជ្រើស {selectedRows.length}/{hourlyRows.length} នាក់</div>
+                <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ជ្រើស {selectedRows.length}/{hourlyRows.length} នាក់</div>
               </div>
 
               <div className="space-y-2 mb-3">
@@ -380,13 +380,13 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                           <span className="truncate">{r.worker.name}</span>
                           {r.worker.gender && <Badge label={GENDER_LABELS[r.worker.gender]} color={genderColor(r.worker.gender)} />}
                         </div>
-                        <div className="text-[10.5px]" style={{ color: C.inkSoft }}>
+                        <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>
                           {r.byDay ? `${r.days} ថ្ងៃ · ចំនួនប្រែប្រួលតាមថ្ងៃ` : `${r.unpaid.length} ថ្ងៃ · ${r.hours} ម៉ោង × ${fmtCurrency(r.worker.wageRate, r.worker.wageCurrency)}/ម៉ោង`}
                         </div>
                       </div>
                       <div className="text-right shrink-0">
                         <div className="text-sm font-bold" style={{ color: C.green }}>{fmtCurrency(r.amount, r.worker.wageCurrency)}</div>
-                        {r.worker.wageCurrency === "USD" && <div className="text-[10px]" style={{ color: C.inkSoft }}>≈ {fmtCurrency(r.amountKhr, "KHR")}</div>}
+                        {r.worker.wageCurrency === "USD" && <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>≈ {fmtCurrency(r.amountKhr, "KHR")}</div>}
                       </div>
                     </button>
                   );
@@ -395,7 +395,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
 
               <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-4 rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}`, boxShadow: "var(--shadow-float)" }}>
                 <div className="flex items-center justify-between mb-2">
-                  <div className="text-[11px]" style={{ color: C.inkSoft }}>សរុបត្រូវបង់</div>
+                  <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>សរុបត្រូវបង់</div>
                   <div className="text-base font-bold" style={{ color: C.green }}>{fmtCurrency(batchTotalKhr, "KHR")}</div>
                 </div>
                 <PrimaryButton full onClick={() => setConfirmBatch(true)} disabled={selectedRows.length === 0}>
@@ -414,7 +414,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
             <button onClick={() => setCycle(shiftCycle(cycle, farm.payrollCycleStartDay, -1))} className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: C.bgAlt }}><ChevronLeft size={15} color={C.ink} /></button>
             <div className="text-center">
               <div className="text-xs font-semibold" style={{ color: C.green }}>{cycle.label}</div>
-              <div className="text-[10px]" style={{ color: C.inkSoft }}>ខួបប្រាក់ខែ</div>
+              <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ខួបប្រាក់ខែ</div>
             </div>
             <button onClick={() => setCycle(shiftCycle(cycle, farm.payrollCycleStartDay, 1))} className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: C.bgAlt }}><ChevronRight size={15} color={C.ink} /></button>
           </div>
@@ -440,18 +440,18 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                         <span className="truncate">{w.name}</span>
                         {w.gender && <Badge label={GENDER_LABELS[w.gender]} color={genderColor(w.gender)} />}
                       </div>
-                      <div className="text-[10.5px]" style={{ color: C.inkSoft }}>
+                      <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>
                         {fmtCurrency(w.wageRate, w.wageCurrency)}/ខែ{frac < 1 ? ` · ${Math.round(frac * 100)}% នៃខួប` : ""}
                       </div>
                     </div>
                     <div className="text-right shrink-0">
                       <div className="text-sm font-bold" style={{ color: paid ? C.inkSoft : C.green }}>{fmtCurrency(amount, w.wageCurrency)}</div>
-                      {w.wageCurrency === "USD" && <div className="text-[10px]" style={{ color: C.inkSoft }}>≈ {fmtCurrency(toKhr(amount, "USD", farm.exchangeRate), "KHR")}</div>}
+                      {w.wageCurrency === "USD" && <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>≈ {fmtCurrency(toKhr(amount, "USD", farm.exchangeRate), "KHR")}</div>}
                     </div>
                     {paid ? (
-                      <div className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold shrink-0" style={{ background: tint(C.greenMid, 12), color: C.greenMid }}><Check size={11} /> បង់រួច</div>
+                      <div className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.625rem] font-semibold shrink-0" style={{ background: tint(C.paid, 14), color: C.paid }}><Check size={11} /> បង់រួច</div>
                     ) : (
-                      <button onClick={() => setConfirmSalary({ worker: w, amount })} disabled={amount <= 0} className="rounded-xl px-3 py-1.5 text-[11px] font-semibold shrink-0 disabled:opacity-40" style={{ background: C.green, color: C.onAccent }}>បង់ប្រាក់</button>
+                      <button onClick={() => setConfirmSalary({ worker: w, amount })} disabled={amount <= 0} className="rounded-xl px-3 py-1.5 text-[0.6875rem] font-semibold shrink-0 disabled:opacity-40" style={{ background: C.green, color: C.onAccent }}>បង់ប្រាក់</button>
                     )}
                   </div>
                 );
@@ -488,7 +488,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                         {w?.name ?? "—"}
                         <Badge label={p.wageType === "monthly" ? "ប្រាក់ខែ" : "ប្រាក់ថ្ងៃ"} color={p.wageType === "monthly" ? C.greenMid : C.blue} />
                       </div>
-                      <div className="text-[10.5px]" style={{ color: C.inkSoft }}>
+                      <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>
                         {fmtDate(p.cycleStart)} – {fmtDate(p.cycleEnd)}
                         {p.hoursPaid ? ` · ${p.hoursPaid} ${w?.dailyRateMode === "daily" ? "ថ្ងៃ" : "ម៉ោង"}` : ""} · បង់ថ្ងៃ {fmtDate(p.paidDate)}
                       </div>
@@ -508,7 +508,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
       {/* ---------------- CONFIRMATIONS ---------------- */}
       {confirmBatch && (
         <SheetModal title="បញ្ជាក់ការបើកប្រាក់" onClose={() => setConfirmBatch(false)}>
-          <div className="text-[11px] mb-3" style={{ color: C.inkSoft }}>
+          <div className="text-[0.6875rem] mb-3" style={{ color: C.inkSoft }}>
             ចន្លោះថ្ងៃ {fmtDate(rangeStart)} – {fmtDate(rangeEnd)} · {selectedRows.length} នាក់
           </div>
           <div className="rounded-xl overflow-hidden mb-4" style={{ border: `1px solid ${C.line}` }}>
@@ -523,7 +523,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
               <b className="text-sm" style={{ color: C.green }}>{fmtCurrency(batchTotalKhr, "KHR")}</b>
             </div>
           </div>
-          <div className="text-[11px] mb-4" style={{ color: C.inkSoft }}>ថ្ងៃធ្វើការទាំងនេះនឹងសម្គាល់ថាបើករួច ហើយកត់ត្រាជាចំណាយដោយស្វ័យប្រវត្តិ</div>
+          <div className="text-[0.6875rem] mb-4" style={{ color: C.inkSoft }}>ថ្ងៃធ្វើការទាំងនេះនឹងសម្គាល់ថាបើករួច ហើយកត់ត្រាជាចំណាយដោយស្វ័យប្រវត្តិ</div>
           <div className="flex gap-2">
             <button onClick={() => setConfirmBatch(false)} className="flex-1 rounded-xl py-2.5 text-sm font-semibold" style={{ background: C.bgAlt, color: C.ink }}>បោះបង់</button>
             <PrimaryButton full onClick={settleBatch} disabled={busy}>{busy ? "កំពុងកត់ត្រា..." : "បញ្ជាក់បង់ប្រាក់"}</PrimaryButton>
@@ -534,11 +534,11 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
       {confirmSalary && (
         <SheetModal title="បញ្ជាក់ការបង់ប្រាក់ខែ" onClose={() => setConfirmSalary(null)}>
           <div className="text-sm mb-1" style={{ color: C.ink }}>{confirmSalary.worker.name}</div>
-          <div className="text-[11px] mb-4" style={{ color: C.inkSoft }}>ខួប {cycle.label}</div>
+          <div className="text-[0.6875rem] mb-4" style={{ color: C.inkSoft }}>ខួប {cycle.label}</div>
           <div className="rounded-xl p-4 text-center mb-4" style={{ background: C.bgAlt }}>
             <div className="text-2xl font-bold" style={{ color: C.green }}>{fmtCurrency(confirmSalary.amount, confirmSalary.worker.wageCurrency)}</div>
             {confirmSalary.worker.wageCurrency === "USD" && (
-              <div className="text-[11px] mt-1" style={{ color: C.inkSoft }}>≈ {fmtCurrency(toKhr(confirmSalary.amount, "USD", farm.exchangeRate), "KHR")}</div>
+              <div className="text-[0.6875rem] mt-1" style={{ color: C.inkSoft }}>≈ {fmtCurrency(toKhr(confirmSalary.amount, "USD", farm.exchangeRate), "KHR")}</div>
             )}
           </div>
           <div className="flex gap-2">

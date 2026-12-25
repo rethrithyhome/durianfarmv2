@@ -10,7 +10,7 @@ const DISMISS_KEY = "durian-install-dismissed";
 function IOSSteps() {
   const step = (n: number, body: React.ReactNode) => (
     <div className="flex items-start gap-3">
-      <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold" style={{ background: C.green, color: C.onAccent }}>{n}</div>
+      <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[0.6875rem] font-bold" style={{ background: C.green, color: C.onAccent }}>{n}</div>
       <div className="text-xs pt-0.5" style={{ color: C.ink }}>{body}</div>
     </div>
   );
@@ -52,7 +52,7 @@ export function InstallAppCard({ dismissible = false }: { dismissible?: boolean 
         <img src="/apple-touch-icon.png" alt="" className="w-12 h-12 rounded-xl shrink-0" style={{ boxShadow: "0 2px 6px rgba(0,0,0,0.15)" }} />
         <div className="flex-1 min-w-0 pr-4">
           <div className="text-sm font-bold" style={{ color: C.green }}>ដំឡើងជា App លើទូរស័ព្ទ</div>
-          <div className="text-[11px]" style={{ color: C.inkSoft }}>បើកលឿន ពេញអេក្រង់ ប្រើបានពេលគ្មានអ៊ីនធឺណិត</div>
+          <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>បើកលឿន ពេញអេក្រង់ ប្រើបានពេលគ្មានអ៊ីនធឺណិត</div>
         </div>
       </div>
       {kind === "prompt" && (
@@ -62,7 +62,7 @@ export function InstallAppCard({ dismissible = false }: { dismissible?: boolean 
         <div className="mt-3"><PrimaryButton full onClick={() => setShowIOS(true)}><Smartphone size={15} /> របៀបដំឡើងលើ iPhone</PrimaryButton></div>
       )}
       {kind === null && (
-        <div className="text-[11px] mt-3" style={{ color: C.inkSoft }}>
+        <div className="text-[0.6875rem] mt-3" style={{ color: C.inkSoft }}>
           បើកតាម <b>Chrome</b> (Android) ឬ <b>Safari</b> (iPhone) លើទូរស័ព្ទ រួចចុចម៉ឺនុយ ⋮ → <b>Install app / Add to Home screen</b>
         </div>
       )}

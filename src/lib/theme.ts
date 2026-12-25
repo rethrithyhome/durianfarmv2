@@ -161,6 +161,12 @@ export const THEMES: Record<string, ThemeDef> = {
   },
 };
 
+/** Paid / owed colours, shared by all themes. */
+const STATUS = {
+  light: { paid: "#0B7A3B", owed: "#C62814" },
+  dark: { paid: "#5FE08F", owed: "#FF9C85" },
+};
+
 export const DEFAULT_THEME = "durian";
 
 const loadedFonts = new Set<string>();
@@ -182,6 +188,11 @@ export function applyThemeVars(themeKey: string, dark = false) {
   (Object.keys(palette) as (keyof ThemeColors)[]).forEach((k) => {
     root.style.setProperty(`--c-${k}`, palette[k]);
   });
+  const status = dark ? STATUS.dark : STATUS.light;
+  root.style.setProperty("--c-paid", status.paid);
+  root.style.setProperty("--c-owed", status.owed);
+  root.style.setProperty("--light-paid", STATUS.light.paid);
+  root.style.setProperty("--light-owed", STATUS.light.owed);
   root.style.setProperty("--c-onAccent", dark ? palette.bg : "#FFFFFF");
   ensureFont(t.fontUrl);
   root.style.setProperty("--font-app", t.font);

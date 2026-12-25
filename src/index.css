@@ -2,6 +2,9 @@
 @import "leaflet/dist/leaflet.css";
 @import "tailwindcss";
 
+/* Spacing in px, text in rem: see lib/textSize.ts. */
+@theme { --spacing: 4px; }
+
 :root {
   --font-app: 'Kantumruy Pro', sans-serif;
   --font-heading-weight: 800;
@@ -30,6 +33,7 @@ input:focus, select:focus, textarea:focus {
 .skeleton-pulse { animation: skeletonPulse 1.3s ease-in-out infinite; }
 
 @media print {
+  html { font-size: 16px !important; } /* reports ignore the text-size setting */
   .no-print { display: none !important; }
   /* Report pages are full-screen scroll panes (position: fixed with
      overflow), which a browser prints as a single clipped page. When a
@@ -60,15 +64,15 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 
 /* PDF export (lib/pdf.ts): the on-screen report text (10–11px) comes out
    tiny on an A4 page, so enlarge it while the PDF is being made. */
-.pdf-export .text-\[10px\],
-.pdf-export .text-\[10\.5px\],
-.pdf-export .text-\[11px\],
-.pdf-export .text-\[11\.5px\],
+.pdf-export .text-\[0\.625rem\],
+.pdf-export .text-\[0\.65625rem\],
+.pdf-export .text-\[0\.6875rem\],
+.pdf-export .text-\[0\.71875rem\],
 .pdf-export .text-xs { font-size: 15px !important; line-height: 1.45 !important; }
 .pdf-export .text-sm { font-size: 17px !important; }
 .pdf-export td, .pdf-export th { padding-top: 6px !important; padding-bottom: 6px !important; }
 
 /* Paper is white, so exported and printed reports always use the theme's
    light palette, even when the app is in dark mode. */
-.pdf-export { --c-bg: var(--light-bg); --c-bgAlt: var(--light-bgAlt); --c-card: var(--light-card); --c-ink: var(--light-ink); --c-inkSoft: var(--light-inkSoft); --c-green: var(--light-green); --c-greenMid: var(--light-greenMid); --c-gold: var(--light-gold); --c-goldDeep: var(--light-goldDeep); --c-brown: var(--light-brown); --c-red: var(--light-red); --c-blue: var(--light-blue); --c-line: var(--light-line); --c-onAccent: #fff; color: var(--light-ink); }
-@media print { .print-area { --c-bg: var(--light-bg); --c-bgAlt: var(--light-bgAlt); --c-card: var(--light-card); --c-ink: var(--light-ink); --c-inkSoft: var(--light-inkSoft); --c-green: var(--light-green); --c-greenMid: var(--light-greenMid); --c-gold: var(--light-gold); --c-goldDeep: var(--light-goldDeep); --c-brown: var(--light-brown); --c-red: var(--light-red); --c-blue: var(--light-blue); --c-line: var(--light-line); --c-onAccent: #fff; color: var(--light-ink); } }
+.pdf-export { --c-bg: var(--light-bg); --c-bgAlt: var(--light-bgAlt); --c-card: var(--light-card); --c-ink: var(--light-ink); --c-inkSoft: var(--light-inkSoft); --c-green: var(--light-green); --c-greenMid: var(--light-greenMid); --c-gold: var(--light-gold); --c-goldDeep: var(--light-goldDeep); --c-brown: var(--light-brown); --c-red: var(--light-red); --c-blue: var(--light-blue); --c-line: var(--light-line); --c-paid: var(--light-paid); --c-owed: var(--light-owed); --c-onAccent: #fff; color: var(--light-ink); }
+@media print { .print-area { --c-bg: var(--light-bg); --c-bgAlt: var(--light-bgAlt); --c-card: var(--light-card); --c-ink: var(--light-ink); --c-inkSoft: var(--light-inkSoft); --c-green: var(--light-green); --c-greenMid: var(--light-greenMid); --c-gold: var(--light-gold); --c-goldDeep: var(--light-goldDeep); --c-brown: var(--light-brown); --c-red: var(--light-red); --c-blue: var(--light-blue); --c-line: var(--light-line); --c-paid: var(--light-paid); --c-owed: var(--light-owed); --c-onAccent: #fff; color: var(--light-ink); } }

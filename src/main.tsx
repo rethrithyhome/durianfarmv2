@@ -9,6 +9,7 @@ import { DarkModeProvider } from "@/contexts/DarkModeContext";
 import { ConfirmProvider } from "@/components/ui/ConfirmDialog";
 import { ToastProvider } from "@/components/ui/Toast";
 import { applyThemeVars, DEFAULT_THEME } from "@/lib/theme";
+import { applyTextSize, getTextSize } from "@/lib/textSize";
 import "@/lib/install"; // catch the install prompt before React mounts
 
 // Apply a default theme's CSS variables immediately, before the first
@@ -19,6 +20,7 @@ import "@/lib/install"; // catch the install prompt before React mounts
 const storedDark = localStorage.getItem("durian-dark-mode");
 const initialDark = storedDark !== null ? storedDark === "1" : (window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false);
 applyThemeVars(DEFAULT_THEME, initialDark);
+applyTextSize(getTextSize());
 
 const queryClient = new QueryClient({
   defaultOptions: {

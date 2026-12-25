@@ -100,7 +100,7 @@ export function ExpenseReportPage() {
         <div className="flex items-center justify-between mb-3">
           <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
           <div className="flex items-center gap-2">
-            <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
+            <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
             <PdfButton filename={`expenses-${start}_${end}`} dated={false} />
             <PrintButton filename="expenses-report" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" />
           </div>
@@ -109,17 +109,17 @@ export function ExpenseReportPage() {
           {presets.map((p) => {
             const on = p.start === start && p.end === end;
             return (
-              <button key={p.label} onClick={() => { setStart(p.start); setEnd(p.end); }} className="rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: on ? C.green : C.bgAlt, color: on ? C.onAccent : C.ink }}>{p.label}</button>
+              <button key={p.label} onClick={() => { setStart(p.start); setEnd(p.end); }} className="rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: on ? C.green : C.bgAlt, color: on ? C.onAccent : C.ink }}>{p.label}</button>
             );
           })}
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="min-w-0">
-            <div className="text-[10.5px] mb-1" style={{ color: C.inkSoft }}>ពីថ្ងៃ</div>
+            <div className="text-[0.65625rem] mb-1" style={{ color: C.inkSoft }}>ពីថ្ងៃ</div>
             <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={inputCls} style={inputStyle} />
           </div>
           <div className="min-w-0">
-            <div className="text-[10.5px] mb-1" style={{ color: C.inkSoft }}>ដល់ថ្ងៃ</div>
+            <div className="text-[0.65625rem] mb-1" style={{ color: C.inkSoft }}>ដល់ថ្ងៃ</div>
             <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className={inputCls} style={inputStyle} />
           </div>
         </div>
@@ -128,7 +128,7 @@ export function ExpenseReportPage() {
             <option value="">អ្នកលក់/ដេប៉ូ ទាំងអស់</option>
             {vendors.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
-          <button onClick={() => setOnlyUnpaid((x) => !x)} className="rounded-xl px-3 text-xs font-semibold" style={{ background: onlyUnpaid ? C.goldDeep : C.bgAlt, color: onlyUnpaid ? C.onAccent : C.ink, border: `1px solid ${C.line}` }}>
+          <button onClick={() => setOnlyUnpaid((x) => !x)} className="rounded-xl px-3 text-xs font-semibold" style={{ background: onlyUnpaid ? C.owed : C.bgAlt, color: onlyUnpaid ? C.onAccent : C.ink, border: `1px solid ${C.line}` }}>
             {onlyUnpaid ? "✓ តែជំពាក់" : "តែជំពាក់"}
           </button>
         </div>
@@ -138,15 +138,15 @@ export function ExpenseReportPage() {
         <PrintHeader farmName={farm?.farmName} farmLogo={farm?.logo} title={selectedVendor ? `តារាងចំណាយ · ${selectedVendor.name}` : "តារាងចំណាយ"} subtitle={`${fmtDate(start)} – ${fmtDate(end)}${onlyUnpaid ? " · តែជំពាក់" : ""}`} />
 
         <div className="grid grid-cols-2 gap-2 mb-4">
-          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: C.red }}>{fmtTotals(total)}</div><div className="text-[10px]" style={{ color: C.inkSoft }}>ចំណាយសរុប</div></div>
-          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: C.goldDeep }}>{fmtTotals(totalUnpaid)}</div><div className="text-[10px]" style={{ color: C.inkSoft }}>នៅជំពាក់</div></div>
+          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: C.ink }}>{fmtTotals(total)}</div><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ចំណាយសរុប</div></div>
+          <div className="rounded-xl p-2.5 text-center" style={{ border: `1px solid ${C.line}` }}><div className="text-sm font-bold" style={{ color: C.owed }}>{fmtTotals(totalUnpaid)}</div><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>នៅជំពាក់</div></div>
         </div>
 
         {rows.length === 0 ? (
           <div className="text-xs" style={{ color: C.inkSoft }}>គ្មានទិន្នន័យក្នុងចន្លោះថ្ងៃនេះទេ</div>
         ) : (
           <>
-            <table className="w-full text-[11px] mb-5" style={{ borderCollapse: "collapse" }}>
+            <table className="w-full text-[0.6875rem] mb-5" style={{ borderCollapse: "collapse" }}>
               <thead><tr>{["ថ្ងៃ", "ប្រភេទ", "ចំនួនទឹកប្រាក់", "ស្ថានភាព", "អ្នកលក់/ដេប៉ូ", "វិក័យបត្រ"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
               <tbody>
                 {rows.map((e) => (
@@ -154,7 +154,7 @@ export function ExpenseReportPage() {
                     <td className="p-1.5" style={td}>{fmtDate(e.date)}</td>
                     <td className="p-1.5" style={td}>{cats.label(e.category)}</td>
                     <td className="p-1.5" style={td}>{fmtCurrency(e.amount, e.currency)}</td>
-                    <td className="p-1.5" style={td}>{e.paid ? "បង់រួច" : "ជំពាក់"}</td>
+                    <td className="p-1.5" style={{ ...td, fontWeight: 700, color: e.paid ? C.paid : C.owed }}>{e.paid ? "បង់រួច" : "ជំពាក់"}</td>
                     <td className="p-1.5" style={td}>{vendorName(e.vendorId, e.vendor)}</td>
                     <td className="p-1.5" style={td}>{e.invoiceNo ?? ""}</td>
                   </tr>
@@ -167,7 +167,7 @@ export function ExpenseReportPage() {
             </table>
 
             <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>សង្ខេបតាមប្រភេទ</h2>
-            <table className="w-full text-[11px]" style={{ borderCollapse: "collapse" }}>
+            <table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
               <thead><tr>{["ប្រភេទ", "សរុប"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
               <tbody>
                 {byCategory.map((c) => (
@@ -182,14 +182,14 @@ export function ExpenseReportPage() {
             {!selectedVendor && byVendor.length > 0 && (
               <>
                 <h2 className="text-sm font-bold mb-2 mt-5" style={{ color: C.green }}>សង្ខេបតាមអ្នកលក់/ដេប៉ូ</h2>
-                <table className="w-full text-[11px]" style={{ borderCollapse: "collapse" }}>
+                <table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
                   <thead><tr>{["អ្នកលក់/ដេប៉ូ", "សរុប", "នៅជំពាក់"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
                   <tbody>
                     {byVendor.map((v) => (
                       <tr key={v.name}>
                         <td className="p-1.5" style={td}>{v.name}</td>
                         <td className="p-1.5" style={td}>{fmtTotals(v.total)}</td>
-                        <td className="p-1.5" style={{ ...td, color: v.unpaidKhr ? C.goldDeep : undefined }}>{fmtTotals(v.unpaid)}</td>
+                        <td className="p-1.5" style={{ ...td, color: v.unpaidKhr ? C.owed : undefined }}>{fmtTotals(v.unpaid)}</td>
                       </tr>
                     ))}
                   </tbody>

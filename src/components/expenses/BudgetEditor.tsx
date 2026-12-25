@@ -52,7 +52,7 @@ export function BudgetEditor({ expenses, onClose }: { expenses: Expense[]; onClo
 
   return (
     <SheetModal title="ថវិកាប្រចាំខែ" onClose={onClose}>
-      <div className="rounded-xl p-3 mb-3 text-[11px]" style={{ background: C.bgAlt, color: C.inkSoft }}>
+      <div className="rounded-xl p-3 mb-3 text-[0.6875rem]" style={{ background: C.bgAlt, color: C.inkSoft }}>
         កំណត់ចំនួនអតិបរមា (៛) ដែលចង់ចំណាយក្នុងមួយខែ សម្រាប់ប្រភេទនីមួយៗ។ ទុកចន្លោះទំនេរ = គ្មានថវិកា។
         លេខតូចៗខាងក្រោមជា <b>មធ្យមភាគ ៣ ខែមុន</b> ដើម្បីជាគំនិត។
       </div>
@@ -63,7 +63,7 @@ export function BudgetEditor({ expenses, onClose }: { expenses: Expense[]; onClo
             <div key={r.key} className="flex items-center gap-2">
               <div className="flex-1 min-w-0">
                 <div className="text-xs font-semibold truncate" style={{ color: C.ink }}>{r.name}</div>
-                <div className="text-[10px]" style={{ color: C.inkSoft }}>
+                <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>
                   {a > 0 ? <>មធ្យម {fmtCurrency(Math.round(a), "KHR")}/ខែ <button type="button" onClick={() => setDraft({ ...draft, [r.key]: String(Math.ceil(a / 10000) * 10000) })} className="font-semibold" style={{ color: C.greenMid }}>· ប្រើ</button></> : "មិនទាន់មានចំណាយ ៣ ខែមុន"}
                 </div>
               </div>
@@ -84,7 +84,7 @@ export function BudgetEditor({ expenses, onClose }: { expenses: Expense[]; onClo
       <div className="flex justify-between text-xs font-bold mb-4 pt-2" style={{ borderTop: `1px solid ${C.line}`, color: C.green }}>
         <span>ថវិកាសរុបក្នុងមួយខែ</span><span>{fmtCurrency(total, "KHR")}</span>
       </div>
-      {error && <div className="text-[11px] mb-3" style={{ color: C.red }}>{error}</div>}
+      {error && <div className="text-[0.6875rem] mb-3" style={{ color: C.red }}>{error}</div>}
       <PrimaryButton full onClick={submit} disabled={save.isPending}>{save.isPending ? "កំពុងរក្សាទុក..." : "រក្សាទុកថវិកា"}</PrimaryButton>
     </SheetModal>
   );

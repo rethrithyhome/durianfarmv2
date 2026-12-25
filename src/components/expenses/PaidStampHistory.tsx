@@ -77,7 +77,7 @@ export function PaidStampHistory({ canDelete, initialVendor = "" }: { canDelete:
           {months.map((m) => <option key={m} value={m}>{fmtDate(m + "-01").replace(/^\S+\s/, "")}</option>)}
         </select>
       </div>
-      <div className="text-[11px] mb-2" style={{ color: C.inkSoft }}>
+      <div className="text-[0.6875rem] mb-2" style={{ color: C.inkSoft }}>
         {khmerDigits(String(list.length))} លើក · {khmerDigits(String(photoCount))} រូប
       </div>
 
@@ -99,10 +99,10 @@ export function PaidStampHistory({ canDelete, initialVendor = "" }: { canDelete:
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold truncate flex items-center gap-1" style={{ color: C.ink }}><Store size={13} color={C.greenMid} /> {vendorLabel(s, names)}</div>
-                <div className="text-[11px] truncate" style={{ color: C.inkSoft }}>
+                <div className="text-[0.6875rem] truncate" style={{ color: C.inkSoft }}>
                   {fmtDate(s.stampDate)} · {khmerDigits(String(s.photos.length))} រូប{s.invoiceNo ? ` · #${s.invoiceNo}` : ""}
                 </div>
-                {s.note && <div className="text-[11px] truncate" style={{ color: C.inkSoft }}>{s.note}</div>}
+                {s.note && <div className="text-[0.6875rem] truncate" style={{ color: C.inkSoft }}>{s.note}</div>}
               </div>
               <ChevronRight size={16} color={C.inkSoft} />
             </button>
@@ -146,7 +146,7 @@ function StampDetail({ stamp, vendorName, canDelete, onClose }: { stamp: PaidSta
 
   return (
     <SheetModal title={vendorName} onClose={onClose}>
-      <div className="text-[11px] mb-2 flex flex-wrap gap-x-3 gap-y-0.5" style={{ color: C.inkSoft }}>
+      <div className="text-[0.6875rem] mb-2 flex flex-wrap gap-x-3 gap-y-0.5" style={{ color: C.inkSoft }}>
         <span>ថ្ងៃបោះត្រា៖ <b style={{ color: C.ink }}>{fmtDate(stamp.stampDate)}</b></span>
         {stamp.invoiceNo && <span className="inline-flex items-center gap-0.5"><FileText size={11} /> #{stamp.invoiceNo}</span>}
         <span>រក្សាទុក៖ {fmtDate(stamp.createdAt.slice(0, 10))}</span>
@@ -161,7 +161,7 @@ function StampDetail({ stamp, vendorName, canDelete, onClose }: { stamp: PaidSta
           <>
             <button aria-label="មុន" disabled={idx === 0} onClick={() => setIdx(idx - 1)} className="absolute left-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center disabled:opacity-30" style={{ background: "rgba(0,0,0,0.5)" }}><ChevronLeft size={18} color="#fff" /></button>
             <button aria-label="បន្ទាប់" disabled={idx === stamp.photos.length - 1} onClick={() => setIdx(idx + 1)} className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center disabled:opacity-30" style={{ background: "rgba(0,0,0,0.5)" }}><ChevronRight size={18} color="#fff" /></button>
-            <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[11px] font-semibold rounded-full px-2 py-0.5" style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}>
+            <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[0.6875rem] font-semibold rounded-full px-2 py-0.5" style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}>
               {khmerDigits(String(idx + 1))} / {khmerDigits(String(stamp.photos.length))}
             </div>
           </>

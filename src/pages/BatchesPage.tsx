@@ -43,7 +43,7 @@ export function BatchesPage() {
         <ArrowLeft size={15} /> ត្រឡប់ក្រោយ
       </button>
 
-      <div className="rounded-xl p-3 text-[11px] mb-4" style={{ background: `color-mix(in srgb, ${C.blue} 10%, transparent)`, color: C.brown }}>
+      <div className="rounded-xl p-3 text-[0.6875rem] mb-4" style={{ background: `color-mix(in srgb, ${C.blue} 10%, transparent)`, color: C.brown }}>
         តាមដានប្រភពដើម៖ បង្កើតបាច់ប្រមូលផល → បោះពុម្ពស្លាក QR → បិទលើកញ្ចប់ — អ្នកទិញស្កេនមើលប្រភពដើមបានដោយមិនចាំបាច់ login
       </div>
 
@@ -67,10 +67,10 @@ export function BatchesPage() {
                   </button>
                 </div>
               </div>
-              <div className="text-[11px]" style={{ color: C.inkSoft }}>
+              <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>
                 វេចខ្ចប់ {fmtDate(b.packedDate)}{b.destination ? ` · ${b.destination}` : ""} · {b.eventIds.length} កំណត់ត្រា
               </div>
-              {b.notes && <div className="text-[11px] mt-1" style={{ color: C.ink }}>{b.notes}</div>}
+              {b.notes && <div className="text-[0.6875rem] mt-1" style={{ color: C.ink }}>{b.notes}</div>}
             </div>
           ))}
         </div>

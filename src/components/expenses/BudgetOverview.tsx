@@ -22,14 +22,14 @@ function Line({ r, pace }: { r: BudgetRow; pace: number }) {
   const left = r.budget - r.spent;
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-2 text-[11px] mb-1">
+      <div className="flex items-baseline justify-between gap-2 text-[0.6875rem] mb-1">
         <span className="font-semibold truncate" style={{ color: C.ink }}>{r.name}</span>
         <span className="shrink-0" style={{ color: toneOf(r.state), fontWeight: 600 }}>
           {fmtCurrency(r.spent, "KHR")} <span style={{ color: C.inkSoft, fontWeight: 400 }}>/ {fmtCurrency(r.budget, "KHR")}</span>
         </span>
       </div>
       <Bar pct={r.pct} state={r.state} pace={pace} />
-      <div className="text-[10px] mt-0.5" style={{ color: r.state === "over" ? C.red : C.inkSoft }}>
+      <div className="text-[0.625rem] mt-0.5" style={{ color: r.state === "over" ? C.red : C.inkSoft }}>
         {r.state === "over" ? `លើសថវិកា ${fmtCurrency(-left, "KHR")}` : `នៅសល់ ${fmtCurrency(left, "KHR")} · ប្រើ ${Math.round(r.pct * 100)}%`}
       </div>
     </div>
@@ -57,44 +57,44 @@ export function BudgetOverview({ status, compact, onOpen, onEdit }: { status: Bu
       <div className="flex items-center gap-2 mb-3">
         <Target size={16} color={C.green} />
         <span className="text-sm font-semibold" style={{ color: C.green }}>ថវិកា {KH_MONTHS[m - 1]} {y}</span>
-        {onEdit && <button onClick={onEdit} className="ml-auto text-[11px] font-semibold" style={{ color: C.greenMid }}>កែថវិកា</button>}
+        {onEdit && <button onClick={onEdit} className="ml-auto text-[0.6875rem] font-semibold" style={{ color: C.greenMid }}>កែថវិកា</button>}
       </div>
 
       <div className="flex items-baseline justify-between mb-1">
-        <span className="text-[11px]" style={{ color: C.inkSoft }}>ចំណាយ / ថវិកាសរុប</span>
+        <span className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ចំណាយ / ថវិកាសរុប</span>
         <span className="text-sm font-bold" style={{ color: toneOf(totalState) }}>
-          {fmtCurrency(totalSpent, "KHR")} <span className="text-[11px] font-normal" style={{ color: C.inkSoft }}>/ {fmtCurrency(totalBudget, "KHR")}</span>
+          {fmtCurrency(totalSpent, "KHR")} <span className="text-[0.6875rem] font-normal" style={{ color: C.inkSoft }}>/ {fmtCurrency(totalBudget, "KHR")}</span>
         </span>
       </div>
       <Bar pct={totalPct} state={totalState} pace={pace} />
-      <div className="flex justify-between text-[10px] mt-1 mb-3" style={{ color: C.inkSoft }}>
+      <div className="flex justify-between text-[0.625rem] mt-1 mb-3" style={{ color: C.inkSoft }}>
         <span>ប្រើ {Math.round(totalPct * 100)}%{pace > 0 && pace < 1 ? ` · ខែកន្លងទៅ ${Math.round(pace * 100)}%` : ""}</span>
         {status.unbudgetedSpent > 0 && <span>គ្មានថវិកា៖ {fmtCurrency(status.unbudgetedSpent, "KHR")}</span>}
       </div>
 
       {aheadOfPace && (
-        <div className="flex gap-2 rounded-xl p-2.5 mb-3 text-[11px]" style={{ background: tint(C.gold, 18), color: C.brown }}>
+        <div className="flex gap-2 rounded-xl p-2.5 mb-3 text-[0.6875rem]" style={{ background: tint(C.gold, 18), color: C.brown }}>
           <AlertTriangle size={14} className="shrink-0 mt-0.5" color={C.goldDeep} />
           <span>ចំណាយលឿនជាងល្បឿនខែ — បើបន្តបែបនេះ នឹងលើសថវិកាមុនចុងខែ</span>
         </div>
       )}
 
       {compact && flagged.length === 0 ? (
-        <div className="text-[11px]" style={{ color: C.greenMid }}>✓ គ្រប់ប្រភេទនៅក្នុងថវិកា</div>
+        <div className="text-[0.6875rem]" style={{ color: C.greenMid }}>✓ គ្រប់ប្រភេទនៅក្នុងថវិកា</div>
       ) : (
         <div className="space-y-3">
-          {compact && <div className="text-[11px] font-semibold" style={{ color: C.ink }}>ជិត ឬលើសថវិកា</div>}
+          {compact && <div className="text-[0.6875rem] font-semibold" style={{ color: C.ink }}>ជិត ឬលើសថវិកា</div>}
           {list.map((r) => <Line key={r.key} r={r} pace={pace} />)}
         </div>
       )}
 
       {!compact && rows.length > 6 && (
-        <button onClick={() => setShowAll(!showAll)} className="mt-2 text-[11px] font-semibold" style={{ color: C.greenMid }}>
+        <button onClick={() => setShowAll(!showAll)} className="mt-2 text-[0.6875rem] font-semibold" style={{ color: C.greenMid }}>
           {showAll ? "បង្ហាញតិចវិញ" : `+ មើល ${rows.length - 6} ប្រភេទទៀត`}
         </button>
       )}
       {onOpen && (
-        <button onClick={onOpen} className="w-full mt-3 flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}>
+        <button onClick={onOpen} className="w-full mt-3 flex items-center justify-center gap-1 rounded-xl py-2 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>
           មើលចំណាយ <ChevronRight size={13} />
         </button>
       )}

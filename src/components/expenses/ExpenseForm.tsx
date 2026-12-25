@@ -110,8 +110,8 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
       <Field label="ស្ថានភាពទូទាត់ *">
         <div className="grid grid-cols-2 gap-2">
           {([
-            { value: false, icon: <Clock size={18} />, title: "ជំពាក់", hint: "បង់ដេប៉ូពេលក្រោយ", color: C.goldDeep },
-            { value: true, icon: <CheckCircle2 size={18} />, title: "បង់រួច", hint: "បានឲ្យលុយហើយ", color: C.greenMid },
+            { value: false, icon: <Clock size={18} />, title: "ជំពាក់", hint: "បង់ដេប៉ូពេលក្រោយ", color: C.owed },
+            { value: true, icon: <CheckCircle2 size={18} />, title: "បង់រួច", hint: "បានឲ្យលុយហើយ", color: C.paid },
           ]).map((o) => {
             const on = paid === o.value;
             return (
@@ -120,7 +120,7 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
                 style={{ background: on ? tint(o.color, 16) : C.bgAlt, border: `2px solid ${on ? o.color : paid === null ? C.line : "transparent"}`, color: on ? o.color : C.inkSoft }}>
                 {o.icon}
                 <span className="text-sm font-bold">{o.title}</span>
-                <span className="text-[10.5px]">{o.hint}</span>
+                <span className="text-[0.65625rem]">{o.hint}</span>
               </button>
             );
           })}
@@ -131,14 +131,14 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
           value={vendorId}
           onChange={(e) => { if (e.target.value === NEW_VENDOR) setAddingVendor(true); else setVendorId(e.target.value); }}
           className={inputCls}
-          style={{ ...inputStyle, borderColor: paid === false && !vendorId ? C.goldDeep : C.line }}
+          style={{ ...inputStyle, borderColor: paid === false && !vendorId ? C.owed : C.line }}
         >
           <option value="">— ជ្រើសរើស —</option>
           {vendorList.map((v) => <option key={v.id} value={v.id}>{v.name}{v.phone ? ` · ${v.phone}` : ""}</option>)}
           <option value={NEW_VENDOR}>＋ បន្ថែមអ្នកលក់/ដេប៉ូថ្មី...</option>
         </select>
         {initial?.vendor && !initial.vendorId && !vendorId && (
-          <div className="text-[10.5px] mt-1" style={{ color: C.inkSoft }}>ឈ្មោះចាស់៖ {initial.vendor}</div>
+          <div className="text-[0.65625rem] mt-1" style={{ color: C.inkSoft }}>ឈ្មោះចាស់៖ {initial.vendor}</div>
         )}
       </Field>
       {paid === false && (
@@ -164,13 +164,13 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
       </Field>
       <Field label="កំណត់ចំណាំ"><textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className={inputCls} style={inputStyle} /></Field>
       {impact && impact.state !== "ok" && Number(amount) > 0 && (
-        <div className="rounded-xl p-2.5 mb-3 text-[11px]" style={{ background: tint(impact.state === "over" ? C.red : C.gold, impact.state === "over" ? 10 : 18), color: impact.state === "over" ? C.red : C.brown }}>
+        <div className="rounded-xl p-2.5 mb-3 text-[0.6875rem]" style={{ background: tint(impact.state === "over" ? C.red : C.gold, impact.state === "over" ? 10 : 18), color: impact.state === "over" ? C.red : C.brown }}>
           {impact.state === "over"
             ? <>⚠️ ចំណាយនេះនឹងធ្វើឲ្យ <b>{categories.find((c) => c.key === category)?.label}</b> លើសថវិកាខែនេះ {fmtCurrency(impact.spentAfter - impact.budget, "KHR")} (ថវិកា {fmtCurrency(impact.budget, "KHR")})</>
             : <>ប្រយ័ត្ន៖ <b>{categories.find((c) => c.key === category)?.label}</b> នឹងប្រើ {Math.round((impact.spentAfter / impact.budget) * 100)}% នៃថវិកាខែនេះ — នៅសល់ {fmtCurrency(impact.budget - impact.spentAfter, "KHR")}</>}
         </div>
       )}
-      {error && <div className="text-[11px] mb-3" style={{ color: C.red }}>{error}</div>}
+      {error && <div className="text-[0.6875rem] mb-3" style={{ color: C.red }}>{error}</div>}
       <PrimaryButton full onClick={submit} disabled={busy}>{busy ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : paid === null ? "កត់ត្រាចំណាយ" : paid ? "កត់ត្រា — បង់រួច" : "កត់ត្រា — ជំពាក់"}</PrimaryButton>
 
       {addingVendor && (

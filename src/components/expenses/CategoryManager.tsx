@@ -57,7 +57,7 @@ export function CategoryManager({ expenses, canDelete, onClose }: { expenses: Ex
         <input value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") add(); }} placeholder="ឈ្មោះប្រភេទថ្មី..." className={inputCls} style={inputStyle} />
         <button onClick={add} disabled={!newName.trim() || saveM.isPending} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-xs font-semibold disabled:opacity-50" style={{ background: C.green, color: C.onAccent }}><Plus size={14} /> បន្ថែម</button>
       </div>
-      {error && <div className="text-[11px] mb-3" style={{ color: C.red }}>{error}</div>}
+      {error && <div className="text-[0.6875rem] mb-3" style={{ color: C.red }}>{error}</div>}
       <div className="space-y-1.5">
         {defs.map((d) => {
           const used = usage.get(d.key) ?? 0;
@@ -75,7 +75,7 @@ export function CategoryManager({ expenses, canDelete, onClose }: { expenses: Ex
                 <>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-medium truncate flex items-center gap-1" style={{ color: C.ink }}>{d.name}{locked && <Lock size={10} color={C.inkSoft} />}</div>
-                    <div className="text-[10px]" style={{ color: C.inkSoft }}>{used > 0 ? `ប្រើក្នុង ${used} ចំណាយ` : "មិនទាន់ប្រើ"}</div>
+                    <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>{used > 0 ? `ប្រើក្នុង ${used} ចំណាយ` : "មិនទាន់ប្រើ"}</div>
                   </div>
                   <button onClick={() => { setError(""); setEditing({ id: d.id, name: d.name }); }} className="p-1.5"><Pencil size={13} color={C.inkSoft} /></button>
                   {canDelete && (
@@ -95,7 +95,7 @@ export function CategoryManager({ expenses, canDelete, onClose }: { expenses: Ex
           );
         })}
       </div>
-      <div className="text-[10.5px] mt-3" style={{ color: C.inkSoft }}>
+      <div className="text-[0.65625rem] mt-3" style={{ color: C.inkSoft }}>
         ប្រភេទដែលកំពុងប្រើ មិនអាចលុបបានទេ (ដើម្បីកុំឲ្យបាត់ប្រវត្តិ) — តែអាចប្តូរឈ្មោះបាន។
       </div>
     </SheetModal>

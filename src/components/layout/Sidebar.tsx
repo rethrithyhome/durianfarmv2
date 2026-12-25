@@ -27,7 +27,7 @@ export function Sidebar({ role, visibility, farm, profile, online, pending }: Pr
         {farm.logo ? <img src={farm.logo} alt="logo" className="w-9 h-9 rounded-full object-cover" style={{ border: `1px solid ${C.line}` }} /> : <DurianMark size={36} />}
         <div className="min-w-0">
           <div className="font-extrabold text-sm leading-tight truncate" style={{ color: C.green }}>{farm.farmName}</div>
-          <div className="text-[10.5px]" style={{ color: C.inkSoft }}>ប្រព័ន្ធគ្រប់គ្រងចំការ</div>
+          <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>ប្រព័ន្ធគ្រប់គ្រងចំការ</div>
         </div>
       </div>
 
@@ -57,12 +57,12 @@ export function Sidebar({ role, visibility, farm, profile, online, pending }: Pr
       </nav>
 
       {!online && (
-        <div className="mx-3 mb-2 rounded-xl px-3 py-2 flex items-center gap-1.5 text-[11px] font-medium" style={{ background: tint(C.goldDeep, 14), color: C.goldDeep }}>
+        <div className="mx-3 mb-2 rounded-xl px-3 py-2 flex items-center gap-1.5 text-[0.6875rem] font-medium" style={{ background: tint(C.goldDeep, 14), color: C.goldDeep }}>
           <WifiOff size={12} /> គ្មានអ៊ីនធឺណិត{pending > 0 ? ` · ${pending} កំពុងរង់ចាំ` : ""}
         </div>
       )}
       {online && pending > 0 && (
-        <div className="mx-3 mb-2 rounded-xl px-3 py-2 text-[11px] font-medium" style={{ background: tint(C.greenMid, 14), color: C.greenMid }}>
+        <div className="mx-3 mb-2 rounded-xl px-3 py-2 text-[0.6875rem] font-medium" style={{ background: tint(C.greenMid, 14), color: C.greenMid }}>
           កំពុងបញ្ជូនទិន្នន័យ {pending}...
         </div>
       )}
@@ -74,7 +74,7 @@ export function Sidebar({ role, visibility, farm, profile, online, pending }: Pr
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold truncate" style={{ color: C.ink }}>{profile.name}</div>
-            <div className="text-[10.5px] truncate" style={{ color: C.inkSoft }}>{ri.label}</div>
+            <div className="text-[0.65625rem] truncate" style={{ color: C.inkSoft }}>{ri.label}</div>
           </div>
           <button onClick={async () => { if (await confirm({ title: "ចាកចេញពីគណនី?", message: "អ្នកនឹងត្រូវបញ្ចូល email និងពាក្យសម្ងាត់ម្តងទៀត ដើម្បីចូលប្រើប្រព័ន្ធ។", confirmLabel: "ចាកចេញ", danger: true })) api.signOut(); }} className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={{ background: C.bgAlt }} title="ចាកចេញ">
             <LogOut size={13} color={C.red} />

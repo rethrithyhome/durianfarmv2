@@ -80,7 +80,7 @@ export function AuditLogPage() {
                     {AUDIT_ACTION_LABELS[l.action]} {AUDIT_TABLE_LABELS[l.tableName] ?? l.tableName}
                     {l.summary ? ` · ${l.summary}` : ""}
                   </div>
-                  <div className="text-[10.5px]" style={{ color: C.inkSoft }}>
+                  <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>
                     {l.actorName ?? "មិនស្គាល់"} · {relativeTime(l.createdAt)}
                   </div>
                 </div>

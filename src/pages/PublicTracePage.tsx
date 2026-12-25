@@ -51,7 +51,7 @@ export function PublicTracePage() {
         <div className="flex flex-col items-center text-center mb-6">
           {data.farmLogo ? <img src={data.farmLogo} alt="logo" className="w-16 h-16 rounded-full object-cover mb-2" /> : <DurianMark size={56} />}
           <div className="font-extrabold text-base" style={{ color: C.green }}>{data.farmName}</div>
-          <div className="text-[11px]" style={{ color: C.inkSoft }}>ព័ត៌មានប្រភពដើម — ស្កេនដោយអតិថិជន</div>
+          <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ព័ត៌មានប្រភពដើម — ស្កេនដោយអតិថិជន</div>
         </div>
 
         <div className="rounded-2xl p-4 mb-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
@@ -59,11 +59,11 @@ export function PublicTracePage() {
             <Package size={16} color={C.greenMid} />
             <div className="text-sm font-bold" style={{ color: C.green }}>បាច់ {data.batchCode}</div>
           </div>
-          <div className="text-[11px] flex items-center gap-1.5" style={{ color: C.inkSoft }}>
+          <div className="text-[0.6875rem] flex items-center gap-1.5" style={{ color: C.inkSoft }}>
             <Calendar size={11} /> វេចខ្ចប់ថ្ងៃ {fmtDate(data.packedDate)}
           </div>
           {data.destination && (
-            <div className="text-[11px] flex items-center gap-1.5 mt-0.5" style={{ color: C.inkSoft }}>
+            <div className="text-[0.6875rem] flex items-center gap-1.5 mt-0.5" style={{ color: C.inkSoft }}>
               <MapPin size={11} /> {data.destination}
             </div>
           )}
@@ -75,19 +75,19 @@ export function PublicTracePage() {
             <div key={i} className="rounded-2xl p-3.5" style={{ background: C.card, border: `1px solid ${C.line}` }}>
               <div className="flex items-center justify-between mb-1">
                 <div className="text-sm font-bold" style={{ color: C.ink }}>{t.treeCode}</div>
-                <div className="text-[11px]" style={{ color: C.inkSoft }}>{t.quantity} ផ្លែ{t.weightKg ? ` · ${t.weightKg}kg` : ""}</div>
+                <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{t.quantity} ផ្លែ{t.weightKg ? ` · ${t.weightKg}kg` : ""}</div>
               </div>
-              <div className="text-[11px] mb-2" style={{ color: C.inkSoft }}>
+              <div className="text-[0.6875rem] mb-2" style={{ color: C.inkSoft }}>
                 {t.plot ? `ចម្រៀក ${t.plot}` : ""}{t.plot && t.variety ? " · " : ""}{t.variety ?? ""}{" · "}បេះថ្ងៃ {fmtDate(t.harvestDate)}
               </div>
               {t.careLogs.length > 0 && (
                 <div className="rounded-xl p-2.5" style={{ background: C.bgAlt }}>
-                  <div className="flex items-center gap-1.5 text-[10.5px] font-semibold mb-1.5" style={{ color: C.greenMid }}>
+                  <div className="flex items-center gap-1.5 text-[0.65625rem] font-semibold mb-1.5" style={{ color: C.greenMid }}>
                     <Leaf size={11} /> ប្រវត្តិការថែទាំ
                   </div>
                   <div className="space-y-1">
                     {t.careLogs.map((c, j) => (
-                      <div key={j} className="text-[10.5px]" style={{ color: C.ink }}>
+                      <div key={j} className="text-[0.65625rem]" style={{ color: C.ink }}>
                         {fmtDate(c.date)} · {careLabel(c.type)}{c.note ? ` — ${c.note}` : ""}
                       </div>
                     ))}
@@ -98,7 +98,7 @@ export function PublicTracePage() {
           ))}
         </div>
 
-        <div className="text-center text-[10px] mt-8" style={{ color: C.inkSoft }}>
+        <div className="text-center text-[0.625rem] mt-8" style={{ color: C.inkSoft }}>
           ព័ត៌មាននេះផ្តល់ដោយចម្ការផ្ទាល់ ដើម្បីតម្លាភាពនិងទំនុកចិត្តរបស់អតិថិជន
         </div>
       </div>

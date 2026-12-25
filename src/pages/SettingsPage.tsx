@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import {
   Building2, Palette, Coins, Users as UsersIcon, Eye, FileText,
   KeyRound, AlertTriangle, LogOut, ChevronRight, ArrowLeft, Map, Bell, Smartphone,
-  DatabaseBackup, type LucideIcon,
+  DatabaseBackup, ALargeSmall, type LucideIcon,
 } from "lucide-react";
 import * as api from "@/api";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,6 +16,7 @@ import { VisibilitySection } from "@/components/settings/VisibilitySection";
 import { DangerSection } from "@/components/settings/DangerSection";
 import { BackupSection } from "@/components/settings/BackupSection";
 import { ThemePicker } from "@/components/settings/ThemePicker";
+import { TextSizePicker } from "@/components/settings/TextSizePicker";
 import { DarkModeToggle } from "@/components/settings/DarkModeToggle";
 import { PasswordCard } from "@/components/settings/PasswordCard";
 import { NotificationSettings } from "@/components/settings/NotificationSettings";
@@ -24,7 +25,7 @@ import { InstallAppCard } from "@/components/ui/InstallApp";
 import type { FarmSettings, Role } from "@/types/domain";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 
-type SectionKey = "backup" | "install" | "farm" | "theme" | "currency" | "users" | "visibility" | "plots" | "password" | "notifications" | "reports" | "danger";
+type SectionKey = "backup" | "install" | "farm" | "theme" | "textsize" | "currency" | "users" | "visibility" | "plots" | "password" | "notifications" | "reports" | "danger";
 
 interface SectionDef {
   key: SectionKey;
@@ -49,6 +50,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
     { key: "install", label: "ដំឡើង App លើទូរស័ព្ទ", desc: "បន្ថែម icon ទៅអេក្រង់ដើម", icon: Smartphone, show: true },
     { key: "farm", label: "ព័ត៌មានចម្ការ", desc: "ឈ្មោះ, Logo, PIN", icon: Building2, show: true },
     { key: "theme", label: "ពណ៌ Interface", desc: "ជ្រើសរើសរចនាបថពណ៌", icon: Palette, show: can(role, "settings") },
+    { key: "textsize", label: "ទំហំអក្សរ", desc: "ពង្រីក ឬបង្រួមអក្សរលើឧបករណ៍នេះ", icon: ALargeSmall, show: true },
     { key: "currency", label: "រូបិយប័ណ្ណ & ខួបប្រាក់ឈ្នួល", desc: "អត្រាប្តូរប្រាក់, ថ្ងៃចាប់ផ្តើមខួប", icon: Coins, show: can(role, "settings") },
     { key: "users", label: "អ្នកប្រើប្រាស់ប្រព័ន្ធ", desc: "បន្ថែម និងកំណត់តួនាទី", icon: UsersIcon, show: can(role, "viewUsers") },
     { key: "visibility", label: "ការបង្ហាញតាមតួនាទី", desc: "កំណត់អ្វីដែលនីមួយៗឃើញ", icon: Eye, show: can(role, "manageVisibility") },
@@ -77,13 +79,14 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
           </div>
           <div>
             <div className="text-sm font-bold" style={{ color: current.tone ?? C.green }}>{current.label}</div>
-            <div className="text-[11px]" style={{ color: C.inkSoft }}>{current.desc}</div>
+            <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{current.desc}</div>
           </div>
         </div>
 
         {open === "install" && <InstallAppCard />}
         {open === "farm" && <FarmInfoSection role={role} farm={farm} />}
         {open === "theme" && <><DarkModeToggle /><ThemePicker current={farm.theme} onChange={(key) => updateFarmM.mutate({ theme: key })} /></>}
+        {open === "textsize" && <TextSizePicker />}
         {open === "currency" && <CurrencySection farm={farm} />}
         {open === "users" && <UsersSection role={role} />}
         {open === "visibility" && <VisibilitySection farm={farm} />}
@@ -95,11 +98,11 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
         {open === "plots" && profile && (
           <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
             {profile.plots.length === 0 ? (
-              <div className="text-[11px]" style={{ color: C.inkSoft }}>មិនទាន់មានតំបន់កំណត់ទេ</div>
+              <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>មិនទាន់មានតំបន់កំណត់ទេ</div>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {profile.plots.map((p) => (
-                  <span key={p} className="rounded-full px-2.5 py-1 text-[11px] font-medium" style={{ background: tint(C.greenMid, 10), color: C.greenMid }}>{p}</span>
+                  <span key={p} className="rounded-full px-2.5 py-1 text-[0.6875rem] font-medium" style={{ background: tint(C.greenMid, 10), color: C.greenMid }}>{p}</span>
                 ))}
               </div>
             )}
@@ -128,7 +131,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold truncate" style={{ color: tone }}>{s.label}</div>
-                <div className="text-[11px] truncate" style={{ color: C.inkSoft }}>{s.desc}</div>
+                <div className="text-[0.6875rem] truncate" style={{ color: C.inkSoft }}>{s.desc}</div>
               </div>
               <ChevronRight size={16} color={C.inkSoft} />
             </button>
