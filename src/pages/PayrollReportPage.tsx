@@ -236,7 +236,7 @@ export function PayrollReportPage() {
           salaryRows.length === 0 ? (
             <div className="text-xs" style={{ color: C.inkSoft }}>គ្មានកម្មករប្រាក់ខែក្នុងខួបនេះទេ</div>
           ) : (
-            <table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
+            <div className="table-scroll"><table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
               <thead><tr>{["ឈ្មោះ", "ប្រាក់ខែ", "សមាមាត្រ", "ចំនួនត្រូវបង់", "ស្ថានភាព"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
               <tbody>
                 {salaryRows.map((r) => (
@@ -253,7 +253,7 @@ export function PayrollReportPage() {
                   <td className="p-1.5 font-semibold" style={{ ...td, background: C.bgAlt }} colSpan={2}>{fmtCurrency(salaryTotal, "KHR")}</td>
                 </tr>
               </tbody>
-            </table>
+            </table></div>
           )
         )}
 

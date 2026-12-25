@@ -137,7 +137,7 @@ export function VendorReceiptPage() {
           <div className="text-xs" style={{ color: C.inkSoft }}>{isPaid ? "រកមិនឃើញការទូទាត់សម្រាប់ដេប៉ូ និងថ្ងៃនេះទេ" : "គ្មានបំណុលនៅជំពាក់ទេ"}</div>
         ) : (
           <>
-            <table className="w-full text-[0.6875rem] mb-3" style={{ borderCollapse: "collapse" }}>
+            <div className="table-scroll mb-3"><table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
               <thead>
                 <tr>{["ល.រ", "ថ្ងៃទិញ", "លេខវិក័យបត្រ", "ប្រភេទ / ចំណាំ", "ចំនួនទឹកប្រាក់"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr>
               </thead>
@@ -158,7 +158,7 @@ export function VendorReceiptPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
 
             {mixed && <div className="text-[0.625rem] mb-3" style={{ color: C.inkSoft }}>* រៀល និងដុល្លារ គិតដាច់ដោយឡែក — មិនប្តូរអត្រាទេ</div>}
 

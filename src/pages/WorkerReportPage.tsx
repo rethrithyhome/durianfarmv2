@@ -33,16 +33,25 @@ export function WorkerReportPage() {
     return (workersQ.data ?? []).filter((w) => w.status === "active").sort((a, b) => a.name.localeCompare(b.name, "km"));
   }, [passedWorkers, workersQ.data]);
 
+  const columns: { head: string; csvHead?: string; cell: (w: Worker) => string; wrap?: boolean }[] = [
+    { head: "ឈ្មោះ", cell: (w) => w.name, wrap: true },
+    { head: "ភេទ", cell: (w) => (w.gender ? GENDER_LABELS[w.gender] ?? "" : "") },
+    { head: "លេខទូរស័ព្ទ", cell: (w) => w.phone ?? "" },
+    { head: "កំណើត", csvHead: "ថ្ងៃខែឆ្នាំកំណើត", cell: (w) => (w.birthDate ? fmtDate(w.birthDate) : "") },
+    { head: "តួនាទី", cell: (w) => w.position ?? "", wrap: true },
+    { head: "ចម្រៀក", csvHead: "ចម្រៀក/តំបន់", cell: (w) => w.plot ?? "", wrap: true },
+    { head: "ប្រភេទ", csvHead: "ប្រភេទប្រាក់ឈ្នួល", cell: (w) => (w.wageType === "monthly" ? "ប្រាក់ខែ" : "ប្រាក់ថ្ងៃ") },
+    { head: "អត្រា", cell: (w) => (w.wageType === "monthly" || w.dailyRateMode === "hourly" ? fmtCurrency(w.wageRate, w.wageCurrency) : "ប្រែប្រួល") },
+    { head: "ចូលធ្វើការ", csvHead: "ថ្ងៃចូលធ្វើការ", cell: (w) => (w.startDate ? fmtDate(w.startDate) : "") },
+    { head: "ស្ថានភាព", cell: (w) => (w.status === "active" ? "កំពុងធ្វើការ" : "ឈប់ធ្វើការ") },
+  ];
+  // A column nobody has filled in only takes room from the others.
+  const shown = columns.filter((c) => rows.some((w) => c.cell(w)));
+
   const exportCSV = () => {
     downloadCSV(`workers-${todayISO()}.csv`, [
-      ["ឈ្មោះ", "ភេទ", "លេខទូរស័ព្ទ", "ថ្ងៃខែឆ្នាំកំណើត", "តួនាទី", "ចម្រៀក/តំបន់", "ប្រភេទប្រាក់ឈ្នួល", "អត្រា", "ថ្ងៃចូលធ្វើការ", "ស្ថានភាព"],
-      ...rows.map((w) => [
-        w.name, w.gender ? GENDER_LABELS[w.gender] : "", w.phone ?? "", w.birthDate ? fmtDate(w.birthDate) : "",
-        w.position ?? "", w.plot ?? "",
-        w.wageType === "monthly" ? "ប្រាក់ខែ" : "ប្រាក់ថ្ងៃ",
-        w.wageType === "monthly" || w.dailyRateMode === "hourly" ? fmtCurrency(w.wageRate, w.wageCurrency) : "ប្រែប្រួល",
-        w.startDate ? fmtDate(w.startDate) : "", w.status === "active" ? "កំពុងធ្វើការ" : "ឈប់ធ្វើការ",
-      ]),
+      columns.map((c) => c.csvHead ?? c.head),
+      ...rows.map((w) => columns.map((c) => c.cell(w))),
     ]);
   };
 
@@ -71,25 +80,18 @@ export function WorkerReportPage() {
         {rows.length === 0 ? (
           <div className="text-xs" style={{ color: C.inkSoft }}>គ្មានទិន្នន័យទេ</div>
         ) : (
-          <table className="w-full text-[0.65625rem]" style={{ borderCollapse: "collapse" }}>
-            <thead><tr>{["ឈ្មោះ", "ភេទ", "លេខទូរស័ព្ទ", "កំណើត", "តួនាទី", "ចម្រៀក", "ប្រភេទ", "អត្រា", "ចូលធ្វើការ", "ស្ថានភាព"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
-            <tbody>
-              {rows.map((w) => (
-                <tr key={w.id}>
-                  <td className="p-1.5" style={td}>{w.name}</td>
-                  <td className="p-1.5" style={td}>{w.gender ? GENDER_LABELS[w.gender] : ""}</td>
-                  <td className="p-1.5" style={td}>{w.phone ?? ""}</td>
-                  <td className="p-1.5" style={td}>{w.birthDate ? fmtDate(w.birthDate) : ""}</td>
-                  <td className="p-1.5" style={td}>{w.position ?? ""}</td>
-                  <td className="p-1.5" style={td}>{w.plot ?? ""}</td>
-                  <td className="p-1.5" style={td}>{w.wageType === "monthly" ? "ប្រាក់ខែ" : "ប្រាក់ថ្ងៃ"}</td>
-                  <td className="p-1.5" style={td}>{w.wageType === "monthly" || w.dailyRateMode === "hourly" ? fmtCurrency(w.wageRate, w.wageCurrency) : "ប្រែប្រួល"}</td>
-                  <td className="p-1.5" style={td}>{w.startDate ? fmtDate(w.startDate) : ""}</td>
-                  <td className="p-1.5" style={td}>{w.status === "active" ? "កំពុងធ្វើការ" : "ឈប់ធ្វើការ"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-scroll">
+            <table className="w-full text-[0.65625rem]" style={{ borderCollapse: "collapse" }}>
+              <thead><tr>{shown.map((c) => <th key={c.head} className="text-left p-1.5 whitespace-nowrap" style={th}>{c.head}</th>)}</tr></thead>
+              <tbody>
+                {rows.map((w) => (
+                  <tr key={w.id}>
+                    {shown.map((c) => <td key={c.head} className={`p-1.5 ${c.wrap ? "min-w-24" : "whitespace-nowrap"}`} style={td}>{c.cell(w)}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
 
         <PrintFooter />

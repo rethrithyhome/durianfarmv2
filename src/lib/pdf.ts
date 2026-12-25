@@ -9,6 +9,7 @@
  */
 
 const CAPTURE_WIDTH = 794; // CSS px ≈ A4 width at 96dpi, so layout matches print
+const LANDSCAPE_WIDTH = 1123;
 const MARGIN_MM = 10;
 
 /** Y positions (CSS px from the top of `root`) where a page may break
@@ -42,14 +43,23 @@ export async function renderPdf(root: HTMLElement): Promise<Blob> {
   try {
     await document.fonts?.ready;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // A table that doesn't fit A4 upright goes on its side; one still too
+    // wide is scaled down. Either way no column is cut off.
+    const wide = root.scrollWidth > CAPTURE_WIDTH + 1;
+    let width = CAPTURE_WIDTH;
+    if (wide) {
+      root.style.width = `${LANDSCAPE_WIDTH}px`;
+      width = Math.max(LANDSCAPE_WIDTH, root.scrollWidth);
+      root.style.width = `${width}px`;
+    }
     const cssHeight = root.scrollHeight;
     const breaks = breakPoints(root);
 
-    const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+    const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: wide ? "landscape" : "portrait", compress: true });
     const pageW = pdf.internal.pageSize.getWidth();
     const pageH = pdf.internal.pageSize.getHeight();
     const contentW = pageW - MARGIN_MM * 2;
-    const mmPerPx = contentW / CAPTURE_WIDTH;
+    const mmPerPx = contentW / width;
     const pagePx = Math.floor((pageH - MARGIN_MM * 2) / mmPerPx);
 
     // Where each page starts and ends, breaking between rows.
@@ -73,9 +83,9 @@ export async function renderPdf(root: HTMLElement): Promise<Blob> {
       const h = end - start;
       const canvas = await toCanvas(root, {
         pixelRatio: scale,
-        width: CAPTURE_WIDTH,
+        width,
         height: h,
-        canvasWidth: CAPTURE_WIDTH,
+        canvasWidth: width,
         canvasHeight: h,
         backgroundColor: "#ffffff",
         cacheBust: false,

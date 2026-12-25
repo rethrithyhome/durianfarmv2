@@ -76,7 +76,7 @@ export function TreeReportPage() {
         {rows.length === 0 ? (
           <div className="text-xs" style={{ color: C.inkSoft }}>គ្មានទិន្នន័យទេ</div>
         ) : (
-          <table className="w-full text-[0.65625rem]" style={{ borderCollapse: "collapse" }}>
+          <div className="table-scroll"><table className="w-full text-[0.65625rem]" style={{ borderCollapse: "collapse" }}>
             <thead><tr>{["លេខកូដ", "ចម្រៀក", "ពូជ", "ថ្ងៃដាំ", "សុខភាព", "កំណត់ចំណាំ"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
             <tbody>
               {rows.map((t) => (
@@ -90,7 +90,7 @@ export function TreeReportPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
         <PrintFooter />
       </div>

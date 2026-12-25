@@ -146,7 +146,7 @@ export function ExpenseReportPage() {
           <div className="text-xs" style={{ color: C.inkSoft }}>គ្មានទិន្នន័យក្នុងចន្លោះថ្ងៃនេះទេ</div>
         ) : (
           <>
-            <table className="w-full text-[0.6875rem] mb-5" style={{ borderCollapse: "collapse" }}>
+            <div className="table-scroll mb-5"><table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
               <thead><tr>{["ថ្ងៃ", "ប្រភេទ", "ចំនួនទឹកប្រាក់", "ស្ថានភាព", "អ្នកលក់/ដេប៉ូ", "វិក័យបត្រ"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
               <tbody>
                 {rows.map((e) => (
@@ -164,10 +164,10 @@ export function ExpenseReportPage() {
                   <td className="p-1.5 font-semibold" style={{ ...td, background: C.bgAlt }} colSpan={4}>{fmtTotals(total)}</td>
                 </tr>
               </tbody>
-            </table>
+            </table></div>
 
             <h2 className="text-sm font-bold mb-2" style={{ color: C.green }}>សង្ខេបតាមប្រភេទ</h2>
-            <table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
+            <div className="table-scroll"><table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
               <thead><tr>{["ប្រភេទ", "សរុប"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
               <tbody>
                 {byCategory.map((c) => (
@@ -177,12 +177,12 @@ export function ExpenseReportPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
 
             {!selectedVendor && byVendor.length > 0 && (
               <>
                 <h2 className="text-sm font-bold mb-2 mt-5" style={{ color: C.green }}>សង្ខេបតាមអ្នកលក់/ដេប៉ូ</h2>
-                <table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
+                <div className="table-scroll"><table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
                   <thead><tr>{["អ្នកលក់/ដេប៉ូ", "សរុប", "នៅជំពាក់"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
                   <tbody>
                     {byVendor.map((v) => (
@@ -193,7 +193,7 @@ export function ExpenseReportPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               </>
             )}
           </>
