@@ -1,13 +1,13 @@
 import { NONE } from "@/lib/empty";
 import { lazy, Suspense, useMemo } from "react";
-import { AlertTriangle, TreePine, Package, TrendingDown, TrendingUp, DollarSign, Store, Receipt, History, Plus, Pencil, Trash2 } from "lucide-react";
+import { AlertTriangle, ClipboardCheck, HandCoins, History, Pencil, Plus, Receipt, Target, Trash2, Wallet } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTrees } from "@/hooks/useTrees";
 import { useWorkers } from "@/hooks/useWorkers";
 import { useEvents, useCareLogs } from "@/hooks/useYield";
 import { useExpenses } from "@/hooks/useExpenses";
-import { useSales, useLocations } from "@/hooks/useSales";
+import { useSales } from "@/hooks/useSales";
 import { useWorkLogs, usePayrollPayments } from "@/hooks/usePayroll";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useCategoryOptions } from "@/hooks/useVendors";
@@ -23,12 +23,16 @@ import { useAuditLogs } from "@/hooks/useAudit";
 import { AUDIT_TABLE_LABELS, AUDIT_ACTION_LABELS, type AuditAction } from "@/api/audit";
 import { can } from "@/lib/permissions";
 import { healthInfo, careInfo } from "@/lib/constants";
-import { fmtDate, localISO, thisYear } from "@/lib/format";
-import { fmtCurrency, sumTotals, totalsIsZero } from "@/lib/currency";
+import { fmtDate, localISO, thisYear, todayISO } from "@/lib/format";
+import { customerDebts, vendorDebts, type DueState } from "@/lib/debt";
+import { fmtCurrency } from "@/lib/currency";
+import { isDailyWorker } from "@/lib/attendance";
 import { payrollSummary } from "@/lib/payroll";
 import { C, tint } from "@/lib/tokens";
-import { StatCard, Badge, TotalsLines } from "@/components/ui/primitives";
-import { SkeletonStatGrid, SkeletonBlock } from "@/components/ui/Skeleton";
+import { SummaryStrip } from "@/components/ui/SummaryStrip";
+import { TodayCard, type TodayItem } from "@/components/home/TodayCard";
+import { Badge } from "@/components/ui/primitives";
+import { SkeletonBlock } from "@/components/ui/Skeleton";
 const YearlyComparisonChart = lazy(() => import("@/components/home/YearlyComparisonChart").then((m) => ({ default: m.YearlyComparisonChart })));
 import { InstallAppCard } from "@/components/ui/InstallApp";
 import type { Role } from "@/types/domain";
@@ -59,15 +63,14 @@ export function HomePage({ role }: { role: Role }) {
   const showProfit = showFarm && showSales;
   const cats = useCategoryOptions(enabled && (showProfit || showDebt));
   const treesQ = useTrees(enabled && showFarm);
-  const workersQ = useWorkers(enabled && (showFarm || showPayroll));
+  const workersQ = useWorkers(enabled && (showFarm || showPayroll || can(role, "logWork")));
   const eventsQ = useEvents(enabled && showFarm);
   const careQ = useCareLogs(enabled && showFarm);
   const expensesQ = useExpenses(enabled && (showFarm || showSales || showDebt));
   const salesQ = useSales(enabled && showSales);
-  const locationsQ = useLocations(enabled && showSales);
   const customersQ = useCustomers(enabled && showSales);
   const vendorsQ = useVendors(enabled && showDebt);
-  const workLogsQ = useWorkLogs(enabled && showPayroll);
+  const workLogsQ = useWorkLogs(enabled && (showPayroll || can(role, "logWork")));
   const paymentsQ = usePayrollPayments(enabled && showPayroll);
   const auditQ = useAuditLogs(enabled && showActivity);
 
@@ -79,7 +82,6 @@ export function HomePage({ role }: { role: Role }) {
   const sales = salesQ.data ?? NONE;
   const customers = customersQ.data ?? NONE;
   const vendors = vendorsQ.data ?? NONE;
-  const locations = locationsQ.data ?? NONE;
   const workLogs = workLogsQ.data ?? NONE;
   const payments = paymentsQ.data ?? NONE;
   const auditLogs = auditQ.data ?? NONE;
@@ -97,11 +99,8 @@ export function HomePage({ role }: { role: Role }) {
     { harvested: 0, fallen: 0, rotten: 0, ripeFallen: 0 }
   );
   const totalWeight = yearEvents.filter((e) => e.type === "harvested").reduce((s, e) => s + (e.weightKg || 0), 0);
-  const yearExpenses = expenses.filter((e) => new Date(e.date).getFullYear() === thisYear).reduce((s, e) => s + e.amountKhr, 0);
-  const yearRevenue = sales.filter((s) => new Date(s.date).getFullYear() === thisYear).reduce((s, r) => s + r.totalRevenueKhr, 0);
-  const netProfit = yearRevenue - yearExpenses;
-
-  const unpaidDebt = useMemo(() => sumTotals(expenses.filter((e) => !e.paid)), [expenses]);
+  const salesIn = (prefix: string) => fmtCurrency(sales.filter((s) => s.date.startsWith(prefix)).reduce((t, s) => t + s.totalRevenueKhr, 0), "KHR");
+  const usesFarm = showFarm && (trees.length > 0 || events.length > 0);
 
   const payroll = useMemo(
     () => (farmQ.data ? payrollSummary(workers, workLogs, payments, { startDay: farmQ.data.payrollCycleStartDay, exchangeRate: farmQ.data.exchangeRate }) : null),
@@ -110,25 +109,45 @@ export function HomePage({ role }: { role: Role }) {
   const payrollDueKhr = payroll?.totalDueKhr ?? 0;
   const budget = useMemo(() => budgetStatus(cats.defs, expenses, ymOf(localISO(new Date()))), [cats.defs, expenses]);
 
-  const recentActivity = useMemo(() => [...auditLogs].slice(0, 5), [auditLogs]);
+  // ---- What needs doing today ----
+  const showAttendance = can(role, "logWork");
+  const payrollLoading = workersQ.isPending || workLogsQ.isPending || paymentsQ.isPending;
+  const showToday = showAttendance || showDebt || showPayroll || showSales;
+  const todayLoading = (showAttendance && (workersQ.isPending || workLogsQ.isPending)) || (showDebt && expensesQ.isPending) || (showSales && (salesQ.isPending || customersQ.isPending));
+  const today: TodayItem[] = [];
+  const iso = todayISO();
+  if (showAttendance) {
+    const daily = workers.filter((w) => isDailyWorker(w) && w.status === "active" && (!w.startDate || w.startDate <= iso));
+    const recorded = new Set(workLogs.filter((l) => l.date === iso && l.dayAmount != null).map((l) => l.workerId));
+    const n = daily.filter((w) => recorded.has(w.id)).length;
+    if (daily.length > 0) today.push({
+      key: "attendance", icon: ClipboardCheck, tone: C.accent, done: n === daily.length, onClick: () => navigate("/attendance"),
+      label: n === daily.length ? "កត់វត្តមានរួចហើយ" : "កត់វត្តមានកម្មករ",
+      detail: n === 0 ? `មិនទាន់កត់ · ${daily.length} នាក់` : `កត់រួច ${n}/${daily.length} នាក់`,
+    });
+  }
+  const isDue = (g: { state: DueState }) => g.state === "overdue" || g.state === "today";
+  const names = (gs: { name: string }[]) => gs.slice(0, 2).map((g) => g.name).join(", ") + (gs.length > 2 ? ` +${gs.length - 2}` : "");
+  const dueOut = useMemo(() => (showDebt ? vendorDebts(expenses, vendors) : []), [showDebt, expenses, vendors]).filter(isDue);
+  const dueIn = useMemo(() => (showSales ? customerDebts(sales, customers) : []), [showSales, sales, customers]).filter(isDue);
+  if (dueOut.length) today.push({ key: "out", icon: Receipt, tone: C.owed, label: `បង់ប្រាក់ដេប៉ូ ${dueOut.length} កន្លែង`, detail: `ដល់កំណត់ · ${names(dueOut)}`, onClick: () => navigate("/expenses?tab=settle") });
+  if (dueIn.length) today.push({ key: "in", icon: HandCoins, tone: C.goldDeep, label: `ទារប្រាក់អតិថិជន ${dueIn.length} នាក់`, detail: `ដល់កំណត់ · ${names(dueIn)}`, onClick: () => navigate("/sales?tab=debts") });
+  if (showPayroll && payroll && !payrollLoading) {
+    const missed = payroll.salaries.filter((r) => r.missedPrev).length;
+    const unpaid = payroll.salaries.filter((r) => !r.paid && r.amount > 0).length;
+    if (missed) today.push({ key: "missed", icon: Wallet, tone: C.owed, label: `បើកប្រាក់ខែខួបមុន ${missed} នាក់`, detail: "ហួសថ្ងៃបើកប្រាក់", onClick: () => navigate("/payroll") });
+    if (unpaid && payroll.daysToPayday <= 3) today.push({ key: "payday", icon: Wallet, tone: C.goldDeep, label: `បើកប្រាក់ខែ ${unpaid} នាក់`, detail: payroll.daysToPayday === 0 ? "ថ្ងៃនេះ" : `នៅ ${payroll.daysToPayday} ថ្ងៃទៀត`, onClick: () => navigate("/payroll") });
+  }
+  const overBudget = showDebt ? budget.rows.filter((r) => r.state === "over") : [];
+  if (overBudget.length) today.push({ key: "budget", icon: Target, tone: C.red, label: `លើសថវិកា ${overBudget.length} ប្រភេទ`, detail: names(overBudget), onClick: () => navigate("/expenses") });
+
+  const recentActivity = useMemo(() => [...auditLogs].slice(0, 3), [auditLogs]);
 
   return (
     <div className="pt-1 pb-4 space-y-4">
       <div className="lg:hidden"><InstallAppCard dismissible /></div>
-      {showFarm && treesQ.isPending ? (
-        <SkeletonStatGrid count={4} />
-      ) : showFarm && (
-        <div className="grid grid-cols-2 short:grid-cols-4 lg:grid-cols-4 gap-3">
-          <StatCard icon={TreePine} label="ដើមទុរេនសរុប" value={trees.length} sub={`កម្មករ ${workers.length} នាក់`} onClick={() => navigate("/trees")} />
-          <StatCard icon={AlertTriangle} label="ត្រូវការការយកចិត្តទុកដាក់" value={needsAttention.length} accent={needsAttention.length ? C.red : C.green} sub="ដើមមានបញ្ហា" onClick={() => navigate("/trees")} />
-          <StatCard icon={Package} label={`បេះផ្លែស្អាតឆ្នាំ ${thisYear}`} value={totals.harvested} accent={C.greenMid} sub={`ទម្ងន់ ${totalWeight.toFixed(0)} kg`} />
-          <StatCard icon={TrendingDown} label="បាត់បង់ (ជ្រុះ+ខូច)" value={totals.fallen + totals.rotten + totals.ripeFallen} accent={C.goldDeep} sub="ផ្លែ" />
-        </div>
-      )}
+      {todayLoading ? <SkeletonBlock height={120} /> : (showToday || today.length > 0) && <TodayCard items={today} />}
 
-      {/* Live operational widgets — payroll owed and debt, so Home
-          reflects what actually needs attention right now, not just
-          year-to-date farm stats. */}
       {(showSales || showDebt) && !(showSales && (salesQ.isPending || customersQ.isPending)) && !(showDebt && expensesQ.isPending) && (
         <DebtRemindersCard
           sales={sales} customers={customers} expenses={expenses} vendors={vendors}
@@ -138,16 +157,8 @@ export function HomePage({ role }: { role: Role }) {
         />
       )}
 
-      {showPayroll && payroll && !workersQ.isPending && !workLogsQ.isPending && !paymentsQ.isPending && (
+      {showPayroll && payroll && !payrollLoading && (
         <PayrollCard summary={payroll} onOpen={() => navigate("/payroll")} />
-      )}
-
-      {showDebt && (
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-          {showDebt && (
-            <StatCard icon={Receipt} label="ចំណាយជំពាក់" value={<TotalsLines t={unpaidDebt} />} accent={!totalsIsZero(unpaidDebt) ? C.owed : C.paid} onClick={() => navigate("/expenses")} />
-          )}
-        </div>
       )}
 
       {showProfit && !(expensesQ.isPending || salesQ.isPending) && (
@@ -162,34 +173,31 @@ export function HomePage({ role }: { role: Role }) {
 
       {budget.rows.length > 0 && <BudgetOverview status={budget} compact onOpen={() => navigate("/expenses")} />}
 
-      {can(role, "farm") && can(role, "sales") && (expensesQ.isPending || salesQ.isPending) ? (
-        <SkeletonBlock height={90} />
-      ) : can(role, "farm") && can(role, "sales") && (
-        <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
-          <div className="text-sm font-semibold mb-3" style={{ color: C.green }}>សង្ខេបហិរញ្ញវត្ថុ ឆ្នាំ {thisYear}</div>
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-xl py-2.5" style={{ background: tint(C.greenMid, 12) }}><TrendingUp size={14} color={C.greenMid} className="mx-auto mb-1" /><div className="text-sm font-bold" style={{ color: C.greenMid }}>{fmtCurrency(yearRevenue, "KHR")}</div><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ចំណូល</div></div>
-            <div className="rounded-xl py-2.5" style={{ background: tint(C.red, 12) }}><TrendingDown size={14} color={C.red} className="mx-auto mb-1" /><div className="text-sm font-bold" style={{ color: C.red }}>{fmtCurrency(yearExpenses, "KHR")}</div><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ចំណាយ</div></div>
-            <div className="rounded-xl py-2.5" style={{ background: tint(C.gold, 22) }}><DollarSign size={14} color={C.goldDeep} className="mx-auto mb-1" /><div className="text-sm font-bold" style={{ color: netProfit >= 0 ? C.greenMid : C.red }}>{fmtCurrency(netProfit, "KHR")}</div><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ចំណេញសុទ្ធ</div></div>
-          </div>
-        </div>
+      {/* Sales staff don't see profit, so show them what was sold. */}
+      {showSales && !showProfit && !salesQ.isPending && (
+        <SummaryStrip className="" items={[
+          { label: "លក់បានខែនេះ", value: salesIn(iso.slice(0, 7)), color: C.greenMid, onClick: () => navigate("/sales") },
+          { label: `លក់បានឆ្នាំ ${thisYear}`, value: salesIn(String(thisYear)), color: C.greenMid },
+        ]} />
       )}
 
-      {showSales && (
-        <div className="grid grid-cols-2 short:grid-cols-4 lg:grid-cols-4 gap-3">
-          <StatCard icon={Store} label="ទីតាំងលក់" value={locations.length} onClick={() => navigate("/sales")} />
-          <StatCard icon={TrendingUp} label={`ចំណូលឆ្នាំ ${thisYear}`} value={fmtCurrency(yearRevenue, "KHR")} accent={C.greenMid} onClick={() => navigate("/sales")} />
-        </div>
+      {/* Farm figures only once there are trees (or fruit) to count. */}
+      {usesFarm && (
+        <SummaryStrip className="" items={[
+          { label: "ដើមទុរេន", value: trees.length, onClick: () => navigate("/trees") },
+          { label: `បេះបានឆ្នាំ ${thisYear}`, value: `${totals.harvested} ផ្លែ`, color: C.greenMid, sub: `${totalWeight.toFixed(0)} kg` },
+          { label: "បាត់បង់", value: `${totals.fallen + totals.rotten + totals.ripeFallen} ផ្លែ`, color: C.goldDeep, sub: "ជ្រុះ + ខូច" },
+        ]} />
       )}
 
-      {(showFarm || showSales) && (
-        <Suspense fallback={<div style={{ height: 260 }} />}><YearlyComparisonChart events={events} sales={sales} expenses={expenses} showYield={showFarm} showMoney={can(role, "farm") && showSales} thisYear={thisYear} /></Suspense>
+      {(usesFarm || (showProfit && (sales.length > 0 || expenses.length > 0))) && (
+        <Suspense fallback={<div style={{ height: 260 }} />}><YearlyComparisonChart events={events} sales={sales} expenses={expenses} showYield={usesFarm} showMoney={showProfit} thisYear={thisYear} /></Suspense>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {showFarm && needsAttention.length > 0 && (
           <div className="rounded-2xl p-4" style={{ background: tint(C.red, 8), border: `1px solid ${tint(C.red, 20)}` }}>
-            <div className="flex items-center gap-2 mb-2"><AlertTriangle size={16} color={C.red} /><span className="text-sm font-semibold" style={{ color: C.red }}>ដើមត្រូវការការថែទាំបន្ទាន់</span></div>
+            <div className="flex items-center gap-2 mb-2"><AlertTriangle size={16} color={C.red} /><span className="text-sm font-semibold" style={{ color: C.red }}>ដើមត្រូវការការថែទាំ ({needsAttention.length})</span></div>
             <div className="space-y-1.5">
               {needsAttention.slice(0, 4).map((t) => (
                 <button key={t.id} onClick={() => navigate(`/trees/${t.id}`)} className="w-full flex items-center justify-between text-xs py-1">

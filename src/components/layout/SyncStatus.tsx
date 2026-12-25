@@ -35,8 +35,8 @@ export function SyncStatus({ sync }: { sync: Sync }) {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[0.5625rem] font-semibold" style={{ background: tint(tone, 14), color: tone }}>
-        <Icon size={9} /> {label}
+      <button onClick={() => setOpen(true)} className="shrink-0 flex items-center gap-1 rounded-full px-2.5 min-h-9 text-[0.6875rem] font-semibold" style={{ background: tint(tone, 14), color: tone }}>
+        <Icon size={13} /> {label}
       </button>
       {open && (
         <SheetModal title="ទិន្នន័យមិនទាន់បញ្ជូន" onClose={() => setOpen(false)}>

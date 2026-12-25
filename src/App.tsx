@@ -14,10 +14,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { C } from "@/lib/tokens";
 import { APP_TABS, currentTabKey, roleInfo } from "@/lib/permissions";
-import { LogOut } from "lucide-react";
-import * as api from "@/api";
 import type { FarmSettings, Role } from "@/types/domain";
-import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { SyncStatus } from "@/components/layout/SyncStatus";
 
@@ -64,32 +61,43 @@ function LoadingScreen({ failed, onRetry }: { failed?: boolean; onRetry?: () => 
   );
 }
 
+/** Titles of pages that have no tab of their own. */
+const PAGE_TITLES: Record<string, string> = { attendance: "វត្តមានកម្មករ", batches: "បាច់ប្រមូលផល", audit: "ប្រវត្តិកែប្រែ" };
+
+function usePageTitle() {
+  const { pathname } = useLocation();
+  if (/^\/trees\/[^/]+$/.test(pathname)) return "ព័ត៌មានលម្អិតដើមទុរេន";
+  const key = currentTabKey(pathname);
+  return PAGE_TITLES[key] ?? APP_TABS.find((t) => t.key === key)?.label ?? "ទំព័រដើម";
+}
+
 function MobileHeader({ farm, role, profile, sync }: { farm: FarmSettings; role: Role; profile: NonNullable<ReturnType<typeof useAuth>["profile"]>; sync: ReturnType<typeof useOnlineSync> }) {
-  const confirm = useConfirm();
+  const navigate = useNavigate();
+  const isHome = useLocation().pathname === "/";
+  const title = usePageTitle();
+  const RoleIcon = roleInfo(role).icon;
   return (
-    <div data-app-header className="sticky top-0 z-30 px-4 pt-4 pb-3 no-print lg:hidden short:static short:pt-2 short:pb-2" style={{ background: `color-mix(in srgb, ${C.bg} 86%, transparent)`, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          {farm.logo ? <img src={farm.logo} alt="logo" className="w-[34px] h-[34px] rounded-full object-cover" style={{ border: `1px solid ${C.line}` }} /> : <DurianMark size={34} />}
-          <div>
-            <div className="font-extrabold text-[0.9375rem] leading-tight" style={{ color: C.green }}>{farm.farmName}</div>
-            <div className="text-[0.6875rem] flex items-center gap-1.5" style={{ color: C.inkSoft }}>
-              {roleInfo(role).label} · {profile.name}
-              <SyncStatus sync={sync} />
-            </div>
-          </div>
+    <div data-app-header className="sticky top-0 z-30 px-4 pt-3 pb-2 no-print lg:hidden short:static short:pt-2" style={{ background: `color-mix(in srgb, ${C.bg} 86%, transparent)`, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}>
+      <div className="flex items-center gap-2.5 min-h-11">
+        {farm.logo ? <img src={farm.logo} alt="" className="w-[34px] h-[34px] rounded-full object-cover shrink-0" style={{ border: `1px solid ${C.line}` }} /> : <DurianMark size={34} />}
+        <div className="flex-1 min-w-0">
+          {/* On the home page the farm is the title; elsewhere, the page is. */}
+          <h1 className={`font-extrabold leading-tight ${isHome ? "text-[0.9375rem]" : "text-lg"}`} style={{ color: C.green }}>{isHome ? farm.farmName : title}</h1>
+          <div className="text-[0.6875rem] truncate" style={{ color: C.inkSoft }}>{isHome ? `${roleInfo(role).label} · ${profile.name}` : farm.farmName}</div>
         </div>
-        <button onClick={async () => { if (await confirm({ title: "ចាកចេញពីគណនី?", message: "អ្នកនឹងត្រូវបញ្ចូល email និងពាក្យសម្ងាត់ម្តងទៀត ដើម្បីចូលប្រើប្រព័ន្ធ។", confirmLabel: "ចាកចេញ", danger: true })) api.signOut(); }} className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: C.bgAlt }}><LogOut size={15} color={C.red} /></button>
+        <SyncStatus sync={sync} />
+        <button onClick={() => navigate("/settings")} aria-label="គណនី និងកំណត់" className="w-11 h-11 -mr-1.5 flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center" style={{ background: C.bgAlt, border: `1px solid ${C.line}` }}>
+            {profile.photo ? <img src={profile.photo} alt="" className="w-full h-full object-cover" /> : <RoleIcon size={16} color={C.greenMid} />}
+          </span>
+        </button>
       </div>
     </div>
   );
 }
 
 function DesktopTopBar() {
-  const location = useLocation();
-  const tab = APP_TABS.find((t) => t.key === currentTabKey(location.pathname));
-  const isTreeDetail = /^\/trees\/[^/]+$/.test(location.pathname);
-  const title = isTreeDetail ? "ព័ត៌មានលម្អិតដើមទុរេន" : tab?.label ?? "ទំព័រដើម";
+  const title = usePageTitle();
   return (
     <div className="hidden lg:flex items-center justify-between px-8 py-5 no-print" style={{ borderBottom: `1px solid ${C.line}` }}>
       <h1 className="text-lg" style={{ color: C.green, fontWeight: "var(--font-heading-weight)" as never, letterSpacing: "-0.02em" }}>{title}</h1>

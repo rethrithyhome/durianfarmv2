@@ -7,7 +7,7 @@ import {
 import * as api from "@/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUpdateFarmSettings } from "@/hooks/useFarmSettings";
-import { can, SCOPED_ROLES } from "@/lib/permissions";
+import { can, roleInfo, SCOPED_ROLES } from "@/lib/permissions";
 import { C, tint } from "@/lib/tokens";
 import { FarmInfoSection } from "@/components/settings/FarmInfoSection";
 import { CurrencySection } from "@/components/settings/CurrencySection";
@@ -112,9 +112,27 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
     );
   }
 
+  const RoleIcon = roleInfo(role).icon;
+  const signOut = async () => { if (await confirm({ title: "ចាកចេញពីគណនី?", message: "អ្នកនឹងត្រូវបញ្ចូល email និងពាក្យសម្ងាត់ម្តងទៀត ដើម្បីចូលប្រើប្រព័ន្ធ។", confirmLabel: "ចាកចេញ", danger: true })) api.signOut(); };
+
   // Menu view
   return (
     <div className="pt-1 pb-4 space-y-4">
+      {profile && (
+        <div className="flex items-center gap-3 rounded-2xl p-3.5" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+          <div className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center shrink-0" style={{ background: C.bgAlt }}>
+            {profile.photo ? <img src={profile.photo} alt="" className="w-full h-full object-cover" /> : <RoleIcon size={20} color={C.greenMid} />}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-bold truncate" style={{ color: C.ink }}>{profile.name}</div>
+            <div className="text-[0.6875rem] truncate" style={{ color: C.inkSoft }}>{roleInfo(role).label}</div>
+          </div>
+          <button onClick={signOut} className="shrink-0 min-h-11 flex items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold" style={{ background: tint(C.red, 10), color: C.red }}>
+            <LogOut size={15} /> ចាកចេញ
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {sections.map((s) => {
           const Icon = s.icon;
@@ -138,10 +156,6 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
           );
         })}
       </div>
-
-      <button onClick={async () => { if (await confirm({ title: "ចាកចេញពីគណនី?", message: "អ្នកនឹងត្រូវបញ្ចូល email និងពាក្យសម្ងាត់ម្តងទៀត ដើម្បីចូលប្រើប្រព័ន្ធ។", confirmLabel: "ចាកចេញ", danger: true })) api.signOut(); }} className="w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold" style={{ background: C.bgAlt, color: C.red }}>
-        <LogOut size={14} /> ចាកចេញ
-      </button>
     </div>
   );
 }

@@ -5,9 +5,9 @@ import { C, R, SHADOW } from "@/lib/tokens";
 export interface SummaryItem { label: string; value: ReactNode; sub?: string; color?: string; onClick?: () => void }
 
 /** Two or three key figures in one low card, so the list below starts higher. */
-export function SummaryStrip({ items }: { items: SummaryItem[] }) {
+export function SummaryStrip({ items, className = "mb-3" }: { items: SummaryItem[]; className?: string }) {
   return (
-    <div className="flex mb-3 overflow-hidden" style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: R.lg, boxShadow: SHADOW.card }}>
+    <div className={`flex overflow-hidden ${className}`} style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: R.lg, boxShadow: SHADOW.card }}>
       {items.map((it, i) => {
         const Tag = it.onClick ? "button" : "div";
         return (
