@@ -59,10 +59,10 @@ export function BatchesPage() {
             <div key={b.id} className="rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
               <div className="flex items-center justify-between mb-1">
                 <div className="text-sm font-bold" style={{ color: C.green }}>{b.batchCode}</div>
-                <div className="flex items-center gap-2">
-                  <button onClick={() => setPrintBatch({ code: b.batchCode })}><Printer size={14} color={C.inkSoft} /></button>
-                  <a href={traceUrl(b.batchCode)} target="_blank" rel="noreferrer"><ExternalLink size={14} color={C.inkSoft} /></a>
-                  <button onClick={async () => { if (await confirm({ title: "លុបបាច់នេះ?", message: "QR ដែលបោះពុម្ពរួចនឹងលែងប្រើការទេ។", confirmLabel: "លុប", danger: true })) deleteM.mutate(b.id); }}>
+                <div className="flex items-center -my-2 -mr-3">
+                  <button aria-label="ព្រីន QR" className="w-11 h-11 flex items-center justify-center" onClick={() => setPrintBatch({ code: b.batchCode })}><Printer size={14} color={C.inkSoft} /></button>
+                  <a aria-label="បើកទំព័រប្រភព" className="w-11 h-11 flex items-center justify-center" href={traceUrl(b.batchCode)} target="_blank" rel="noreferrer"><ExternalLink size={14} color={C.inkSoft} /></a>
+                  <button aria-label="លុប" className="w-11 h-11 flex items-center justify-center" onClick={async () => { if (await confirm({ title: "លុបបាច់នេះ?", message: "QR ដែលបោះពុម្ពរួចនឹងលែងប្រើការទេ។", confirmLabel: "លុប", danger: true })) deleteM.mutate(b.id); }}>
                     <Trash2 size={14} color={C.red} />
                   </button>
                 </div>

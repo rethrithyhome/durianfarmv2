@@ -37,7 +37,7 @@ export function VendorForm({ initial, existing, onClose, onSaved }: Props) {
   };
 
   return (
-    <SheetModal title={initial ? "កែសម្រួលអ្នកលក់/ដេប៉ូ" : "បន្ថែមអ្នកលក់/ដេប៉ូថ្មី"} onClose={onClose}>
+    <SheetModal title={initial ? "កែសម្រួលអ្នកលក់/ដេប៉ូ" : "បន្ថែមអ្នកលក់/ដេប៉ូថ្មី"} onClose={onClose} guard>
       <Field label="ឈ្មោះហាង/ដេប៉ូ *"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="ឧ. ដេប៉ូប្រេង សុខា" className={inputCls} style={inputStyle} autoFocus /></Field>
       <Field label="លេខទូរស័ព្ទ"><input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" className={inputCls} style={inputStyle} /></Field>
       <Field label="អាសយដ្ឋាន"><input value={address} onChange={(e) => setAddress(e.target.value)} className={inputCls} style={inputStyle} /></Field>

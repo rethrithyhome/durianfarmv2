@@ -84,7 +84,7 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
   };
 
   return (
-    <SheetModal title={initial ? "កែសម្រួលចំណាយ" : "កត់ត្រាចំណាយថ្មី"} onClose={onClose}>
+    <SheetModal title={initial ? "កែសម្រួលចំណាយ" : "កត់ត្រាចំណាយថ្មី"} onClose={onClose} guard>
       <Field label="ប្រភេទចំណាយ">
         <div className="flex gap-2">
           <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} style={inputStyle}>

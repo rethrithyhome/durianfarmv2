@@ -1,7 +1,7 @@
 import { NONE } from "@/lib/empty";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, Plus, Pencil, Trash2, Users, User, Wallet, Clock, FileText, Phone } from "lucide-react";
+import { Search, Plus, Users, User, Wallet, Clock, FileText, Phone, ChevronRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkers, useCreateWorker, useUpdateWorker, useDeleteWorker } from "@/hooks/useWorkers";
 import { can } from "@/lib/permissions";
@@ -136,12 +136,7 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                 <Badge label={w.wageType === "monthly" ? "ប្រាក់ខែ" : "ប្រាក់ថ្ងៃ"} color={w.wageType === "monthly" ? C.greenMid : C.blue} />
                 {w.status === "inactive" && <Badge label="ឈប់ធ្វើការ" color={C.red} />}
               </div>
-              {can(role, "editWorker") && (
-                <div className="flex items-center gap-2 shrink-0">
-                  <span onClick={(e) => { e.stopPropagation(); setModal({ mode: "edit", worker: w }); }}><Pencil size={14} color={C.inkSoft} /></span>
-                  {can(role, "deleteWorker") && <span onClick={async (e) => { e.stopPropagation(); if (await confirm({ title: "លុបកម្មករ?", message: `លុប "${w.name}" ចេញពីប្រព័ន្ធ? កំណត់ត្រាម៉ោងធ្វើការ និងការបើកប្រាក់របស់គាត់នឹងត្រូវលុបផងដែរ។`, confirmLabel: "លុប", danger: true })) deleteM.mutate(w.id); }}><Trash2 size={14} color={C.red} /></span>}
-                </div>
-              )}
+              <ChevronRight size={16} color={C.inkSoft} className="shrink-0" />
             </button>
           ))}
         </div>

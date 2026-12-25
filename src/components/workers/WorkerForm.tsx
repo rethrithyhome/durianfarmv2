@@ -52,7 +52,7 @@ export function WorkerForm({ initial, allowedPlots, exchangeRate, canSetWage, on
   };
 
   return (
-    <SheetModal title={initial ? "កែសម្រួលកម្មករ" : "បន្ថែមកម្មករថ្មី"} onClose={onClose}>
+    <SheetModal title={initial ? "កែសម្រួលកម្មករ" : "បន្ថែមកម្មករថ្មី"} onClose={onClose} guard>
       <PhotoPicker value={photo} onChange={setPhoto} label="រូបថតកម្មករ" maxDim={480} quality={0.65} folder="workers" />
       <Field label="ឈ្មោះពេញ *"><input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} style={inputStyle} /></Field>
       <Field label="លេខទូរស័ព្ទ"><input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls} style={inputStyle} /></Field>

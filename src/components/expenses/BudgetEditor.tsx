@@ -51,7 +51,7 @@ export function BudgetEditor({ expenses, onClose }: { expenses: Expense[]; onClo
   };
 
   return (
-    <SheetModal title="ថវិកាប្រចាំខែ" onClose={onClose}>
+    <SheetModal title="ថវិកាប្រចាំខែ" onClose={onClose} guard>
       <div className="rounded-xl p-3 mb-3 text-[0.6875rem]" style={{ background: C.bgAlt, color: C.inkSoft }}>
         កំណត់ចំនួនអតិបរមា (៛) ដែលចង់ចំណាយក្នុងមួយខែ សម្រាប់ប្រភេទនីមួយៗ។ ទុកចន្លោះទំនេរ = គ្មានថវិកា។
         លេខតូចៗខាងក្រោមជា <b>មធ្យមភាគ ៣ ខែមុន</b> ដើម្បីជាគំនិត។

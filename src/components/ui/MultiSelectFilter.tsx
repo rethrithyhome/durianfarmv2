@@ -33,7 +33,7 @@ export function MultiSelectFilter<K extends string>({
 
   return (
     <>
-      <button onClick={openPicker} className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-[0.6875rem] font-medium shrink-0" style={{ background: selected.size > 0 ? tint(C.greenMid, 12) : C.card, border: `1px solid ${selected.size > 0 ? C.greenMid : C.line}`, color: selected.size > 0 ? C.greenMid : C.inkSoft }}>
+      <button onClick={openPicker} className="flex items-center gap-1.5 rounded-xl px-3 min-h-10 text-[0.6875rem] font-medium shrink-0" style={{ background: selected.size > 0 ? tint(C.greenMid, 12) : C.card, border: `1px solid ${selected.size > 0 ? C.greenMid : C.line}`, color: selected.size > 0 ? C.greenMid : C.inkSoft }}>
         <ListFilter size={13} />
         {label}{selected.size > 0 ? ` (${selected.size})` : ""}
       </button>

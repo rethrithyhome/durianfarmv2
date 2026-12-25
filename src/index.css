@@ -47,8 +47,6 @@ input:focus, select:focus, textarea:focus {
 @keyframes moreItem { from { opacity: 0; transform: translateY(14px) scale(0.8); } 70% { transform: translateY(-2px) scale(1.03); } to { opacity: 1; transform: none; } }
 @keyframes moreDim { from { opacity: 0; } }
 @keyframes moreDimOut { to { opacity: 0; } }
-.more-pop, .more-pop-out { transform-origin: 50% calc(100% + 2.75rem); }
-@variant short { .more-pop, .more-pop-out { transform-origin: -2.75rem 50%; } }
 .more-pop { animation: morePop .28s cubic-bezier(.2,.8,.3,1) backwards; }
 .more-pop-out { animation: morePopOut .15s ease-in forwards; pointer-events: none; }
 .more-item { animation: moreItem .26s ease-out backwards; }

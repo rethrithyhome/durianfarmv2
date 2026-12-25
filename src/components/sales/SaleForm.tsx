@@ -64,7 +64,7 @@ export function SaleForm({ initial, locations, customers, exchangeRate, onAddCus
   };
 
   return (
-    <SheetModal title={initial ? "កែសម្រួលការលក់" : "កត់ត្រាការលក់ថ្មី"} onClose={onClose}>
+    <SheetModal title={initial ? "កែសម្រួលការលក់" : "កត់ត្រាការលក់ថ្មី"} onClose={onClose} guard>
       <Field label="ទីតាំង *">
         <select value={locationId} onChange={(e) => setLocationId(e.target.value)} className={inputCls} style={inputStyle}>
           {locations.length === 0 && <option value="">មិនទាន់មានទីតាំង</option>}

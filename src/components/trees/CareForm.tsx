@@ -29,7 +29,7 @@ export function CareForm({ treeId, workers, onClose, onSubmit }: Props) {
   };
 
   return (
-    <SheetModal title="កត់ត្រាការថែទាំថ្មី" onClose={onClose}>
+    <SheetModal title="កត់ត្រាការថែទាំថ្មី" onClose={onClose} guard>
       <Field label="ប្រភេទការថែទាំ">
         <div className="grid grid-cols-2 gap-2">
           {CARE_TYPES.map((c) => { const Icon = c.icon; return (

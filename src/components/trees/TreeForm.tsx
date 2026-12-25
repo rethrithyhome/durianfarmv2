@@ -46,7 +46,7 @@ export function TreeForm({ initial, allowedPlots, existingTrees, onClose, onSubm
   };
 
   return (
-    <SheetModal title={initial ? "កែសម្រួលដើមទុរេន" : "បន្ថែមដើមទុរេនថ្មី"} onClose={onClose}>
+    <SheetModal title={initial ? "កែសម្រួលដើមទុរេន" : "បន្ថែមដើមទុរេនថ្មី"} onClose={onClose} guard changed={lat !== (initial?.lat ?? null) || lng !== (initial?.lng ?? null)}>
       <PhotoPicker value={photo} onChange={setPhoto} label="រូបភាពដើមទុរេន" folder="trees" />
       <Field label="លេខកូដដើម *">
         <input

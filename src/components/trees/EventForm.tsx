@@ -51,7 +51,7 @@ export function EventForm({ treeId, cycleId, workers, locations, onClose, onSubm
   };
 
   return (
-    <SheetModal title="កត់ត្រាទិន្នផល" onClose={onClose}>
+    <SheetModal title="កត់ត្រាទិន្នផល" onClose={onClose} guard>
       <Field label="ប្រភេទ">
         <div className="grid grid-cols-2 gap-2">
           {YIELD_EVENT_TYPES.map((y) => (

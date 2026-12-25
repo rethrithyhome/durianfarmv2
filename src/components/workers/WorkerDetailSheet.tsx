@@ -76,11 +76,11 @@ export function WorkerDetailSheet({
 
       {can(role, "editWorker") && (
         <div className="flex gap-2">
-          <button onClick={onEdit} className="flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold" style={{ background: C.bgAlt, color: C.green }}>
+          <button onClick={onEdit} className="flex-1 flex items-center justify-center gap-1.5 rounded-xl py-3 text-sm font-semibold" style={{ background: C.bgAlt, color: C.green }}>
             <Pencil size={13} /> កែសម្រួល
           </button>
           {can(role, "deleteWorker") && (
-            <button onClick={onDelete} className="flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold" style={{ background: tint(C.red, 10), color: C.red }}>
+            <button onClick={onDelete} className="flex-1 flex items-center justify-center gap-1.5 rounded-xl py-3 text-sm font-semibold" style={{ background: tint(C.red, 10), color: C.red }}>
               <Trash2 size={13} /> លុប
             </button>
           )}
