@@ -301,7 +301,7 @@ function DaySheet({ role, workers, logs, date, setDate }: { role: Role; workers:
 
       {/* Save bar — sits above the bottom nav on phones */}
       {canSave && (
-        <div className="fixed inset-x-0 z-30 px-4 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] lg:bottom-4 lg:left-64 pointer-events-none">
+        <div className="fixed inset-x-0 z-30 px-4 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] lg:bottom-4 lg:left-64 short:bottom-3 short:left-[calc(80px+env(safe-area-inset-left))] pointer-events-none">
           <div className="max-w-md mx-auto pointer-events-auto">
             {error && <div className="rounded-xl px-3 py-2 mb-2 text-[0.6875rem]" style={{ background: C.card, color: RED, border: `1px solid ${tint(RED, 30)}` }}>{error}</div>}
             <button onClick={save} disabled={saveDay.isPending || changed.length === 0}
@@ -453,7 +453,7 @@ export function AttendancePage({ role }: { role: Role }) {
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const header = document.querySelector<HTMLElement>("[data-app-header]");
-    const setTop = () => rootRef.current?.style.setProperty("--att-sticky-top", `${header && getComputedStyle(header).display !== "none" ? header.offsetHeight : 0}px`);
+    const setTop = () => rootRef.current?.style.setProperty("--att-sticky-top", `${header && getComputedStyle(header).position === "sticky" && getComputedStyle(header).display !== "none" ? header.offsetHeight : 0}px`);
     setTop();
     window.addEventListener("resize", setTop);
     return () => window.removeEventListener("resize", setTop);

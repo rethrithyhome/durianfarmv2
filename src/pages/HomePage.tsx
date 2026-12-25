@@ -118,7 +118,7 @@ export function HomePage({ role }: { role: Role }) {
       {showFarm && treesQ.isPending ? (
         <SkeletonStatGrid count={4} />
       ) : showFarm && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 short:grid-cols-4 lg:grid-cols-4 gap-3">
           <StatCard icon={TreePine} label="ដើមទុរេនសរុប" value={trees.length} sub={`កម្មករ ${workers.length} នាក់`} onClick={() => navigate("/trees")} />
           <StatCard icon={AlertTriangle} label="ត្រូវការការយកចិត្តទុកដាក់" value={needsAttention.length} accent={needsAttention.length ? C.red : C.green} sub="ដើមមានបញ្ហា" onClick={() => navigate("/trees")} />
           <StatCard icon={Package} label={`បេះផ្លែស្អាតឆ្នាំ ${thisYear}`} value={totals.harvested} accent={C.greenMid} sub={`ទម្ងន់ ${totalWeight.toFixed(0)} kg`} />
@@ -176,7 +176,7 @@ export function HomePage({ role }: { role: Role }) {
       )}
 
       {showSales && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 short:grid-cols-4 lg:grid-cols-4 gap-3">
           <StatCard icon={Store} label="ទីតាំងលក់" value={locations.length} onClick={() => navigate("/sales")} />
           <StatCard icon={TrendingUp} label={`ចំណូលឆ្នាំ ${thisYear}`} value={fmtCurrency(yearRevenue, "KHR")} accent={C.greenMid} onClick={() => navigate("/sales")} />
         </div>

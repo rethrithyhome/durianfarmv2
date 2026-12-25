@@ -200,7 +200,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
         </button>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+      <div className="grid grid-cols-2 short:grid-cols-4 lg:grid-cols-4 gap-3 mb-3">
         <StatCard icon={Users} label="កម្មករប្រាក់ខែ" value={monthlyWorkers.length} accent={C.greenMid} />
         <StatCard icon={Clock} label="កម្មករប្រាក់ថ្ងៃ" value={hourlyWorkers.length} accent={C.blue} />
         {can(role, "payWages") && (
@@ -393,8 +393,8 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                 })}
               </div>
 
-              <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-4 rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}`, boxShadow: "var(--shadow-float)" }}>
-                <div className="flex items-center justify-between mb-2">
+              <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-4 short:bottom-2 rounded-2xl p-3 short:p-2 short:pl-4 short:flex short:items-center short:gap-4" style={{ background: C.card, border: `1px solid ${C.line}`, boxShadow: "var(--shadow-float)" }}>
+                <div className="flex items-center justify-between mb-2 short:mb-0 short:gap-3 short:shrink-0">
                   <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>សរុបត្រូវបង់</div>
                   <div className="text-base font-bold" style={{ color: C.green }}>{fmtCurrency(batchTotalKhr, "KHR")}</div>
                 </div>

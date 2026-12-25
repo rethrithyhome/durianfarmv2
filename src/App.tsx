@@ -88,14 +88,14 @@ function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings[
 
   return (
     <>
-      <div className="fixed bottom-0 left-0 right-0 z-30 flex justify-center no-print lg:hidden">
-        <div className="w-full max-w-md px-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-          <div className="flex items-center justify-between px-1 py-1.5" style={{ background: "var(--grad-primary)", borderRadius: R.lg, boxShadow: SHADOW.float }}>
+      <div className="fixed bottom-0 left-0 right-0 z-30 flex justify-center no-print lg:hidden short:top-0 short:right-auto short:items-center short:pl-[env(safe-area-inset-left)]">
+        <div className="w-full max-w-md px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] short:w-[84px] short:h-full short:px-2 short:pt-2 short:pb-[max(8px,env(safe-area-inset-bottom))]">
+          <div className="flex items-center justify-between px-1 py-1.5 short:flex-col short:items-stretch short:h-full" style={{ background: "var(--grad-primary)", borderRadius: R.lg, boxShadow: SHADOW.float }}>
             {primary.map((it) => {
               const Icon = it.icon;
               const activeItem = currentTab === it.key || (it.key === "home" && location.pathname === "/");
               return (
-                <button key={it.key} onClick={() => go(it.key)} className="relative flex-1 flex flex-col items-center gap-0.5 py-1.5" style={{ background: activeItem ? "rgba(255,255,255,0.14)" : "transparent", borderRadius: R.base }}>
+                <button key={it.key} onClick={() => go(it.key)} className="relative flex-1 flex flex-col items-center gap-0.5 py-1.5 short:justify-center" style={{ background: activeItem ? "rgba(255,255,255,0.14)" : "transparent", borderRadius: R.base }}>
                   {activeItem && <span className="absolute -top-0.5 w-6 h-0.5 rounded-full" style={{ background: C.onGradient }} />}
                   <Icon size={17} color={activeItem ? C.onGradient : "rgba(255,255,255,0.9)"} />
                   <span className="text-[0.5625rem] font-medium" style={{ color: activeItem ? "#fff" : "rgba(255,255,255,0.88)" }}>{it.label}</span>
@@ -103,7 +103,7 @@ function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings[
               );
             })}
             {overflow.length > 0 && (
-              <button onClick={() => setMoreOpen(true)} className="relative flex-1 flex flex-col items-center gap-0.5 py-1.5" style={{ background: overflowActive ? "rgba(255,255,255,0.14)" : "transparent", borderRadius: R.base }}>
+              <button onClick={() => setMoreOpen(true)} className="relative flex-1 flex flex-col items-center gap-0.5 py-1.5 short:justify-center" style={{ background: overflowActive ? "rgba(255,255,255,0.14)" : "transparent", borderRadius: R.base }}>
                 {overflowActive && <span className="absolute -top-0.5 w-6 h-0.5 rounded-full" style={{ background: C.onGradient }} />}
                 <MoreHorizontal size={17} color={overflowActive ? C.onGradient : "rgba(255,255,255,0.9)"} />
                 <span className="text-[0.5625rem] font-medium" style={{ color: overflowActive ? "#fff" : "rgba(255,255,255,0.88)" }}>បន្ថែម</span>
@@ -136,7 +136,7 @@ function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings[
 function MobileHeader({ farm, role, profile, sync }: { farm: FarmSettings; role: Role; profile: NonNullable<ReturnType<typeof useAuth>["profile"]>; sync: ReturnType<typeof useOnlineSync> }) {
   const confirm = useConfirm();
   return (
-    <div data-app-header className="sticky top-0 z-30 px-4 pt-4 pb-3 no-print lg:hidden" style={{ background: `color-mix(in srgb, ${C.bg} 86%, transparent)`, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}>
+    <div data-app-header className="sticky top-0 z-30 px-4 pt-4 pb-3 no-print lg:hidden short:static short:pt-2 short:pb-2" style={{ background: `color-mix(in srgb, ${C.bg} 86%, transparent)`, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           {farm.logo ? <img src={farm.logo} alt="logo" className="w-[34px] h-[34px] rounded-full object-cover" style={{ border: `1px solid ${C.line}` }} /> : <DurianMark size={34} />}
@@ -202,11 +202,11 @@ function AuthedShell() {
         <ScrollMemory />
         <Sidebar role={role} visibility={farm.visibility} farm={farm} profile={profile} online={online} pending={pending} />
 
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex-1 min-w-0 flex flex-col short:pl-[calc(80px+env(safe-area-inset-left))] short:pr-[env(safe-area-inset-right)]">
           <MobileHeader farm={farm} role={role} profile={profile} sync={sync} />
           <DesktopTopBar />
 
-          <main className="flex-1 px-4 lg:px-8 py-1 lg:py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 rise" key={location.pathname}>
+          <main className="flex-1 px-4 lg:px-8 py-1 lg:py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 short:pb-8 rise" key={location.pathname}>
             <div className="max-w-6xl mx-auto">
               <AppErrorBoundary resetKey={location.pathname}>
               <Suspense fallback={<SkeletonList count={5} />}>
