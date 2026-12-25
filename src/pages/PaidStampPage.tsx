@@ -226,7 +226,7 @@ export function PaidStampPage() {
           <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: tint("#C62828", 12) }}><Stamp size={18} color="#C62828" /></div>
           <div>
             <div className="text-base font-bold" style={{ color: C.green }}>បោះត្រា «ទូទាត់រួច»</div>
-            <div className="text-[11px]" style={{ color: C.inkSoft }}>ជ្រើសរូបវិក្កយបត្រ → បោះត្រា → ផ្ញើតាម Telegram ឬរក្សាទុក</div>
+            <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ជ្រើសរូបវិក្កយបត្រ → បោះត្រា → ផ្ញើតាម Telegram ឬរក្សាទុក</div>
           </div>
         </div>
 
@@ -242,7 +242,7 @@ export function PaidStampPage() {
         ) : (<>
         <div className="rounded-2xl p-3 mb-3 space-y-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
           <label className="block" id="stamp-vendor">
-            <span className="text-[11px] font-semibold" style={{ color: C.ink }}>ដេប៉ូ / អ្នកលក់ <span style={{ color: C.red }}>*</span></span>
+            <span className="text-[0.6875rem] font-semibold" style={{ color: C.ink }}>ដេប៉ូ / អ្នកលក់ <span style={{ color: C.red }}>*</span></span>
             <select value={vendorId} onChange={(e) => { setVendorId(e.target.value); setError(""); }} className={inputCls + " mt-1"}
               style={{ ...inputStyle, ...(error && !vendorId ? { borderColor: C.red } : {}) }}>
               <option value="">— ជ្រើសដេប៉ូ —</option>
@@ -251,20 +251,20 @@ export function PaidStampPage() {
           </label>
           <div className="flex gap-2">
             <label className="block flex-1">
-              <span className="text-[11px] font-semibold" style={{ color: C.ink }}>លេខវិក្កយបត្រ <span className="font-normal" style={{ color: C.inkSoft }}>(ស្រេចចិត្ត)</span></span>
+              <span className="text-[0.6875rem] font-semibold" style={{ color: C.ink }}>លេខវិក្កយបត្រ <span className="font-normal" style={{ color: C.inkSoft }}>(ស្រេចចិត្ត)</span></span>
               <input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} placeholder="ឧ. INV-00123" className={inputCls + " mt-1"} style={inputStyle} />
             </label>
             <label className="block flex-1">
-              <span className="text-[11px] font-semibold" style={{ color: C.ink }}>កំណត់ចំណាំ <span className="font-normal" style={{ color: C.inkSoft }}>(ស្រេចចិត្ត)</span></span>
+              <span className="text-[0.6875rem] font-semibold" style={{ color: C.ink }}>កំណត់ចំណាំ <span className="font-normal" style={{ color: C.inkSoft }}>(ស្រេចចិត្ត)</span></span>
               <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="ឧ. ជី ខែ១២" className={inputCls + " mt-1"} style={inputStyle} />
             </label>
           </div>
           <label className="block">
-            <span className="text-[11px] font-semibold" style={{ color: C.ink }}>កាលបរិច្ឆេទលើត្រា</span>
+            <span className="text-[0.6875rem] font-semibold" style={{ color: C.ink }}>កាលបរិច្ឆេទលើត្រា</span>
             <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className={inputCls + " mt-1"} style={inputStyle} />
           </label>
           <div>
-            <div className="text-[11px] font-semibold mb-1" style={{ color: C.ink }}>ទីតាំងត្រា (រូបទាំងអស់)</div>
+            <div className="text-[0.6875rem] font-semibold mb-1" style={{ color: C.ink }}>ទីតាំងត្រា (រូបទាំងអស់)</div>
             <div className="flex gap-1.5">
               {STAMP_POSITIONS.map((p) => (
                 <button key={p.key} onClick={() => setPosAll(p.key)} className="flex-1 rounded-lg py-1.5 text-sm font-bold"
@@ -283,7 +283,7 @@ export function PaidStampPage() {
           </button>
         )}
 
-        {error && <div className="rounded-xl px-3 py-2 text-[11px] mb-3" style={{ background: tint(C.red, 10), color: C.red }}>{error}</div>}
+        {error && <div className="rounded-xl px-3 py-2 text-[0.6875rem] mb-3" style={{ background: tint(C.red, 10), color: C.red }}>{error}</div>}
 
         <div className="grid grid-cols-2 gap-3">
           {items.map((it, i) => (
@@ -291,10 +291,10 @@ export function PaidStampPage() {
               <div className="relative aspect-[3/4] flex items-center justify-center" style={{ background: C.bgAlt }}>
                 {it.url
                   ? <img src={it.url} alt={`វិក្កយបត្រ ${i + 1}`} className="w-full h-full object-contain" />
-                  : <span className="text-[11px]" style={{ color: C.inkSoft }}>កំពុងបោះត្រា...</span>}
-                {it.url && it.key !== keyOf(it) && <span className="absolute inset-0 flex items-center justify-center text-[11px] font-semibold" style={{ background: "rgba(255,255,255,0.55)", color: C.ink }}>កំពុងបោះត្រា...</span>}
+                  : <span className="text-[0.6875rem]" style={{ color: C.inkSoft }}>កំពុងបោះត្រា...</span>}
+                {it.url && it.key !== keyOf(it) && <span className="absolute inset-0 flex items-center justify-center text-[0.6875rem] font-semibold" style={{ background: "rgba(255,255,255,0.55)", color: C.ink }}>កំពុងបោះត្រា...</span>}
                 <button aria-label="ដកចេញ" onClick={() => remove(it.id)} className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full flex items-center justify-center" style={{ background: "rgba(0,0,0,0.55)" }}><X size={14} color="#fff" /></button>
-                <span className="absolute top-1.5 left-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}>{khmerDigits(String(i + 1))}</span>
+                <span className="absolute top-1.5 left-1.5 rounded-full px-2 py-0.5 text-[0.625rem] font-bold" style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}>{khmerDigits(String(i + 1))}</span>
               </div>
               <div className="flex">
                 {STAMP_POSITIONS.map((p) => (
@@ -311,18 +311,18 @@ export function PaidStampPage() {
       {tab === "new" && items.length > 0 && (
         <div className="fixed bottom-0 inset-x-0 z-50 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]" style={{ background: C.card, borderTop: `1px solid ${C.line}` }}>
           <div className="max-w-2xl mx-auto">
-            <div className="text-[10.5px] text-center mb-2" style={{ color: C.inkSoft }}>
+            <div className="text-[0.65625rem] text-center mb-2" style={{ color: C.inkSoft }}>
               {busy || (ready ? `${khmerDigits(String(items.length))} រូប · ${totalKb >= 1024 ? (totalKb / 1024).toFixed(1) + " MB" : totalKb + " KB"}` : "កំពុងបោះត្រា...")}
             </div>
             {saveState && saveState !== "error" && (
-              <div className="text-[11px] text-center mb-2 flex items-center justify-center gap-1 font-semibold" style={{ color: saveState === "queued" ? C.goldDeep : C.greenMid }}>
+              <div className="text-[0.6875rem] text-center mb-2 flex items-center justify-center gap-1 font-semibold" style={{ color: saveState === "queued" ? C.goldDeep : C.greenMid }}>
                 {saveState === "saving" && <><CloudUpload size={13} /> កំពុងរក្សាទុកក្នុងប្រព័ន្ធ...</>}
                 {saveState === "saved" && <><CloudCheck size={13} /> បានរក្សាទុកក្នុងប្រព័ន្ធ — មើលបានក្នុង «ប្រវត្តិ»</>}
                 {saveState === "queued" && <><CloudUpload size={13} /> គ្មានអ៊ីនធឺណិត — នឹងរក្សាទុកក្នុងប្រព័ន្ធ ពេលមានអ៊ីនធឺណិតវិញ</>}
               </div>
             )}
             {saveHint && (
-              <div className="text-[11px] text-center mb-2 rounded-lg px-2 py-1.5" style={{ background: tint(C.greenMid, 10), color: C.green }}>
+              <div className="text-[0.6875rem] text-center mb-2 rounded-lg px-2 py-1.5" style={{ background: tint(C.greenMid, 10), color: C.green }}>
                 {isIOS && canShare
                   ? "ក្នុងផ្ទាំងដែលបើកឡើង ចុច «រក្សាទុករូបភាព / Save Images» ដើម្បីដាក់ចូលអាល់ប៊ុម"
                   : "បានរក្សាទុក — រកមើលក្នុង Gallery ឬថត Downloads"}
@@ -339,7 +339,7 @@ export function PaidStampPage() {
               )}
             </div>
             {items.length > 1 && (
-              <button onClick={download} disabled={!ready || !!busy} className="w-full flex items-center justify-center gap-1.5 pt-2 text-[11px] font-semibold disabled:opacity-60" style={{ color: C.greenMid }}>
+              <button onClick={download} disabled={!ready || !!busy} className="w-full flex items-center justify-center gap-1.5 pt-2 text-[0.6875rem] font-semibold disabled:opacity-60" style={{ color: C.greenMid }}>
                 <Download size={13} /> ទាញយកជាឯកសារ ZIP តែមួយ
               </button>
             )}

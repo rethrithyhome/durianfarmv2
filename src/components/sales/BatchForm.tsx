@@ -42,7 +42,7 @@ export function BatchForm({ events, trees, farmName, onClose, onSubmit }: Props)
 
   return (
     <SheetModal title="បង្កើតបាច់ប្រមូលផលថ្មី" onClose={onClose}>
-      <div className="rounded-xl p-3 text-[11px] mb-4" style={{ background: `color-mix(in srgb, ${C.blue} 10%, transparent)`, color: C.brown }}>
+      <div className="rounded-xl p-3 text-[0.6875rem] mb-4" style={{ background: `color-mix(in srgb, ${C.blue} 10%, transparent)`, color: C.brown }}>
         ជ្រើសរើសកំណត់ត្រាប្រមូលផលដែលនឹងវេចខ្ចប់ជាមួយគ្នា — ប្រព័ន្ធនឹងបង្កើតកូដ QR មួយ ដែលអ្នកទិញអាចស្កេនមើលប្រភពដើមទាំងអស់
       </div>
 
@@ -56,10 +56,10 @@ export function BatchForm({ events, trees, farmName, onClose, onSubmit }: Props)
       ) : (
         <>
           <div className="flex items-center justify-between mb-2">
-            <button onClick={() => setSelected(candidates.every((e) => selected[e.id]) ? {} : Object.fromEntries(candidates.map((e) => [e.id, true])))} className="text-[11px] font-semibold" style={{ color: C.greenMid }}>
+            <button onClick={() => setSelected(candidates.every((e) => selected[e.id]) ? {} : Object.fromEntries(candidates.map((e) => [e.id, true])))} className="text-[0.6875rem] font-semibold" style={{ color: C.greenMid }}>
               {candidates.every((e) => selected[e.id]) ? "ដកការជ្រើសទាំងអស់" : "ជ្រើសទាំងអស់"}
             </button>
-            <div className="text-[11px]" style={{ color: C.inkSoft }}>ជ្រើស {selectedIds.length}/{candidates.length} · {totalQty} ផ្លែ</div>
+            <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ជ្រើស {selectedIds.length}/{candidates.length} · {totalQty} ផ្លែ</div>
           </div>
           <div className="space-y-1.5 mb-4 max-h-64 overflow-y-auto">
             {candidates.map((e) => {

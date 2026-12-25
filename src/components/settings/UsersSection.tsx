@@ -31,12 +31,12 @@ export function UsersSection({ role }: { role: Role }) {
   return (
     <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
       {can(role, "manageUsers") && (
-        <button onClick={() => setUserModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold mb-3" style={{ background: C.green, color: C.onAccent }}>
+        <button onClick={() => setUserModal({ mode: "add" })} className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold mb-3" style={{ background: C.green, color: C.onAccent }}>
           <UserPlus size={12} /> បន្ថែមអ្នកប្រើប្រាស់
         </button>
       )}
       {users.length === 0 ? (
-        <div className="text-[11px]" style={{ color: C.inkSoft }}>មិនទាន់មានអ្នកប្រើប្រាស់ទេ</div>
+        <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>មិនទាន់មានអ្នកប្រើប្រាស់ទេ</div>
       ) : (
         <div className="space-y-2">
           {users.map((u) => {
@@ -50,7 +50,7 @@ export function UsersSection({ role }: { role: Role }) {
                   <div className="text-xs font-semibold truncate" style={{ color: C.ink }}>
                     {u.name} {u.status === "inactive" && <Badge label="អសកម្ម" color={C.red} />}
                   </div>
-                  <div className="text-[10.5px] truncate" style={{ color: C.inkSoft }}>
+                  <div className="text-[0.65625rem] truncate" style={{ color: C.inkSoft }}>
                     {ri.label}{u.phone ? ` · ${u.phone}` : ""}{u.plots.length > 0 ? ` · ${u.plots.join(", ")}` : ""}
                   </div>
                 </div>

@@ -145,7 +145,7 @@ export function HomePage({ role }: { role: Role }) {
       {showDebt && (
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           {showDebt && (
-            <StatCard icon={Receipt} label="ចំណាយជំពាក់" value={<TotalsLines t={unpaidDebt} />} accent={!totalsIsZero(unpaidDebt) ? C.red : C.greenMid} onClick={() => navigate("/expenses")} />
+            <StatCard icon={Receipt} label="ចំណាយជំពាក់" value={<TotalsLines t={unpaidDebt} />} accent={!totalsIsZero(unpaidDebt) ? C.owed : C.paid} onClick={() => navigate("/expenses")} />
           )}
         </div>
       )}
@@ -168,9 +168,9 @@ export function HomePage({ role }: { role: Role }) {
         <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
           <div className="text-sm font-semibold mb-3" style={{ color: C.green }}>សង្ខេបហិរញ្ញវត្ថុ ឆ្នាំ {thisYear}</div>
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-xl py-2.5" style={{ background: tint(C.greenMid, 12) }}><TrendingUp size={14} color={C.greenMid} className="mx-auto mb-1" /><div className="text-sm font-bold" style={{ color: C.greenMid }}>{fmtCurrency(yearRevenue, "KHR")}</div><div className="text-[10px]" style={{ color: C.inkSoft }}>ចំណូល</div></div>
-            <div className="rounded-xl py-2.5" style={{ background: tint(C.red, 12) }}><TrendingDown size={14} color={C.red} className="mx-auto mb-1" /><div className="text-sm font-bold" style={{ color: C.red }}>{fmtCurrency(yearExpenses, "KHR")}</div><div className="text-[10px]" style={{ color: C.inkSoft }}>ចំណាយ</div></div>
-            <div className="rounded-xl py-2.5" style={{ background: tint(C.gold, 22) }}><DollarSign size={14} color={C.goldDeep} className="mx-auto mb-1" /><div className="text-sm font-bold" style={{ color: netProfit >= 0 ? C.greenMid : C.red }}>{fmtCurrency(netProfit, "KHR")}</div><div className="text-[10px]" style={{ color: C.inkSoft }}>ចំណេញសុទ្ធ</div></div>
+            <div className="rounded-xl py-2.5" style={{ background: tint(C.greenMid, 12) }}><TrendingUp size={14} color={C.greenMid} className="mx-auto mb-1" /><div className="text-sm font-bold" style={{ color: C.greenMid }}>{fmtCurrency(yearRevenue, "KHR")}</div><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ចំណូល</div></div>
+            <div className="rounded-xl py-2.5" style={{ background: tint(C.red, 12) }}><TrendingDown size={14} color={C.red} className="mx-auto mb-1" /><div className="text-sm font-bold" style={{ color: C.red }}>{fmtCurrency(yearExpenses, "KHR")}</div><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ចំណាយ</div></div>
+            <div className="rounded-xl py-2.5" style={{ background: tint(C.gold, 22) }}><DollarSign size={14} color={C.goldDeep} className="mx-auto mb-1" /><div className="text-sm font-bold" style={{ color: netProfit >= 0 ? C.greenMid : C.red }}>{fmtCurrency(netProfit, "KHR")}</div><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ចំណេញសុទ្ធ</div></div>
           </div>
         </div>
       )}
@@ -211,7 +211,7 @@ export function HomePage({ role }: { role: Role }) {
                 return (
                   <div key={c.id} className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: tint(ci.color, 10) }}><Icon size={14} color={ci.color} /></div>
-                    <div className="flex-1 min-w-0"><div className="text-xs font-medium truncate" style={{ color: C.ink }}>{ci.label} · {t ? t.code : "ដើមទាំងអស់"}</div><div className="text-[10.5px]" style={{ color: C.inkSoft }}>{fmtDate(c.date)}</div></div>
+                    <div className="flex-1 min-w-0"><div className="text-xs font-medium truncate" style={{ color: C.ink }}>{ci.label} · {t ? t.code : "ដើមទាំងអស់"}</div><div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>{fmtDate(c.date)}</div></div>
                   </div>
                 );
               })}
@@ -223,7 +223,7 @@ export function HomePage({ role }: { role: Role }) {
           <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-1.5"><History size={15} color={C.green} /><span className="text-sm font-semibold" style={{ color: C.green }}>សកម្មភាពថ្មីៗក្នុងចម្ការ</span></div>
-              <button onClick={() => navigate("/audit")} className="text-[11px] font-semibold" style={{ color: C.greenMid }}>មើលទាំងអស់</button>
+              <button onClick={() => navigate("/audit")} className="text-[0.6875rem] font-semibold" style={{ color: C.greenMid }}>មើលទាំងអស់</button>
             </div>
             <div className="space-y-2.5">
               {recentActivity.map((l) => {
@@ -236,7 +236,7 @@ export function HomePage({ role }: { role: Role }) {
                       <div className="text-xs font-medium truncate" style={{ color: C.ink }}>
                         {AUDIT_ACTION_LABELS[l.action]} {AUDIT_TABLE_LABELS[l.tableName] ?? l.tableName}{l.summary ? ` · ${l.summary}` : ""}
                       </div>
-                      <div className="text-[10.5px]" style={{ color: C.inkSoft }}>{l.actorName ?? "—"} · {relativeTime(l.createdAt)}</div>
+                      <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>{l.actorName ?? "—"} · {relativeTime(l.createdAt)}</div>
                     </div>
                   </div>
                 );

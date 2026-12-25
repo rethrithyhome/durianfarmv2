@@ -133,25 +133,25 @@ export function PayrollReportPage() {
         <div className="flex items-center justify-between mb-3">
           <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
           <div className="flex items-center gap-2">
-            <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
+            <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
             <PdfButton filename={"payroll"} />
             <PrintButton filename="payroll-report" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" />
           </div>
         </div>
 
         <div className="flex rounded-xl p-1 mb-3" style={{ background: C.bgAlt }}>
-          <button onClick={() => setMode("daily")} className="flex-1 rounded-lg py-2 text-[11px] font-semibold" style={{ background: mode === "daily" ? C.card : "transparent", color: mode === "daily" ? C.green : C.inkSoft }}>ប្រាក់ថ្ងៃ (តាមថ្ងៃ)</button>
-          <button onClick={() => setMode("salary")} className="flex-1 rounded-lg py-2 text-[11px] font-semibold" style={{ background: mode === "salary" ? C.card : "transparent", color: mode === "salary" ? C.green : C.inkSoft }}>ប្រាក់ខែ (តាមខួប)</button>
+          <button onClick={() => setMode("daily")} className="flex-1 rounded-lg py-2 text-[0.6875rem] font-semibold" style={{ background: mode === "daily" ? C.card : "transparent", color: mode === "daily" ? C.green : C.inkSoft }}>ប្រាក់ថ្ងៃ (តាមថ្ងៃ)</button>
+          <button onClick={() => setMode("salary")} className="flex-1 rounded-lg py-2 text-[0.6875rem] font-semibold" style={{ background: mode === "salary" ? C.card : "transparent", color: mode === "salary" ? C.green : C.inkSoft }}>ប្រាក់ខែ (តាមខួប)</button>
         </div>
 
         {mode === "daily" ? (
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <div className="text-[10.5px] mb-1" style={{ color: C.inkSoft }}>ពីថ្ងៃ</div>
+              <div className="text-[0.65625rem] mb-1" style={{ color: C.inkSoft }}>ពីថ្ងៃ</div>
               <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className={inputCls} style={inputStyle} />
             </div>
             <div>
-              <div className="text-[10.5px] mb-1" style={{ color: C.inkSoft }}>ដល់ថ្ងៃ</div>
+              <div className="text-[0.65625rem] mb-1" style={{ color: C.inkSoft }}>ដល់ថ្ងៃ</div>
               <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className={inputCls} style={inputStyle} />
             </div>
           </div>
@@ -173,10 +173,10 @@ export function PayrollReportPage() {
           ) : (
             <>
               {dateList.length > 10 && (
-                <div className="text-[10px] mb-2" style={{ color: C.goldDeep }}>ណែនាំបោះពុម្ព A4 ផ្ដេក (landscape) ព្រោះមានច្រើនថ្ងៃ</div>
+                <div className="text-[0.625rem] mb-2" style={{ color: C.goldDeep }}>ណែនាំបោះពុម្ព A4 ផ្ដេក (landscape) ព្រោះមានច្រើនថ្ងៃ</div>
               )}
               <div className="overflow-x-auto mb-2 no-print" style={{ border: `1px solid ${C.line}`, borderRadius: 8 }}>
-                <table className="text-[11px]" style={{ borderCollapse: "collapse" }}>
+                <table className="text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
                   <thead>
                     <tr>
                       <th className="text-left p-1.5 sticky left-0" style={{ ...th, zIndex: 1 }}>ឈ្មោះ</th>
@@ -190,7 +190,7 @@ export function PayrollReportPage() {
                       <tr key={r.worker.id}>
                         <td className="p-1.5 font-medium sticky left-0 whitespace-nowrap" style={{ ...td, background: C.card }}>{r.worker.name}</td>
                         {r.cells.map((c, i) => (
-                          <td key={i} className="text-center p-1.5 whitespace-nowrap" style={{ ...td, color: c ? (c.paid ? C.greenMid : C.goldDeep) : C.inkSoft }}>
+                          <td key={i} className="text-center p-1.5 whitespace-nowrap" style={{ ...td, color: c ? (c.paid ? C.paid : C.owed) : C.inkSoft }}>
                             {c ? c.amount.toLocaleString() : "–"}
                           </td>
                         ))}
@@ -206,7 +206,7 @@ export function PayrollReportPage() {
                 </table>
               </div>
               {/* Simplified print-only version — the sticky/scroll table above is for screen use */}
-              <table className="hidden print:table w-full text-[10px]" style={{ borderCollapse: "collapse" }}>
+              <table className="hidden print:table w-full text-[0.625rem]" style={{ borderCollapse: "collapse" }}>
                 <thead>
                   <tr>
                     <th className="text-left p-1" style={th}>ឈ្មោះ</th>
@@ -236,7 +236,7 @@ export function PayrollReportPage() {
           salaryRows.length === 0 ? (
             <div className="text-xs" style={{ color: C.inkSoft }}>គ្មានកម្មករប្រាក់ខែក្នុងខួបនេះទេ</div>
           ) : (
-            <table className="w-full text-[11px]" style={{ borderCollapse: "collapse" }}>
+            <table className="w-full text-[0.6875rem]" style={{ borderCollapse: "collapse" }}>
               <thead><tr>{["ឈ្មោះ", "ប្រាក់ខែ", "សមាមាត្រ", "ចំនួនត្រូវបង់", "ស្ថានភាព"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
               <tbody>
                 {salaryRows.map((r) => (

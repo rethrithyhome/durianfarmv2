@@ -53,7 +53,7 @@ export function TreeReportPage() {
         <div className="flex items-center justify-between mb-3">
           <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
           <div className="flex items-center gap-2">
-            <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
+            <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
             <PdfButton filename={"trees"} />
             <PrintButton filename="trees-report" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" />
           </div>
@@ -76,7 +76,7 @@ export function TreeReportPage() {
         {rows.length === 0 ? (
           <div className="text-xs" style={{ color: C.inkSoft }}>គ្មានទិន្នន័យទេ</div>
         ) : (
-          <table className="w-full text-[10.5px]" style={{ borderCollapse: "collapse" }}>
+          <table className="w-full text-[0.65625rem]" style={{ borderCollapse: "collapse" }}>
             <thead><tr>{["លេខកូដ", "ចម្រៀក", "ពូជ", "ថ្ងៃដាំ", "សុខភាព", "កំណត់ចំណាំ"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr></thead>
             <tbody>
               {rows.map((t) => (

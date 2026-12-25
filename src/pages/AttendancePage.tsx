@@ -48,7 +48,7 @@ function AmountPad({ worker, value, onPick, onClose }: { worker: Worker; value: 
   const quick = [...new Set([...(def ? [def, def / 2] : []), ...QUICK_AMOUNTS])].sort((a, b) => a - b);
   return (
     <SheetModal title={worker.name} onClose={onClose}>
-      <div className="text-[11px] mb-2" style={{ color: C.inkSoft }}>ជ្រើសចំនួន ឬវាយលេខផ្ទាល់ (៛)</div>
+      <div className="text-[0.6875rem] mb-2" style={{ color: C.inkSoft }}>ជ្រើសចំនួន ឬវាយលេខផ្ទាល់ (៛)</div>
       <div className="grid grid-cols-3 gap-2 mb-3">
         <button onClick={() => onPick(0)} className="rounded-xl py-3 text-sm font-bold" style={{ background: tint(RED, 14), color: RED }}>X ឈប់</button>
         {quick.map((q) => (
@@ -64,7 +64,7 @@ function AmountPad({ worker, value, onPick, onClose }: { worker: Worker; value: 
         <button onClick={() => raw !== "" && Number(raw) >= 0 && onPick(Math.round(Number(raw)))} disabled={raw === "" || !(Number(raw) >= 0)}
           className="shrink-0 rounded-xl px-5 text-sm font-bold disabled:opacity-50" style={{ background: C.green, color: C.onAccent }}>យក</button>
       </div>
-      <button onClick={() => onPick(null)} className="w-full text-[11px] py-2" style={{ color: C.inkSoft }}>សម្អាត (មិនកត់ថ្ងៃនេះ)</button>
+      <button onClick={() => onPick(null)} className="w-full text-[0.6875rem] py-2" style={{ color: C.inkSoft }}>សម្អាត (មិនកត់ថ្ងៃនេះ)</button>
     </SheetModal>
   );
 }
@@ -102,29 +102,29 @@ function TeamEditor({ workers, teams, onClose }: { workers: Worker[]; teams: str
   return (
     <SheetModal title="ក្រុម និងឈ្នួលពេញថ្ងៃ" onClose={onClose}>
       <div className="rounded-xl p-3 mb-3 space-y-2" style={{ background: C.bgAlt }}>
-        <div className="text-[11px]" style={{ color: C.inkSoft }}>១. ជ្រើសកម្មករខាងក្រោម · ២. បំពេញអ្វីដែលចង់ប្តូរ · ៣. ចុច «កំណត់»</div>
+        <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>១. ជ្រើសកម្មករខាងក្រោម · ២. បំពេញអ្វីដែលចង់ប្តូរ · ៣. ចុច «កំណត់»</div>
         <input list="att-teams" value={team} onChange={(e) => setTeam(e.target.value)} placeholder="ក្រុម/ចំការ (ឧ. ក្រុម ក) · «-» = ដកចេញពីក្រុម" className={inputCls} style={{ ...inputStyle, background: C.card }} />
         <datalist id="att-teams">{teams.filter((t) => t !== NO_TEAM).map((t) => <option key={t} value={t} />)}</datalist>
         <div className="flex gap-1.5 flex-wrap">
           {[25000, 30000].map((a) => (
-            <button key={a} onClick={() => setAmount(String(a))} className="rounded-lg px-3 py-1.5 text-[11px] font-semibold" style={{ background: amount === String(a) ? C.green : C.card, color: amount === String(a) ? C.onAccent : C.ink }}>✓ = {a.toLocaleString("en-US")}</button>
+            <button key={a} onClick={() => setAmount(String(a))} className="rounded-lg px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: amount === String(a) ? C.green : C.card, color: amount === String(a) ? C.onAccent : C.ink }}>✓ = {a.toLocaleString("en-US")}</button>
           ))}
-          <input type="number" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="ឈ្នួលពេញថ្ងៃ ៛" className="flex-1 min-w-24 rounded-lg px-2.5 py-1.5 text-[11px] outline-none" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.ink }} />
+          <input type="number" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="ឈ្នួលពេញថ្ងៃ ៛" className="flex-1 min-w-24 rounded-lg px-2.5 py-1.5 text-[0.6875rem] outline-none" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.ink }} />
         </div>
-        {error && <div className="text-[11px]" style={{ color: RED }}>{error}</div>}
+        {error && <div className="text-[0.6875rem]" style={{ color: RED }}>{error}</div>}
         <PrimaryButton full onClick={apply} disabled={save.isPending}>{save.isPending ? "កំពុងរក្សាទុក..." : `កំណត់ឲ្យ ${picked.size} នាក់`}</PrimaryButton>
       </div>
       <div className="flex gap-2 mb-2">
         <div className="w-36 shrink-0"><TeamPicker teams={teams} value={filter} onChange={setFilter} /></div>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ស្វែងរក..." className={inputCls} style={inputStyle} />
       </div>
-      <button onClick={toggleAll} className="text-[11px] font-semibold mb-1.5" style={{ color: C.greenMid }}>{allPicked ? "ដកការជ្រើសទាំងអស់" : `ជ្រើសទាំងអស់ (${list.length})`}</button>
+      <button onClick={toggleAll} className="text-[0.6875rem] font-semibold mb-1.5" style={{ color: C.greenMid }}>{allPicked ? "ដកការជ្រើសទាំងអស់" : `ជ្រើសទាំងអស់ (${list.length})`}</button>
       <div className="space-y-1">
         {list.map((w) => (
           <label key={w.id} className="flex items-center gap-2.5 rounded-xl px-3 py-2" style={{ background: picked.has(w.id) ? tint(C.greenMid, 12) : C.bgAlt }}>
             <input type="checkbox" checked={picked.has(w.id)} onChange={() => setPicked((s) => { const n = new Set(s); if (n.has(w.id)) n.delete(w.id); else n.add(w.id); return n; })} className="w-4 h-4" />
             <span className="flex-1 text-xs font-semibold truncate" style={{ color: C.ink }}>{w.name}</span>
-            <span className="text-[10px]" style={{ color: C.inkSoft }}>{teamLabel(teamKey(w))} · {w.defaultDayAmount ? w.defaultDayAmount.toLocaleString("en-US") : "—"}</span>
+            <span className="text-[0.625rem]" style={{ color: C.inkSoft }}>{teamLabel(teamKey(w))} · {w.defaultDayAmount ? w.defaultDayAmount.toLocaleString("en-US") : "—"}</span>
           </label>
         ))}
       </div>
@@ -231,7 +231,7 @@ function DaySheet({ role, workers, logs, date, setDate }: { role: Role; workers:
         <div className="flex gap-2">
           <div className="flex-1"><TeamPicker teams={teams} value={team} onChange={setTeam} /></div>
           {canEditWorkers && (
-            <button onClick={() => setEditingTeams(true)} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}><Users size={14} /> ក្រុម/ឈ្នួល</button>
+            <button onClick={() => setEditingTeams(true)} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}><Users size={14} /> ក្រុម/ឈ្នួល</button>
           )}
         </div>
       </div>
@@ -239,9 +239,9 @@ function DaySheet({ role, workers, logs, date, setDate }: { role: Role; workers:
       {/* Sticky totals + search */}
       <div className="sticky z-20 -mx-4 px-4 pt-1 pb-2 mb-1" style={{ top: "var(--att-sticky-top, 0px)", background: `color-mix(in srgb, ${C.bg} 92%, transparent)`, backdropFilter: "blur(8px)" }}>
         <div className="flex items-stretch rounded-2xl overflow-hidden mb-2" style={{ background: C.card, border: `1px solid ${C.line}` }}>
-          <div className="flex-1 py-2 text-center"><div className="text-lg font-bold leading-none" style={{ color: C.greenMid }}>{totals.present}</div><div className="text-[10px] mt-1" style={{ color: C.inkSoft }}>មក</div></div>
-          <div className="flex-1 py-2 text-center" style={{ borderLeft: `1px solid ${C.line}` }}><div className="text-lg font-bold leading-none" style={{ color: RED }}>{totals.absent}</div><div className="text-[10px] mt-1" style={{ color: C.inkSoft }}>ឈប់</div></div>
-          <div className="flex-[1.8] py-2 text-center" style={{ borderLeft: `1px solid ${C.line}` }}><div className="text-lg font-bold leading-none" style={{ color: C.green }}>{shortRiel(totals.amount)}</div><div className="text-[10px] mt-1" style={{ color: C.inkSoft }}>លុយថ្ងៃនេះ{totals.empty ? ` · ${totals.empty} មិនទាន់កត់` : ""}</div></div>
+          <div className="flex-1 py-2 text-center"><div className="text-lg font-bold leading-none" style={{ color: C.greenMid }}>{totals.present}</div><div className="text-[0.625rem] mt-1" style={{ color: C.inkSoft }}>មក</div></div>
+          <div className="flex-1 py-2 text-center" style={{ borderLeft: `1px solid ${C.line}` }}><div className="text-lg font-bold leading-none" style={{ color: RED }}>{totals.absent}</div><div className="text-[0.625rem] mt-1" style={{ color: C.inkSoft }}>ឈប់</div></div>
+          <div className="flex-[1.8] py-2 text-center" style={{ borderLeft: `1px solid ${C.line}` }}><div className="text-lg font-bold leading-none" style={{ color: C.green }}>{shortRiel(totals.amount)}</div><div className="text-[0.625rem] mt-1" style={{ color: C.inkSoft }}>លុយថ្ងៃនេះ{totals.empty ? ` · ${totals.empty} មិនទាន់កត់` : ""}</div></div>
         </div>
         <div className="flex gap-2">
           <div className="relative flex-1">
@@ -249,18 +249,18 @@ function DaySheet({ role, workers, logs, date, setDate }: { role: Role; workers:
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ស្វែងរកឈ្មោះ..." className={inputCls + " pl-8"} style={inputStyle} />
           </div>
           {canSave && (
-            <button onClick={copyYesterday} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-[11px] font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.greenMid }}><Copy size={13} /> ចម្លងពីម្សិលមិញ</button>
+            <button onClick={copyYesterday} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-[0.6875rem] font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.greenMid }}><Copy size={13} /> ចម្លងពីម្សិលមិញ</button>
           )}
         </div>
       </div>
 
       {noDefault > 0 && (
-        <div className="rounded-xl px-3 py-2 mb-2 text-[11px]" style={{ background: tint(C.gold, 18), color: C.brown }}>
+        <div className="rounded-xl px-3 py-2 mb-2 text-[0.6875rem]" style={{ background: tint(C.gold, 18), color: C.brown }}>
           {noDefault} នាក់មិនទាន់មានឈ្នួលពេញថ្ងៃ (✓) — {canEditWorkers ? "ចុច «ក្រុម/ឈ្នួល» ដើម្បីកំណត់" : "សូមឲ្យម្ចាស់ ឬអ្នកគ្រប់គ្រងកំណត់"}។ ពេលនេះវាយលេខដោយ «ផ្សេង»។
         </div>
       )}
       {!dayIsNew && Object.keys(edits).length === 0 && (
-        <div className="text-[10.5px] mb-2 text-center" style={{ color: C.inkSoft }}>ថ្ងៃនេះបានកត់រួចហើយ — ចុចលើឈ្មោះដើម្បីកែ</div>
+        <div className="text-[0.65625rem] mb-2 text-center" style={{ color: C.inkSoft }}>ថ្ងៃនេះបានកត់រួចហើយ — ចុចលើឈ្មោះដើម្បីកែ</div>
       )}
 
       {/* Rows */}
@@ -283,14 +283,14 @@ function DaySheet({ role, workers, logs, date, setDate }: { role: Role; workers:
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold truncate" style={{ color: C.ink }}>{w.name}</span>
-                  <span className="block text-[10px] truncate" style={{ color: C.inkSoft }}>
+                  <span className="block text-[0.625rem] truncate" style={{ color: C.inkSoft }}>
                     {team === ALL && w.team ? `${w.team} · ` : ""}{w.defaultDayAmount ? `✓ ${w.defaultDayAmount.toLocaleString("en-US")}` : "មិនទាន់កំណត់ឈ្នួល"}{locked ? " · បើកប្រាក់រួច" : dirty && !dayIsNew ? " · បានកែ" : ""}
                   </span>
                 </span>
                 <span className="shrink-0 text-sm font-bold tabular-nums" style={{ color: st.fg }}>{a == null ? "—" : a === 0 ? "0" : a.toLocaleString("en-US")}</span>
               </button>
               {canSave && !locked && (
-                <button onClick={() => setPad(w)} className="shrink-0 px-3 text-[11px] font-semibold" style={{ borderLeft: `1px solid ${C.line}`, color: C.greenMid }}>ផ្សេង</button>
+                <button onClick={() => setPad(w)} className="shrink-0 px-3 text-[0.6875rem] font-semibold" style={{ borderLeft: `1px solid ${C.line}`, color: C.greenMid }}>ផ្សេង</button>
               )}
             </div>
           );
@@ -303,7 +303,7 @@ function DaySheet({ role, workers, logs, date, setDate }: { role: Role; workers:
       {canSave && (
         <div className="fixed inset-x-0 z-30 px-4 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] lg:bottom-4 lg:left-64 pointer-events-none">
           <div className="max-w-md mx-auto pointer-events-auto">
-            {error && <div className="rounded-xl px-3 py-2 mb-2 text-[11px]" style={{ background: C.card, color: RED, border: `1px solid ${tint(RED, 30)}` }}>{error}</div>}
+            {error && <div className="rounded-xl px-3 py-2 mb-2 text-[0.6875rem]" style={{ background: C.card, color: RED, border: `1px solid ${tint(RED, 30)}` }}>{error}</div>}
             <button onClick={save} disabled={saveDay.isPending || changed.length === 0}
               className="w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 text-base font-bold disabled:opacity-60"
               style={{ background: changed.length ? "var(--grad-primary)" : C.bgAlt, color: changed.length ? "#fff" : C.inkSoft, boxShadow: "var(--shadow-float)" }}>
@@ -351,7 +351,7 @@ function BookView({ workers, logs, anchor }: { workers: Worker[]; logs: WorkLog[
     a.download = `attendance-${range.from}_${range.to}.csv`; a.click();
   };
 
-  const cell = "px-1 py-1.5 text-center text-[11px] tabular-nums";
+  const cell = "px-1 py-1.5 text-center text-[0.6875rem] tabular-nums";
   return (
     <>
       <div className="rounded-2xl p-3 mb-3 space-y-2" style={{ background: C.card, border: `1px solid ${C.line}` }}>
@@ -359,7 +359,7 @@ function BookView({ workers, logs, anchor }: { workers: Worker[]; logs: WorkLog[
           <button aria-label="មុន" onClick={() => shiftPeriod(-1)} className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center" style={{ background: C.bgAlt }}><ChevronLeft size={18} color={C.green} /></button>
           <div className="flex-1 text-center">
             <div className="text-sm font-bold" style={{ color: C.green }}>ថ្ងៃ {dd(range.from)}–{dd(range.to)} {KH_MONTHS[m - 1]} {y}</div>
-            <div className="text-[10px]" style={{ color: C.inkSoft }}>{dates.length} ថ្ងៃ · {shown.length} នាក់</div>
+            <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>{dates.length} ថ្ងៃ · {shown.length} នាក់</div>
           </div>
           <button aria-label="បន្ទាប់" onClick={() => shiftPeriod(1)} className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center" style={{ background: C.bgAlt }}><ChevronRight size={18} color={C.green} /></button>
         </div>
@@ -370,20 +370,20 @@ function BookView({ workers, logs, anchor }: { workers: Worker[]; logs: WorkLog[
         </div>
         <div className="flex gap-2">
           <div className="flex-1"><TeamPicker teams={teams} value={team} onChange={setTeam} /></div>
-          <button onClick={csv} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}><Download size={13} /> CSV</button>
+          <button onClick={csv} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}><Download size={13} /> CSV</button>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2 mb-3">
-        <div className="rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}` }}><div className="text-[10px]" style={{ color: C.inkSoft }}>ថ្ងៃធ្វើការសរុប</div><div className="text-lg font-bold" style={{ color: C.greenMid }}>{book.days}</div></div>
-        <div className="rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}` }}><div className="text-[10px]" style={{ color: C.inkSoft }}>សរុបធំ</div><div className="text-lg font-bold" style={{ color: C.green }}>{shortRiel(book.amount)}</div></div>
+        <div className="rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}` }}><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ថ្ងៃធ្វើការសរុប</div><div className="text-lg font-bold" style={{ color: C.greenMid }}>{book.days}</div></div>
+        <div className="rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}` }}><div className="text-[0.625rem]" style={{ color: C.inkSoft }}>សរុបធំ</div><div className="text-lg font-bold" style={{ color: C.green }}>{shortRiel(book.amount)}</div></div>
       </div>
 
       <div className="rounded-2xl overflow-x-auto" style={{ background: C.card, border: `1px solid ${C.line}` }}>
         <table className="border-collapse min-w-full">
           <thead>
             <tr style={{ background: C.bgAlt }}>
-              <th className="sticky left-0 z-10 px-2 py-2 text-left text-[11px] font-semibold min-w-28" style={{ background: C.bgAlt, color: C.ink }}>ឈ្មោះ</th>
+              <th className="sticky left-0 z-10 px-2 py-2 text-left text-[0.6875rem] font-semibold min-w-28" style={{ background: C.bgAlt, color: C.ink }}>ឈ្មោះ</th>
               {dates.map((d) => <th key={d} className={cell + " font-semibold min-w-8"} style={{ color: C.inkSoft }}>{dd(d)}</th>)}
               <th className={cell + " font-semibold"} style={{ color: C.ink }}>ថ្ងៃ</th>
               <th className={cell + " font-semibold pr-2 sticky right-0"} style={{ color: C.ink, background: C.bgAlt }}>សរុប</th>
@@ -394,15 +394,15 @@ function BookView({ workers, logs, anchor }: { workers: Worker[]; logs: WorkLog[
               <BookGroupRows key={g.team} g={g} cell={cell} />
             ))}
             <tr style={{ background: tint(C.green, 12) }}>
-              <td className="sticky left-0 z-10 px-2 py-2 text-[11px] font-bold" style={{ background: tint(C.green, 12), color: C.green }}>សរុបធំ</td>
-              {book.perDay.map((v, i) => <td key={i} className={cell + " text-[9.5px] font-semibold"} style={{ color: C.green }}>{v ? Math.round(v / 1000) + "k" : ""}</td>)}
+              <td className="sticky left-0 z-10 px-2 py-2 text-[0.6875rem] font-bold" style={{ background: tint(C.green, 12), color: C.green }}>សរុបធំ</td>
+              {book.perDay.map((v, i) => <td key={i} className={cell + " text-[0.59375rem] font-semibold"} style={{ color: C.green }}>{v ? Math.round(v / 1000) + "k" : ""}</td>)}
               <td className={cell + " font-bold"} style={{ color: C.green }}>{book.days}</td>
               <td className={cell + " font-bold pr-2 whitespace-nowrap sticky right-0"} style={{ color: C.green, background: tint(C.green, 12) }}>{shortRiel(book.amount)}</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div className="text-[10px] mt-2" style={{ color: C.inkSoft }}>✓ = ឈ្នួលពេញថ្ងៃ · X = ឈប់ · លេខ = លុយថ្ងៃនោះ (k = ពាន់) · ទទេ = មិនទាន់កត់</div>
+      <div className="text-[0.625rem] mt-2" style={{ color: C.inkSoft }}>✓ = ឈ្នួលពេញថ្ងៃ · X = ឈប់ · លេខ = លុយថ្ងៃនោះ (k = ពាន់) · ទទេ = មិនទាន់កត់</div>
     </>
   );
 }
@@ -410,10 +410,10 @@ function BookView({ workers, logs, anchor }: { workers: Worker[]; logs: WorkLog[
 function BookGroupRows({ g, cell }: { g: ReturnType<typeof buildBook>["groups"][number]; cell: string }) {
   return (
     <>
-      <tr><td colSpan={999} className="px-2 pt-2.5 pb-1 text-[11px] font-bold" style={{ color: C.greenMid, borderTop: `1px solid ${C.line}` }}>{teamLabel(g.team)} · {g.rows.length} នាក់</td></tr>
+      <tr><td colSpan={999} className="px-2 pt-2.5 pb-1 text-[0.6875rem] font-bold" style={{ color: C.greenMid, borderTop: `1px solid ${C.line}` }}>{teamLabel(g.team)} · {g.rows.length} នាក់</td></tr>
       {g.rows.map((r) => (
         <tr key={r.worker.id} style={{ borderTop: `1px solid ${C.line}` }}>
-          <td className="sticky left-0 z-10 px-2 py-1.5 text-[11px] font-medium max-w-32 truncate" style={{ background: C.card, color: C.ink }}>{r.worker.name}</td>
+          <td className="sticky left-0 z-10 px-2 py-1.5 text-[0.6875rem] font-medium max-w-32 truncate" style={{ background: C.card, color: C.ink }}>{r.worker.name}</td>
           {r.cells.map((a, i) => {
             const k = cellKind(a, r.worker.defaultDayAmount);
             const st = kindStyle(k);
@@ -424,8 +424,8 @@ function BookGroupRows({ g, cell }: { g: ReturnType<typeof buildBook>["groups"][
         </tr>
       ))}
       <tr style={{ background: C.bgAlt }}>
-        <td className="sticky left-0 z-10 px-2 py-1.5 text-[11px] font-bold" style={{ background: C.bgAlt, color: C.ink }}>សរុបក្រុម</td>
-        {g.perDay.map((v, i) => <td key={i} className={cell + " text-[9.5px]"} style={{ color: C.inkSoft }}>{v ? Math.round(v / 1000) + "k" : ""}</td>)}
+        <td className="sticky left-0 z-10 px-2 py-1.5 text-[0.6875rem] font-bold" style={{ background: C.bgAlt, color: C.ink }}>សរុបក្រុម</td>
+        {g.perDay.map((v, i) => <td key={i} className={cell + " text-[0.59375rem]"} style={{ color: C.inkSoft }}>{v ? Math.round(v / 1000) + "k" : ""}</td>)}
         <td className={cell + " font-bold"} style={{ color: C.ink }}>{g.days}</td>
         <td className={cell + " font-bold pr-2 whitespace-nowrap sticky right-0"} style={{ color: C.ink, background: C.bgAlt }}>{g.amount.toLocaleString("en-US")}</td>
       </tr>

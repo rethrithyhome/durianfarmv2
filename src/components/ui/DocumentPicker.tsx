@@ -49,11 +49,11 @@ export function DocumentPicker({ url, name, onChange, label = "ឯកសារ",
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-xs font-medium truncate" style={{ color: C.ink }}>{name ?? "ឯកសារ"}</div>
-            <a href={url} target="_blank" rel="noreferrer" className="text-[10.5px] inline-flex items-center gap-1" style={{ color: C.greenMid }}>
+            <a href={url} target="_blank" rel="noreferrer" className="text-[0.65625rem] inline-flex items-center gap-1" style={{ color: C.greenMid }}>
               <ExternalLink size={10} /> បើកមើល
             </a>
           </div>
-          <label htmlFor={inputId} className="text-[10.5px] font-semibold cursor-pointer px-2 py-1 rounded-lg shrink-0" style={{ background: C.card, color: C.green }}>ប្តូរ</label>
+          <label htmlFor={inputId} className="text-[0.65625rem] font-semibold cursor-pointer px-2 py-1 rounded-lg shrink-0" style={{ background: C.card, color: C.green }}>ប្តូរ</label>
           <button onClick={() => onChange(null, null)} className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={{ background: C.card }}>
             <X size={13} color={C.red} />
           </button>
@@ -61,13 +61,13 @@ export function DocumentPicker({ url, name, onChange, label = "ឯកសារ",
       ) : (
         <label htmlFor={inputId} className="w-full h-20 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer" style={{ background: C.bgAlt, border: `1.5px dashed ${C.line}` }}>
           <Upload size={18} color={C.goldDeep} />
-          <span className="text-[11px] font-medium" style={{ color: C.inkSoft }}>
+          <span className="text-[0.6875rem] font-medium" style={{ color: C.inkSoft }}>
             {busy ? "កំពុងផ្ទុក..." : "ចុចដើម្បីផ្ទុក PDF ឬរូបភាព"}
           </span>
         </label>
       )}
       <input id={inputId} type="file" accept="application/pdf,image/*" className="hidden" onChange={handleFile} disabled={busy} />
-      {error && <div className="text-[10.5px] mt-1.5" style={{ color: C.red }}>{error}</div>}
+      {error && <div className="text-[0.65625rem] mt-1.5" style={{ color: C.red }}>{error}</div>}
     </Field>
   );
 }

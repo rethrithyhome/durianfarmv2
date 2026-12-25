@@ -77,8 +77,8 @@ export function SaleForm({ initial, locations, customers, exchangeRate, onAddCus
           {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <div className="flex gap-2 mt-2">
-          <input value={newCustomer} onChange={(e) => setNewCustomer(e.target.value)} placeholder="បន្ថែមអតិថិជនថ្មី..." className="flex-1 rounded-lg px-2.5 py-1.5 text-[11px] outline-none" style={{ background: C.bgAlt, border: `1px solid ${C.line}`, color: C.ink }} />
-          <button onClick={addQuickCustomer} className="rounded-lg px-2.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}>+</button>
+          <input value={newCustomer} onChange={(e) => setNewCustomer(e.target.value)} placeholder="បន្ថែមអតិថិជនថ្មី..." className="flex-1 rounded-lg px-2.5 py-1.5 text-[0.6875rem] outline-none" style={{ background: C.bgAlt, border: `1px solid ${C.line}`, color: C.ink }} />
+          <button onClick={addQuickCustomer} className="rounded-lg px-2.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}>+</button>
         </div>
       </Field>
       <Field label="ប្រភេទលក់"><div className="grid grid-cols-2 gap-2">{SALE_TYPES.map((t) => <button key={t.key} onClick={() => setSaleType(t.key)} className="rounded-xl px-3 py-2 text-xs font-medium" style={{ background: saleType === t.key ? `color-mix(in srgb, ${C.greenMid} 12%, transparent)` : C.bgAlt, color: saleType === t.key ? C.greenMid : C.ink }}>{t.label}</button>)}</div></Field>
@@ -101,8 +101,8 @@ export function SaleForm({ initial, locations, customers, exchangeRate, onAddCus
       </div>
       <Field label="ការទូទាត់">
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => setPaid(true)} className="rounded-xl px-3 py-2 text-xs font-semibold" style={{ background: paid ? `color-mix(in srgb, ${C.greenMid} 14%, transparent)` : C.bgAlt, color: paid ? C.greenMid : C.ink }}>✓ បានទទួលលុយគ្រប់</button>
-          <button onClick={() => setPaid(false)} className="rounded-xl px-3 py-2 text-xs font-semibold" style={{ background: !paid ? `color-mix(in srgb, ${C.red} 12%, transparent)` : C.bgAlt, color: !paid ? C.red : C.ink }}>អតិថិជនជំពាក់</button>
+          <button onClick={() => setPaid(true)} className="rounded-xl px-3 py-2 text-xs font-semibold" style={{ background: paid ? `color-mix(in srgb, ${C.paid} 14%, transparent)` : C.bgAlt, color: paid ? C.paid : C.ink }}>✓ បានទទួលលុយគ្រប់</button>
+          <button onClick={() => setPaid(false)} className="rounded-xl px-3 py-2 text-xs font-semibold" style={{ background: !paid ? `color-mix(in srgb, ${C.owed} 12%, transparent)` : C.bgAlt, color: !paid ? C.owed : C.ink }}>អតិថិជនជំពាក់</button>
         </div>
       </Field>
       {!paid && (
@@ -116,7 +116,7 @@ export function SaleForm({ initial, locations, customers, exchangeRate, onAddCus
           </div>
         </div>
       )}
-      {error && <div className="text-[11px] mb-2" style={{ color: C.red }}>{error}</div>}
+      {error && <div className="text-[0.6875rem] mb-2" style={{ color: C.red }}>{error}</div>}
       <Field label="កំណត់ចំណាំ"><textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className={inputCls} style={inputStyle} /></Field>
       <PrimaryButton full onClick={submit} disabled={busy}>{busy ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : "កត់ត្រាការលក់"}</PrimaryButton>
     </SheetModal>

@@ -42,7 +42,7 @@ export function VendorForm({ initial, existing, onClose, onSaved }: Props) {
       <Field label="លេខទូរស័ព្ទ"><input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" className={inputCls} style={inputStyle} /></Field>
       <Field label="អាសយដ្ឋាន"><input value={address} onChange={(e) => setAddress(e.target.value)} className={inputCls} style={inputStyle} /></Field>
       <Field label="កំណត់ចំណាំ"><textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={inputCls} style={inputStyle} /></Field>
-      {error && <div className="text-[11px] mb-3" style={{ color: C.red }}>{error}</div>}
+      {error && <div className="text-[0.6875rem] mb-3" style={{ color: C.red }}>{error}</div>}
       <PrimaryButton full onClick={submit} disabled={saveM.isPending}>{saveM.isPending ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : "បន្ថែម"}</PrimaryButton>
     </SheetModal>
   );

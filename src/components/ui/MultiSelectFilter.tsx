@@ -33,14 +33,14 @@ export function MultiSelectFilter<K extends string>({
 
   return (
     <>
-      <button onClick={openPicker} className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-medium shrink-0" style={{ background: selected.size > 0 ? tint(C.greenMid, 12) : C.card, border: `1px solid ${selected.size > 0 ? C.greenMid : C.line}`, color: selected.size > 0 ? C.greenMid : C.inkSoft }}>
+      <button onClick={openPicker} className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-[0.6875rem] font-medium shrink-0" style={{ background: selected.size > 0 ? tint(C.greenMid, 12) : C.card, border: `1px solid ${selected.size > 0 ? C.greenMid : C.line}`, color: selected.size > 0 ? C.greenMid : C.inkSoft }}>
         <ListFilter size={13} />
         {label}{selected.size > 0 ? ` (${selected.size})` : ""}
       </button>
 
       {open && (
         <SheetModal title={label} onClose={() => setOpen(false)}>
-          <button onClick={() => setDraft(allOn ? new Set() : new Set(options.map((o) => o.key)))} className="text-[11px] font-semibold mb-3" style={{ color: C.greenMid }}>
+          <button onClick={() => setDraft(allOn ? new Set() : new Set(options.map((o) => o.key)))} className="text-[0.6875rem] font-semibold mb-3" style={{ color: C.greenMid }}>
             {allOn ? "ដកការជ្រើសទាំងអស់" : "ជ្រើសទាំងអស់"}
           </button>
           <div className="space-y-1.5 mb-5">

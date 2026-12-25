@@ -44,8 +44,8 @@ export function CustomerDebts({
     <>
       <div className="rounded-2xl p-3 mb-3 flex items-center justify-between" style={{ background: tint(C.red, 8), border: `1px solid ${tint(C.red, 20)}` }}>
         <div>
-          <div className="text-[11px]" style={{ color: C.inkSoft }}>អតិថិជនជំពាក់យើងសរុប · {groups.length} នាក់</div>
-          <div className="text-lg font-bold" style={{ color: C.red }}>{fmtTotals(allTotals)}</div>
+          <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>អតិថិជនជំពាក់យើងសរុប · {groups.length} នាក់</div>
+          <div className="text-lg font-bold" style={{ color: C.owed }}>{fmtTotals(allTotals)}</div>
         </div>
         {overdue > 0 && <Badge label={`ហួសកំណត់ ${overdue} នាក់`} color={C.red} size="md" />}
       </div>
@@ -58,15 +58,15 @@ export function CustomerDebts({
               <div className="flex items-start gap-2.5">
                 <button onClick={() => setOpen(isOpen ? null : g.key)} className="flex-1 min-w-0 text-left">
                   <div className="text-sm font-semibold truncate" style={{ color: C.ink }}>{g.name}</div>
-                  <div className="text-[11px]" style={{ color: C.inkSoft }}>
+                  <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>
                     {g.items.length} ដង · តាំងពី {fmtDate(g.oldestDate)}
                     {g.earliestDue && <> · <span style={{ color: dueColor(g.state), fontWeight: 600 }}>{dueLabel(g.earliestDue)}</span></>}
                   </div>
-                  <div className="text-base font-bold mt-0.5" style={{ color: C.red }}>{fmtTotals(g.totals)}</div>
+                  <div className="text-base font-bold mt-0.5" style={{ color: C.owed }}>{fmtTotals(g.totals)}</div>
                 </button>
                 <div className="flex flex-col items-end gap-1.5 shrink-0">
                   {g.phone && (
-                    <a href={`tel:${g.phone.replace(/\s+/g, "")}`} className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold" style={{ background: tint(C.greenMid, 12), color: C.greenMid }}>
+                    <a href={`tel:${g.phone.replace(/\s+/g, "")}`} className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold" style={{ background: tint(C.greenMid, 12), color: C.greenMid }}>
                       <Phone size={12} /> ហៅ
                     </a>
                   )}
@@ -81,15 +81,15 @@ export function CustomerDebts({
                     return (
                       <div key={s.id} className="flex items-center gap-2">
                         <div className="flex-1 min-w-0">
-                          <div className="text-[11.5px] font-medium" style={{ color: C.ink }}>{fmtDate(s.date)} · {s.quantity} ផ្លែ · {fmtCurrency(s.totalRevenue, s.currency)}</div>
-                          <div className="text-[10.5px]" style={{ color: C.inkSoft }}>
+                          <div className="text-[0.71875rem] font-medium" style={{ color: C.ink }}>{fmtDate(s.date)} · {s.quantity} ផ្លែ · {fmtCurrency(s.totalRevenue, s.currency)}</div>
+                          <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>
                             {s.amountPaid > 0 && <>បានទទួល {fmtCurrency(s.amountPaid, s.currency)} · </>}
-                            នៅជំពាក់ <b style={{ color: C.red }}>{fmtCurrency(saleBalance(s), s.currency)}</b>
+                            នៅជំពាក់ <b style={{ color: C.owed }}>{fmtCurrency(saleBalance(s), s.currency)}</b>
                             {s.dueDate && <> · <span style={{ color: dueColor(st), fontWeight: 600 }}>{dueLabel(s.dueDate)}</span></>}
                           </div>
                         </div>
                         {canEdit && (
-                          <button onClick={() => setReceiving(s)} className="shrink-0 flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold" style={{ background: C.green, color: C.onAccent }}>
+                          <button onClick={() => setReceiving(s)} className="shrink-0 flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.green, color: C.onAccent }}>
                             <HandCoins size={12} /> ទទួលលុយ
                           </button>
                         )}
@@ -97,7 +97,7 @@ export function CustomerDebts({
                     );
                   })}
                   {canEdit && g.items.length > 1 && (
-                    <button onClick={() => settleAll(g)} className="w-full rounded-xl py-2 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}>
+                    <button onClick={() => settleAll(g)} className="w-full rounded-xl py-2 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>
                       ទទួលលុយគ្រប់ទាំងអស់ពី {g.name}
                     </button>
                   )}
@@ -135,22 +135,22 @@ function ReceiveModal({ sale, onClose, onSave }: { sale: Sale; onClose: () => vo
 
   return (
     <SheetModal title="ទទួលលុយពីអតិថិជន" onClose={onClose}>
-      <div className="rounded-xl p-3 mb-4 text-[11.5px]" style={{ background: C.bgAlt, color: C.ink }}>
+      <div className="rounded-xl p-3 mb-4 text-[0.71875rem]" style={{ background: C.bgAlt, color: C.ink }}>
         ការលក់ថ្ងៃ {fmtDate(sale.date)} · សរុប {fmtCurrency(sale.totalRevenue, sale.currency)}
         {sale.amountPaid > 0 && <> · បានទទួល {fmtCurrency(sale.amountPaid, sale.currency)}</>}
-        <div className="font-bold mt-0.5" style={{ color: C.red }}>នៅជំពាក់ {fmtCurrency(balance, sale.currency)}</div>
+        <div className="font-bold mt-0.5" style={{ color: C.owed }}>នៅជំពាក់ {fmtCurrency(balance, sale.currency)}</div>
       </div>
       <Field label={`ចំនួនទទួលបាន (${sale.currency === "USD" ? "$" : "៛"})`}>
         <input type="number" min="0" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} style={inputStyle} />
       </Field>
       <div className="flex gap-2 -mt-2 mb-4">
         {[balance, balance / 2].filter((v, i) => i === 0 || v > 0).map((v, i) => (
-          <button key={i} onClick={() => setAmount(String(Math.round(v * 100) / 100))} className="rounded-full px-2.5 py-1 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.green }}>{i === 0 ? "គ្រប់ចំនួន" : "ពាក់កណ្តាល"}</button>
+          <button key={i} onClick={() => setAmount(String(Math.round(v * 100) / 100))} className="rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>{i === 0 ? "គ្រប់ចំនួន" : "ពាក់កណ្តាល"}</button>
         ))}
       </div>
       <Field label="ថ្ងៃទទួល"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} style={inputStyle} /></Field>
-      {n > 0 && n < balance && <div className="text-[11px] mb-3" style={{ color: C.goldDeep }}>បន្ទាប់ពីនេះ នៅជំពាក់ {fmtCurrency(balance - n, sale.currency)}</div>}
-      {error && <div className="text-[11px] mb-3" style={{ color: C.red }}>{error}</div>}
+      {n > 0 && n < balance && <div className="text-[0.6875rem] mb-3" style={{ color: C.owed }}>បន្ទាប់ពីនេះ នៅជំពាក់ {fmtCurrency(balance - n, sale.currency)}</div>}
+      {error && <div className="text-[0.6875rem] mb-3" style={{ color: C.red }}>{error}</div>}
       <PrimaryButton full onClick={submit} disabled={busy}>{busy ? "កំពុងរក្សាទុក..." : "កត់ត្រាការទទួលលុយ"}</PrimaryButton>
     </SheetModal>
   );

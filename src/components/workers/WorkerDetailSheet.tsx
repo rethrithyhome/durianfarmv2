@@ -63,11 +63,11 @@ export function WorkerDetailSheet({
           <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: tint(C.red, 15) }}><FileText size={17} color={C.red} /></div>
           <div className="flex-1 min-w-0">
             <div className="text-xs font-medium truncate" style={{ color: C.ink }}>{worker.idDocName ?? "ឯកសារសម្គាល់ខ្លួន"}</div>
-            <div className="text-[10.5px] flex items-center gap-1" style={{ color: C.greenMid }}><ExternalLink size={10} /> ចុចដើម្បីបើកមើល</div>
+            <div className="text-[0.65625rem] flex items-center gap-1" style={{ color: C.greenMid }}><ExternalLink size={10} /> ចុចដើម្បីបើកមើល</div>
           </div>
         </a>
       ) : (
-        <div className="text-[11px] mb-4" style={{ color: C.inkSoft }}>មិនទាន់មានឯកសារភ្ជាប់ទេ</div>
+        <div className="text-[0.6875rem] mb-4" style={{ color: C.inkSoft }}>មិនទាន់មានឯកសារភ្ជាប់ទេ</div>
       )}
 
       {worker.notes && (

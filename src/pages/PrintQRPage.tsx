@@ -28,13 +28,13 @@ export function PrintQRPage() {
       </div>
       <div className="print-area p-4 lg:p-8 max-w-4xl mx-auto">
         <h1 className="text-base font-bold mb-1" style={{ color: C.green }}>{farmQ.data?.farmName ?? ""}</h1>
-        <div className="text-[11px] mb-4" style={{ color: C.inkSoft }}>កូដ QR សម្រាប់ដើមទុរេន ({trees.length} ដើម)</div>
+        <div className="text-[0.6875rem] mb-4" style={{ color: C.inkSoft }}>កូដ QR សម្រាប់ដើមទុរេន ({trees.length} ដើម)</div>
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-3">
           {trees.map((t) => (
             <div key={t.id} className="rounded-xl p-2 text-center" style={{ border: `1px solid ${C.line}` }}>
               <QrImage value={treeDeepLink(t.id)} size={240} alt={t.code} className="w-full h-auto" />
-              <div className="text-[11px] font-bold mt-1" style={{ color: C.ink }}>{t.code}</div>
-              <div className="text-[9px]" style={{ color: C.inkSoft }}>{t.plot || ""}</div>
+              <div className="text-[0.6875rem] font-bold mt-1" style={{ color: C.ink }}>{t.code}</div>
+              <div className="text-[0.5625rem]" style={{ color: C.inkSoft }}>{t.plot || ""}</div>
             </div>
           ))}
         </div>

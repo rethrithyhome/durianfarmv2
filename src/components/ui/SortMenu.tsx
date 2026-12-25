@@ -48,7 +48,7 @@ export function SortMenu<K extends string>({
         style={{ background: C.card, border: `1px solid ${C.line}` }}
       >
         <ArrowUpDown size={13} color={C.inkSoft} />
-        <span className="text-[11px] font-medium" style={{ color: C.ink }}>{current?.label}</span>
+        <span className="text-[0.6875rem] font-medium" style={{ color: C.ink }}>{current?.label}</span>
         {value.dir === "asc" ? <ArrowUp size={12} color={C.greenMid} /> : <ArrowDown size={12} color={C.greenMid} />}
       </button>
 

@@ -1,6 +1,6 @@
 import { Calendar, Store, FileText, ExternalLink, Pencil, Trash2, TreePine, Hash, Phone, Printer } from "lucide-react";
 import { SheetModal } from "@/components/ui/SheetModal";
-import { Badge } from "@/components/ui/primitives";
+import { PayBadge } from "@/components/ui/primitives";
 import { fmtCurrency } from "@/lib/currency";
 import { fmtDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
@@ -28,15 +28,15 @@ export function ExpenseDetailSheet({
   return (
     <SheetModal title="ព័ត៌មានចំណាយ" onClose={onClose}>
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ background: tint(expense.paid ? C.red : C.goldDeep, 12) }}>
-          <FileText size={20} color={expense.paid ? C.red : C.goldDeep} />
+        <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ background: tint(expense.paid ? C.paid : C.owed, 12) }}>
+          <FileText size={20} color={expense.paid ? C.paid : C.owed} />
         </div>
         <div className="min-w-0">
           <div className="text-base font-bold" style={{ color: C.green }}>{categoryLabel(expense.category)}</div>
-          <div className="text-lg font-bold" style={{ color: expense.paid ? C.red : C.goldDeep }}>{fmtCurrency(expense.amount, expense.currency)}</div>
+          <div className="text-lg font-bold" style={{ color: expense.paid ? C.paid : C.owed }}>{fmtCurrency(expense.amount, expense.currency)}</div>
         </div>
         <div className="ml-auto">
-          <Badge label={expense.paid ? "បង់រួច" : "ជំពាក់"} color={expense.paid ? C.greenMid : C.goldDeep} />
+          <PayBadge paid={expense.paid} />
         </div>
       </div>
 
@@ -69,11 +69,11 @@ export function ExpenseDetailSheet({
           <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: tint(C.red, 15) }}><FileText size={17} color={C.red} /></div>
           <div className="flex-1 min-w-0">
             <div className="text-xs font-medium truncate" style={{ color: C.ink }}>{expense.receiptName ?? "វិក័យបត្រ/បង្កាន់ដៃ"}</div>
-            <div className="text-[10.5px] flex items-center gap-1" style={{ color: C.greenMid }}><ExternalLink size={10} /> ចុចដើម្បីបើកមើល</div>
+            <div className="text-[0.65625rem] flex items-center gap-1" style={{ color: C.greenMid }}><ExternalLink size={10} /> ចុចដើម្បីបើកមើល</div>
           </div>
         </a>
       ) : (
-        <div className="text-[11px] mb-4" style={{ color: C.inkSoft }}>មិនទាន់មានវិក័យបត្រភ្ជាប់ទេ</div>
+        <div className="text-[0.6875rem] mb-4" style={{ color: C.inkSoft }}>មិនទាន់មានវិក័យបត្រភ្ជាប់ទេ</div>
       )}
 
       {expense.note && (

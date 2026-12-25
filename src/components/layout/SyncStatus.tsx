@@ -35,18 +35,18 @@ export function SyncStatus({ sync }: { sync: Sync }) {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-semibold" style={{ background: tint(tone, 14), color: tone }}>
+      <button onClick={() => setOpen(true)} className="flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[0.5625rem] font-semibold" style={{ background: tint(tone, 14), color: tone }}>
         <Icon size={9} /> {label}
       </button>
       {open && (
         <SheetModal title="ទិន្នន័យមិនទាន់បញ្ជូន" onClose={() => setOpen(false)}>
-          <div className="rounded-xl p-3 text-[11px] mb-3" style={{ background: tint(C.blue, 8), color: C.brown }}>
+          <div className="rounded-xl p-3 text-[0.6875rem] mb-3" style={{ background: tint(C.blue, 8), color: C.brown }}>
             {!online
               ? "ទូរស័ព្ទគ្មានអ៊ីនធឺណិត — ទិន្នន័យខាងក្រោមរក្សាទុកក្នុងទូរស័ព្ទ ហើយនឹងបញ្ជូនដោយស្វ័យប្រវត្តិ ពេលមានអ៊ីនធឺណិតវិញ។ កុំលុប App ឬសម្អាតទិន្នន័យ Browser មុនពេលបញ្ជូនរួច។"
               : "ទិន្នន័យទាំងនេះនឹងបញ្ជូនដោយស្វ័យប្រវត្តិ។ ធាតុពណ៌ក្រហម ត្រូវបានម៉ាស៊ីនមេបដិសេធ — សូមមើលមូលហេតុ រួចសាកម្តងទៀត ឬលុបចោល។"}
           </div>
           {items.length === 0 ? (
-            <div className="text-[12px] text-center py-6" style={{ color: C.inkSoft }}>បញ្ជូនរួចរាល់ទាំងអស់ ✓</div>
+            <div className="text-[0.75rem] text-center py-6" style={{ color: C.inkSoft }}>បញ្ជូនរួចរាល់ទាំងអស់ ✓</div>
           ) : (
             <div className="space-y-2 mb-4">
               {items.map((m) => (
@@ -55,10 +55,10 @@ export function SyncStatus({ sync }: { sync: Sync }) {
                     <div className="text-xs font-semibold" style={{ color: C.ink }}>
                       {ACTION_LABEL[m.action] ?? m.action} {RESOURCE_LABEL[m.resource] ?? m.resource}
                     </div>
-                    <div className="text-[10.5px] truncate" style={{ color: C.inkSoft }}>
+                    <div className="text-[0.65625rem] truncate" style={{ color: C.inkSoft }}>
                       {describe(m.payload ?? {}) || "—"} · {new Date(m.createdAt).toLocaleString("km", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                     </div>
-                    {m.error && <div className="text-[10.5px] mt-1 break-words" style={{ color: C.red }}>{m.error}</div>}
+                    {m.error && <div className="text-[0.65625rem] mt-1 break-words" style={{ color: C.red }}>{m.error}</div>}
                   </div>
                   <button
                     aria-label="លុបចោល"

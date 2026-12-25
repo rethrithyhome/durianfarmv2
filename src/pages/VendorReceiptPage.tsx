@@ -108,9 +108,9 @@ export function VendorReceiptPage() {
       <div className="print-area p-5 lg:p-8 max-w-3xl mx-auto">
         <PrintHeader farmName={farm?.farmName} farmLogo={farm?.logo} title={title} subtitle={`លេខ៖ ${docNo}`} />
 
-        <div className="grid grid-cols-2 gap-3 mb-4 text-[11.5px]">
+        <div className="grid grid-cols-2 gap-3 mb-4 text-[0.71875rem]">
           <div className="rounded-xl p-3" style={{ border: `1px solid ${C.line}` }}>
-            <div className="text-[10.5px] mb-1" style={{ color: C.inkSoft }}>{isPaid ? "ទូទាត់ជូន" : "អ្នកលក់/ដេប៉ូ"}</div>
+            <div className="text-[0.65625rem] mb-1" style={{ color: C.inkSoft }}>{isPaid ? "ទូទាត់ជូន" : "អ្នកលក់/ដេប៉ូ"}</div>
             <div className="font-bold text-sm" style={{ color: C.ink }}>{vendorName}</div>
             {vendor?.phone && <div style={{ color: C.ink }}>ទូរស័ព្ទ៖ {vendor.phone}</div>}
             {vendor?.address && <div style={{ color: C.ink }}>អាសយដ្ឋាន៖ {vendor.address}</div>}
@@ -137,7 +137,7 @@ export function VendorReceiptPage() {
           <div className="text-xs" style={{ color: C.inkSoft }}>{isPaid ? "រកមិនឃើញការទូទាត់សម្រាប់ដេប៉ូ និងថ្ងៃនេះទេ" : "គ្មានបំណុលនៅជំពាក់ទេ"}</div>
         ) : (
           <>
-            <table className="w-full text-[11px] mb-3" style={{ borderCollapse: "collapse" }}>
+            <table className="w-full text-[0.6875rem] mb-3" style={{ borderCollapse: "collapse" }}>
               <thead>
                 <tr>{["ល.រ", "ថ្ងៃទិញ", "លេខវិក័យបត្រ", "ប្រភេទ / ចំណាំ", "ចំនួនទឹកប្រាក់"].map((h) => <th key={h} className="text-left p-1.5" style={th}>{h}</th>)}</tr>
               </thead>
@@ -154,18 +154,18 @@ export function VendorReceiptPage() {
                 {(["KHR", "USD"] as Currency[]).filter((cur) => total[cur] > 0).map((cur) => (
                   <tr key={cur}>
                     <td className="p-1.5 font-bold" style={{ ...td, background: C.bgAlt }} colSpan={4}>{isPaid ? "សរុបបានទូទាត់" : "សរុបនៅជំពាក់"}{mixed ? ` (${cur === "USD" ? "ដុល្លារ" : "រៀល"})` : ""}</td>
-                    <td className="p-1.5 font-bold text-right whitespace-nowrap" style={{ ...td, background: C.bgAlt, color: isPaid ? C.green : C.goldDeep }}>{fmtCurrency(total[cur], cur)}</td>
+                    <td className="p-1.5 font-bold text-right whitespace-nowrap" style={{ ...td, background: C.bgAlt, color: isPaid ? C.paid : C.owed }}>{fmtCurrency(total[cur], cur)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
 
-            {mixed && <div className="text-[10px] mb-3" style={{ color: C.inkSoft }}>* រៀល និងដុល្លារ គិតដាច់ដោយឡែក — មិនប្តូរអត្រាទេ</div>}
+            {mixed && <div className="text-[0.625rem] mb-3" style={{ color: C.inkSoft }}>* រៀល និងដុល្លារ គិតដាច់ដោយឡែក — មិនប្តូរអត្រាទេ</div>}
 
             {isPaid && (
-              <div className="rounded-xl p-3 text-[11.5px] mb-2 flex items-center justify-between" style={{ border: `1px solid ${C.line}` }}>
+              <div className="rounded-xl p-3 text-[0.71875rem] mb-2 flex items-center justify-between" style={{ border: `1px solid ${C.line}` }}>
                 <span style={{ color: C.inkSoft }}>នៅជំពាក់ {vendorName} បន្ត (គិតត្រឹមថ្ងៃនេះ)</span>
-                <b style={{ color: !totalsIsZero(stillOwed) ? C.goldDeep : C.green }}>{!totalsIsZero(stillOwed) ? fmtTotals(stillOwed) : "សងរួចទាំងអស់"}</b>
+                <b style={{ color: !totalsIsZero(stillOwed) ? C.owed : C.paid }}>{!totalsIsZero(stillOwed) ? fmtTotals(stillOwed) : "សងរួចទាំងអស់"}</b>
               </div>
             )}
           </>

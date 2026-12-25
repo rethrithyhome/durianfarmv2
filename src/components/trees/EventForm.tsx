@@ -71,8 +71,8 @@ export function EventForm({ treeId, cycleId, workers, locations, onClose, onSubm
               {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
             </select>
             <div className="flex gap-2 mt-2">
-              <input value={newLoc} onChange={(e) => setNewLoc(e.target.value)} placeholder="បន្ថែមទីតាំងថ្មី..." className="flex-1 rounded-lg px-2.5 py-1.5 text-[11px] outline-none" style={{ background: C.bgAlt, border: `1px solid ${C.line}`, color: C.ink }} />
-              <button onClick={addQuickLocation} className="rounded-lg px-2.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}>+</button>
+              <input value={newLoc} onChange={(e) => setNewLoc(e.target.value)} placeholder="បន្ថែមទីតាំងថ្មី..." className="flex-1 rounded-lg px-2.5 py-1.5 text-[0.6875rem] outline-none" style={{ background: C.bgAlt, border: `1px solid ${C.line}`, color: C.ink }} />
+              <button onClick={addQuickLocation} className="rounded-lg px-2.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}>+</button>
             </div>
           </Field>
           <Field label="កម្មករបេះផ្លែ">

@@ -42,10 +42,10 @@ export function FarmInfoSection({ role, farm }: { role: Role; farm: FarmSettings
             : <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: C.bgAlt }}><DurianMark size={44} /></div>}
           <div className="flex-1">
             <div className="flex gap-2">
-              <label htmlFor={logoInputId} className="rounded-xl px-3 py-1.5 text-[11px] font-semibold cursor-pointer flex items-center gap-1" style={{ background: C.bgAlt, color: C.green }}>
+              <label htmlFor={logoInputId} className="rounded-xl px-3 py-1.5 text-[0.6875rem] font-semibold cursor-pointer flex items-center gap-1" style={{ background: C.bgAlt, color: C.green }}>
                 <ImagePlus size={12} /> {logoBusy ? "កំពុងផ្ទុក..." : "ប្តូរ Logo"}
               </label>
-              {farm.logo && <button onClick={() => updateFarmM.mutate({ logo: null })} className="rounded-xl px-3 py-1.5 text-[11px] font-semibold" style={{ background: tint(C.red, 8), color: C.red }}>ប្រើលំនាំដើម</button>}
+              {farm.logo && <button onClick={() => updateFarmM.mutate({ logo: null })} className="rounded-xl px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: tint(C.red, 8), color: C.red }}>ប្រើលំនាំដើម</button>}
             </div>
             <input id={logoInputId} type="file" accept="image/*" className="hidden" onChange={handleLogoFile} disabled={logoBusy} />
           </div>

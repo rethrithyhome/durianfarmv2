@@ -48,8 +48,8 @@ export function LoginPage({ farmName, logo }: { farmName?: string; logo?: string
           <Field label="អ៊ីមែល *"><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} style={inputStyle} placeholder="you@example.com" autoCapitalize="none" /></Field>
           <Field label="ពាក្យសម្ងាត់ *"><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} style={inputStyle} placeholder="យ៉ាងតិច ៦ តួអក្សរ" /></Field>
 
-          {error && <div className="rounded-xl px-3 py-2.5 text-[11px] mb-4" style={{ background: `color-mix(in srgb, ${C.red} 12%, transparent)`, color: C.red }}>{error}</div>}
-          {info && <div className="rounded-xl px-3 py-2.5 text-[11px] mb-4" style={{ background: `color-mix(in srgb, ${C.greenMid} 12%, transparent)`, color: C.greenMid }}>{info}</div>}
+          {error && <div className="rounded-xl px-3 py-2.5 text-[0.6875rem] mb-4" style={{ background: `color-mix(in srgb, ${C.red} 12%, transparent)`, color: C.red }}>{error}</div>}
+          {info && <div className="rounded-xl px-3 py-2.5 text-[0.6875rem] mb-4" style={{ background: `color-mix(in srgb, ${C.greenMid} 12%, transparent)`, color: C.greenMid }}>{info}</div>}
 
           <PrimaryButton full onClick={submit} disabled={busy}>{busy ? "កំពុងដំណើរការ..." : mode === "signin" ? "ចូលប្រើប្រព័ន្ធ" : "បង្កើតគណនី"}</PrimaryButton>
 
@@ -62,7 +62,7 @@ export function LoginPage({ farmName, logo }: { farmName?: string; logo?: string
           </button>
         </div>
 
-        <div className="text-[10.5px] text-center mt-4" style={{ color: C.inkSoft }}>
+        <div className="text-[0.65625rem] text-center mt-4" style={{ color: C.inkSoft }}>
           បន្ទាប់ពីបង្កើតគណនីដំបូងគេ សូមចូល Supabase Dashboard → Table Editor → profiles
           ដើម្បីកំណត់ role ជា &quot;owner&quot; និង farm_id ឲ្យខ្លួនឯង
         </div>

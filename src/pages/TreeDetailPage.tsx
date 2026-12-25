@@ -99,7 +99,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
         <div className="rounded-2xl p-3 mb-3" style={{ background: tint(C.greenMid, 8), border: `1.5px solid ${tint(C.greenMid, 30)}` }}>
           <div className="flex items-center gap-1.5 mb-2">
             <ScanLine size={13} color={C.greenMid} />
-            <span className="text-[11px] font-semibold" style={{ color: C.greenMid }}>ស្កេនរួច — ចង់កត់ត្រាអ្វី?</span>
+            <span className="text-[0.6875rem] font-semibold" style={{ color: C.greenMid }}>ស្កេនរួច — ចង់កត់ត្រាអ្វី?</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             {canAddCare && (
@@ -118,7 +118,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
               </button>
             )}
           </div>
-          <button onClick={() => { searchParams.delete("scanned"); setSearchParams(searchParams, { replace: true }); }} className="w-full text-center text-[10.5px] mt-2" style={{ color: C.inkSoft }}>
+          <button onClick={() => { searchParams.delete("scanned"); setSearchParams(searchParams, { replace: true }); }} className="w-full text-center text-[0.65625rem] mt-2" style={{ color: C.inkSoft }}>
             បិទផ្ទាំងនេះ
           </button>
         </div>
@@ -126,7 +126,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
 
       {!inScope && (
         <div className="flex items-center gap-2 rounded-xl p-3 mb-3" style={{ background: tint(C.goldDeep, 8), border: `1px solid ${tint(C.goldDeep, 27)}` }}>
-          <Lock size={14} color={C.goldDeep} /><div className="text-[11px]" style={{ color: C.brown }}>ដើមនេះនៅក្រៅតំបន់ដែលអ្នកគ្រប់គ្រង — អ្នកអាចមើលបានតែប៉ុណ្ណោះ</div>
+          <Lock size={14} color={C.goldDeep} /><div className="text-[0.6875rem]" style={{ color: C.brown }}>ដើមនេះនៅក្រៅតំបន់ដែលអ្នកគ្រប់គ្រង — អ្នកអាចមើលបានតែប៉ុណ្ណោះ</div>
         </div>
       )}
 
@@ -134,12 +134,12 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
         {tree.photo && <img src={tree.photo} alt={tree.code} className="w-full h-40 object-cover rounded-xl mb-3" />}
         <div className="flex items-center gap-3">
           {!tree.photo && <DurianMark size={44} />}
-          <div className="flex-1"><div className="text-base font-bold" style={{ color: C.green }}>{tree.code}</div><div className="text-[11px]" style={{ color: C.inkSoft }}>{tree.variety || "មិនបញ្ជាក់ពូជ"}</div></div>
+          <div className="flex-1"><div className="text-base font-bold" style={{ color: C.green }}>{tree.code}</div><div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{tree.variety || "មិនបញ្ជាក់ពូជ"}</div></div>
           <Badge label={healthInfo(tree.health).label} color={healthInfo(tree.health).color} size="md" />
         </div>
         <div className="grid grid-cols-2 gap-2.5 mt-4 text-xs">
-          <div><div className="text-[10.5px]" style={{ color: C.inkSoft }}>ចម្រៀក/តំបន់</div><div className="font-medium mt-0.5" style={{ color: C.ink }}>{tree.plot || "—"}</div></div>
-          <div><div className="text-[10.5px]" style={{ color: C.inkSoft }}>ថ្ងៃដាំ</div><div className="font-medium mt-0.5" style={{ color: C.ink }}>{fmtDate(tree.plantedDate)}</div></div>
+          <div><div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>ចម្រៀក/តំបន់</div><div className="font-medium mt-0.5" style={{ color: C.ink }}>{tree.plot || "—"}</div></div>
+          <div><div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>ថ្ងៃដាំ</div><div className="font-medium mt-0.5" style={{ color: C.ink }}>{fmtDate(tree.plantedDate)}</div></div>
         </div>
         {tree.notes && <div className="mt-3 text-xs rounded-xl p-2.5" style={{ background: C.bgAlt, color: C.ink }}>{tree.notes}</div>}
         {tree.lat != null && tree.lng != null && (
@@ -170,23 +170,23 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
             return (
               <div key={cy.id} className="rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
                 <div className="flex items-center justify-between mb-2">
-                  <div><div className="text-sm font-bold" style={{ color: C.green }}>ឆ្នាំ {cy.year}</div>{cy.flowerDate && <div className="flex items-center gap-1 text-[10.5px]" style={{ color: C.goldDeep }}><Flower2 size={11} /> ចេញផ្កា៖ {fmtDate(cy.flowerDate)}</div>}</div>
+                  <div><div className="text-sm font-bold" style={{ color: C.green }}>ឆ្នាំ {cy.year}</div>{cy.flowerDate && <div className="flex items-center gap-1 text-[0.65625rem]" style={{ color: C.goldDeep }}><Flower2 size={11} /> ចេញផ្កា៖ {fmtDate(cy.flowerDate)}</div>}</div>
                   <div className="flex items-center gap-2">
-                    {canAddEvent && <button onClick={() => setEventCycleId(cy.id)} className="text-[11px] font-semibold" style={{ color: C.greenMid }}>+ កត់ត្រា</button>}
+                    {canAddEvent && <button onClick={() => setEventCycleId(cy.id)} className="text-[0.6875rem] font-semibold" style={{ color: C.greenMid }}>+ កត់ត្រា</button>}
                     {canManage && <button onClick={async () => { if (await confirm({ title: "លុបទិន្នផលឆ្នាំនេះ?", message: `លុបទិន្នផលឆ្នាំ ${cy.year} ទាំងអស់? កំណត់ត្រាផ្លែជ្រុះ ខូច និងបេះទាំងអស់ក្នុងឆ្នាំនេះនឹងបាត់។`, confirmLabel: "លុប", danger: true })) deleteCycleM.mutate(cy.id); }}><Trash2 size={13} color={C.red} /></button>}
                   </div>
                 </div>
-                <div className="text-[11px] mb-2" style={{ color: C.inkSoft }}>ចំនួនផ្លែតូចដំបូង៖ <b style={{ color: C.ink }}>{cy.initialCount}</b> · នៅសល់លើដើម៖ <b style={{ color: C.ink }}>{remaining}</b></div>
+                <div className="text-[0.6875rem] mb-2" style={{ color: C.inkSoft }}>ចំនួនផ្លែតូចដំបូង៖ <b style={{ color: C.ink }}>{cy.initialCount}</b> · នៅសល់លើដើម៖ <b style={{ color: C.ink }}>{remaining}</b></div>
                 <div className="grid grid-cols-4 gap-1.5 text-center mb-2">
                   {YIELD_EVENT_TYPES.map((y) => (
-                    <div key={y.key} className="rounded-lg py-1.5" style={{ background: tint(y.color, 10) }}><div className="text-xs font-bold" style={{ color: y.color }}>{sums[y.key] || 0}</div><div className="text-[9px]" style={{ color: C.inkSoft }}>{y.label}</div></div>
+                    <div key={y.key} className="rounded-lg py-1.5" style={{ background: tint(y.color, 10) }}><div className="text-xs font-bold" style={{ color: y.color }}>{sums[y.key] || 0}</div><div className="text-[0.5625rem]" style={{ color: C.inkSoft }}>{y.label}</div></div>
                   ))}
                 </div>
-                {totalWeight > 0 && <div className="text-[11px]" style={{ color: C.inkSoft }}>ទម្ងន់សរុបប្រមូលផល៖ <b style={{ color: C.ink }}>{totalWeight} kg</b></div>}
+                {totalWeight > 0 && <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ទម្ងន់សរុបប្រមូលផល៖ <b style={{ color: C.ink }}>{totalWeight} kg</b></div>}
                 {harvestEvents.length > 0 && (
                   <div className="mt-2 space-y-1">
                     {harvestEvents.map((e) => (
-                      <div key={e.id} className="flex items-center justify-between text-[10.5px]" style={{ color: C.inkSoft }}>
+                      <div key={e.id} className="flex items-center justify-between text-[0.65625rem]" style={{ color: C.inkSoft }}>
                         <span>{fmtDate(e.date)} · {e.quantity} ផ្លែ · {e.weightKg || 0}kg{e.destination ? ` · ${locationName(e.destination) ?? e.destination}` : ""}{e.workerId ? ` · ${workerName(e.workerId)}` : ""}</span>
                         {canManage && <button onClick={async () => { if (await confirm({ title: "លុបកំណត់ត្រាប្រមូលផល?", message: "លុបកំណត់ត្រានេះចេញ? ចំនួនផ្លែនឹងគណនាឡើងវិញ។", confirmLabel: "លុប", danger: true })) deleteEventM.mutate(e.id); }}><Trash2 size={11} color={C.red} /></button>}
                       </div>
@@ -212,7 +212,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
             return (
               <div key={c.id} className="flex items-center gap-2.5 rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
                 <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: tint(ci.color, 10) }}><Icon size={14} color={ci.color} /></div>
-                <div className="flex-1 min-w-0"><div className="text-xs font-medium" style={{ color: C.ink }}>{ci.label}</div><div className="text-[10.5px]" style={{ color: C.inkSoft }}>{fmtDate(c.date)} {c.workerId ? `· ${workerName(c.workerId)}` : ""}{c.note ? ` · ${c.note}` : ""}</div></div>
+                <div className="flex-1 min-w-0"><div className="text-xs font-medium" style={{ color: C.ink }}>{ci.label}</div><div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>{fmtDate(c.date)} {c.workerId ? `· ${workerName(c.workerId)}` : ""}{c.note ? ` · ${c.note}` : ""}</div></div>
                 {canManage && <button onClick={async () => { if (await confirm({ title: "លុបកំណត់ត្រាការថែទាំ?", message: "លុបកំណត់ត្រាការថែទាំនេះចេញពីប្រវត្តិដើមនេះ?", confirmLabel: "លុប", danger: true })) deleteCareM.mutate(c.id); }}><Trash2 size={13} color={C.red} /></button>}
               </div>
             );
@@ -243,7 +243,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
           <div className="flex flex-col items-center">
             <div className="rounded-2xl p-4" style={{ background: C.bgAlt }}><QrImage value={treeDeepLink(tree.id)} size={200} alt={`QR ${tree.code}`} className="rounded-lg" /></div>
             <div className="text-sm font-bold mt-3" style={{ color: C.green }}>{tree.code}</div>
-            <p className="text-[11px] text-center mt-3" style={{ color: C.inkSoft }}>បិទស្អិតកូដនេះលើដើមទុរេន — ស្កេនដោយកាមេរ៉ាធម្មតារបស់ទូរស័ព្ទ (មិនចាំបាច់បើក app នេះជាមុនទេ) នឹងបើកទំព័រនេះដោយផ្ទាល់។</p>
+            <p className="text-[0.6875rem] text-center mt-3" style={{ color: C.inkSoft }}>បិទស្អិតកូដនេះលើដើមទុរេន — ស្កេនដោយកាមេរ៉ាធម្មតារបស់ទូរស័ព្ទ (មិនចាំបាច់បើក app នេះជាមុនទេ) នឹងបើកទំព័រនេះដោយផ្ទាល់។</p>
           </div>
         </SheetModal>
       )}

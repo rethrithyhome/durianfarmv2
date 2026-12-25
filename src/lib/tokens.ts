@@ -9,6 +9,9 @@ export const C = {
   gold: "var(--c-gold)", goldDeep: "var(--c-goldDeep)",
   brown: "var(--c-brown)", red: "var(--c-red)", blue: "var(--c-blue)",
   line: "var(--c-line)",
+  /** Payment status. The same two colours in every theme — theme accents
+   * can be near each other, and paid/owed must never be confused. */
+  paid: "var(--c-paid)", owed: "var(--c-owed)",
   /** Text on a solid accent fill: white in light mode, dark in dark mode
    * (where the accents themselves are light). */
   onAccent: "var(--c-onAccent)",

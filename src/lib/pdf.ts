@@ -35,6 +35,10 @@ export async function renderPdf(root: HTMLElement): Promise<Blob> {
   root.style.maxWidth = "none";
   root.style.background = "#ffffff";
   root.classList.add("pdf-export"); // larger text, see index.css
+  // Same PDF whatever text size this phone is set to.
+  const html = document.documentElement;
+  const prevFontSize = html.style.fontSize;
+  html.style.fontSize = "16px";
   try {
     await document.fonts?.ready;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -90,6 +94,7 @@ export async function renderPdf(root: HTMLElement): Promise<Blob> {
     root.style.maxWidth = prev.maxWidth;
     root.style.background = prev.background;
     root.classList.remove("pdf-export");
+    html.style.fontSize = prevFontSize;
   }
 }
 
