@@ -87,10 +87,10 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
       <div className="flex items-center justify-between mb-3">
         <button onClick={() => navigate("/trees")} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
         <div className="flex items-center gap-2">
-          <button onClick={() => setQrOpen(true)} className="p-1.5 rounded-lg" style={{ background: C.bgAlt }}><QrCode size={14} color={C.green} /></button>
+          <button aria-label="កូដ QR" onClick={() => setQrOpen(true)} className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: C.bgAlt }}><QrCode size={14} color={C.green} /></button>
           {canManage && (<>
-            <button onClick={() => setEditOpen(true)} className="p-1.5 rounded-lg" style={{ background: C.bgAlt }}><Pencil size={14} color={C.ink} /></button>
-            {can(role, "deleteTree") && <button onClick={() => setConfirmDel(true)} className="p-1.5 rounded-lg" style={{ background: tint(C.red, 10) }}><Trash2 size={14} color={C.red} /></button>}
+            <button aria-label="កែសម្រួល" onClick={() => setEditOpen(true)} className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: C.bgAlt }}><Pencil size={14} color={C.ink} /></button>
+            {can(role, "deleteTree") && <button aria-label="លុប" onClick={() => setConfirmDel(true)} className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: tint(C.red, 10) }}><Trash2 size={14} color={C.red} /></button>}
           </>)}
         </div>
       </div>
@@ -173,7 +173,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
                   <div><div className="text-sm font-bold" style={{ color: C.green }}>ឆ្នាំ {cy.year}</div>{cy.flowerDate && <div className="flex items-center gap-1 text-[0.65625rem]" style={{ color: C.goldDeep }}><Flower2 size={11} /> ចេញផ្កា៖ {fmtDate(cy.flowerDate)}</div>}</div>
                   <div className="flex items-center gap-2">
                     {canAddEvent && <button onClick={() => setEventCycleId(cy.id)} className="text-[0.6875rem] font-semibold" style={{ color: C.greenMid }}>+ កត់ត្រា</button>}
-                    {canManage && <button onClick={async () => { if (await confirm({ title: "លុបទិន្នផលឆ្នាំនេះ?", message: `លុបទិន្នផលឆ្នាំ ${cy.year} ទាំងអស់? កំណត់ត្រាផ្លែជ្រុះ ខូច និងបេះទាំងអស់ក្នុងឆ្នាំនេះនឹងបាត់។`, confirmLabel: "លុប", danger: true })) deleteCycleM.mutate(cy.id); }}><Trash2 size={13} color={C.red} /></button>}
+                    {canManage && <button aria-label="លុប" className="w-11 h-11 -my-2 -mr-2 flex items-center justify-center shrink-0" onClick={async () => { if (await confirm({ title: "លុបទិន្នផលឆ្នាំនេះ?", message: `លុបទិន្នផលឆ្នាំ ${cy.year} ទាំងអស់? កំណត់ត្រាផ្លែជ្រុះ ខូច និងបេះទាំងអស់ក្នុងឆ្នាំនេះនឹងបាត់។`, confirmLabel: "លុប", danger: true })) deleteCycleM.mutate(cy.id); }}><Trash2 size={13} color={C.red} /></button>}
                   </div>
                 </div>
                 <div className="text-[0.6875rem] mb-2" style={{ color: C.inkSoft }}>ចំនួនផ្លែតូចដំបូង៖ <b style={{ color: C.ink }}>{cy.initialCount}</b> · នៅសល់លើដើម៖ <b style={{ color: C.ink }}>{remaining}</b></div>
@@ -188,7 +188,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
                     {harvestEvents.map((e) => (
                       <div key={e.id} className="flex items-center justify-between text-[0.65625rem]" style={{ color: C.inkSoft }}>
                         <span>{fmtDate(e.date)} · {e.quantity} ផ្លែ · {e.weightKg || 0}kg{e.destination ? ` · ${locationName(e.destination) ?? e.destination}` : ""}{e.workerId ? ` · ${workerName(e.workerId)}` : ""}</span>
-                        {canManage && <button onClick={async () => { if (await confirm({ title: "លុបកំណត់ត្រាប្រមូលផល?", message: "លុបកំណត់ត្រានេះចេញ? ចំនួនផ្លែនឹងគណនាឡើងវិញ។", confirmLabel: "លុប", danger: true })) deleteEventM.mutate(e.id); }}><Trash2 size={11} color={C.red} /></button>}
+                        {canManage && <button aria-label="លុប" className="w-11 h-11 -my-2 -mr-2 flex items-center justify-center shrink-0" onClick={async () => { if (await confirm({ title: "លុបកំណត់ត្រាប្រមូលផល?", message: "លុបកំណត់ត្រានេះចេញ? ចំនួនផ្លែនឹងគណនាឡើងវិញ។", confirmLabel: "លុប", danger: true })) deleteEventM.mutate(e.id); }}><Trash2 size={11} color={C.red} /></button>}
                       </div>
                     ))}
                   </div>
@@ -213,7 +213,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
               <div key={c.id} className="flex items-center gap-2.5 rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
                 <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: tint(ci.color, 10) }}><Icon size={14} color={ci.color} /></div>
                 <div className="flex-1 min-w-0"><div className="text-xs font-medium" style={{ color: C.ink }}>{ci.label}</div><div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>{fmtDate(c.date)} {c.workerId ? `· ${workerName(c.workerId)}` : ""}{c.note ? ` · ${c.note}` : ""}</div></div>
-                {canManage && <button onClick={async () => { if (await confirm({ title: "លុបកំណត់ត្រាការថែទាំ?", message: "លុបកំណត់ត្រាការថែទាំនេះចេញពីប្រវត្តិដើមនេះ?", confirmLabel: "លុប", danger: true })) deleteCareM.mutate(c.id); }}><Trash2 size={13} color={C.red} /></button>}
+                {canManage && <button aria-label="លុប" className="w-11 h-11 -my-2 -mr-2 flex items-center justify-center shrink-0" onClick={async () => { if (await confirm({ title: "លុបកំណត់ត្រាការថែទាំ?", message: "លុបកំណត់ត្រាការថែទាំនេះចេញពីប្រវត្តិដើមនេះ?", confirmLabel: "លុប", danger: true })) deleteCareM.mutate(c.id); }}><Trash2 size={13} color={C.red} /></button>}
               </div>
             );
           })}

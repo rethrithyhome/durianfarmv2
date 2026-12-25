@@ -18,6 +18,10 @@ import { PrintButton } from "@/components/ui/PrintButton";
 
 type Mode = "daily" | "salary";
 
+type PivotCell = { amount: number; paid: boolean } | null;
+/** X = came up as a day off (0), – = nothing recorded, as in the paper book. */
+const cellText = (c: PivotCell) => (!c ? "–" : c.amount > 0 ? c.amount.toLocaleString() : "X");
+
 export function PayrollReportPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
@@ -59,7 +63,6 @@ export function PayrollReportPage() {
     return Array.from(set).sort();
   }, [workers, logs, start, end]);
 
-  type PivotCell = { amount: number; paid: boolean } | null;
   const pivotRows = useMemo(() => {
     return workers
       .filter((w) => w.wageType === "hourly")
@@ -73,7 +76,7 @@ export function PayrollReportPage() {
           const amount = byDay ? (log.dayAmount ?? 0) : log.hours * w.wageRate;
           return { amount, paid: !!log.paymentId };
         });
-        const present = cells.filter((c): c is { amount: number; paid: boolean } => c !== null);
+        const present = cells.filter((c): c is { amount: number; paid: boolean } => !!c && c.amount > 0); // a day off has nothing to pay
         const total = present.reduce((s, c) => s + c.amount, 0);
         const totalKhr = toKhr(total, w.wageCurrency, rate);
         const paidCount = present.filter((c) => c.paid).length;
@@ -172,6 +175,12 @@ export function PayrollReportPage() {
             <div className="text-xs" style={{ color: C.inkSoft }}>គ្មានទិន្នន័យក្នុងចន្លោះថ្ងៃនេះទេ</div>
           ) : (
             <>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.6875rem] mb-2" style={{ color: C.inkSoft }}>
+                <span className="no-print flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full" style={{ background: C.paid }} />បើកប្រាក់រួច</span>
+                <span className="no-print flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-full" style={{ background: C.owed }} />មិនទាន់បើក</span>
+                <span><b>X</b> ឈប់</span>
+                <span><b>–</b> មិនទាន់កត់</span>
+              </div>
               {dateList.length > 10 && (
                 <div className="text-[0.625rem] mb-2" style={{ color: C.goldDeep }}>ណែនាំបោះពុម្ព A4 ផ្ដេក (landscape) ព្រោះមានច្រើនថ្ងៃ</div>
               )}
@@ -190,8 +199,8 @@ export function PayrollReportPage() {
                       <tr key={r.worker.id}>
                         <td className="p-1.5 font-medium sticky left-0 whitespace-nowrap" style={{ ...td, background: C.card }}>{r.worker.name}</td>
                         {r.cells.map((c, i) => (
-                          <td key={i} className="text-center p-1.5 whitespace-nowrap" style={{ ...td, color: c ? (c.paid ? C.paid : C.owed) : C.inkSoft }}>
-                            {c ? c.amount.toLocaleString() : "–"}
+                          <td key={i} className="text-center p-1.5 whitespace-nowrap" style={{ ...td, color: c && c.amount > 0 ? (c.paid ? C.paid : C.owed) : C.inkSoft }}>
+                            {cellText(c)}
                           </td>
                         ))}
                         <td className="text-right p-1.5 font-semibold whitespace-nowrap" style={td}>{fmtCurrency(r.total, r.worker.wageCurrency)}</td>
@@ -219,7 +228,7 @@ export function PayrollReportPage() {
                   {pivotRows.map((r) => (
                     <tr key={r.worker.id}>
                       <td className="p-1 font-medium" style={td}>{r.worker.name}</td>
-                      {r.cells.map((c, i) => <td key={i} className="text-center p-1" style={td}>{c ? c.amount.toLocaleString() : "–"}</td>)}
+                      {r.cells.map((c, i) => <td key={i} className="text-center p-1" style={td}>{cellText(c)}</td>)}
                       <td className="text-right p-1 font-semibold" style={td}>{fmtCurrency(r.total, r.worker.wageCurrency)}</td>
                       <td className="p-1" style={td}>{r.status}</td>
                     </tr>

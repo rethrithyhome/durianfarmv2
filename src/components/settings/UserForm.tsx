@@ -80,7 +80,7 @@ export function UserForm({ initial, allPlots, onClose, onCreate, onUpdate }: Pro
   }
 
   return (
-    <SheetModal title={isAdd ? "បន្ថែមអ្នកប្រើប្រាស់ថ្មី" : "កែសម្រួលអ្នកប្រើប្រាស់"} onClose={onClose}>
+    <SheetModal title={isAdd ? "បន្ថែមអ្នកប្រើប្រាស់ថ្មី" : "កែសម្រួលអ្នកប្រើប្រាស់"} onClose={onClose} guard>
       {isAdd && (
         <div className="rounded-xl p-3 text-[0.6875rem] mb-4" style={{ background: tint(C.blue, 12), color: C.brown }}>
           ម្ចាស់ចម្ការជាអ្នកកំណត់ email/ពាក្យសម្ងាត់ដោយផ្ទាល់ — គណនីនឹងប្រើបានភ្លាមៗ សមាជិកមិនចាំបាច់ confirm អ៊ីមែលដោយខ្លួនឯងទេ

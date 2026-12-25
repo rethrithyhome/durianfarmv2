@@ -63,7 +63,7 @@ export function SyncStatus({ sync }: { sync: Sync }) {
                   <button
                     aria-label="លុបចោល"
                     onClick={async () => { if (await confirm({ title: "លុបចោលធាតុនេះ?", message: "ការផ្លាស់ប្តូរនេះនឹងមិនត្រូវបានរក្សាទុកក្នុងប្រព័ន្ធទេ។", confirmLabel: "លុបចោល", danger: true })) discard(m.id); }}
-                    className="p-1.5 -m-1 shrink-0"
+                    className="w-11 h-11 -my-2 -mr-2 flex items-center justify-center shrink-0"
                   >
                     <Trash2 size={14} color={C.red} />
                   </button>

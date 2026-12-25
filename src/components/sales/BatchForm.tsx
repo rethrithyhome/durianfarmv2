@@ -41,7 +41,7 @@ export function BatchForm({ events, trees, farmName, onClose, onSubmit }: Props)
   };
 
   return (
-    <SheetModal title="បង្កើតបាច់ប្រមូលផលថ្មី" onClose={onClose}>
+    <SheetModal title="បង្កើតបាច់ប្រមូលផលថ្មី" onClose={onClose} guard>
       <div className="rounded-xl p-3 text-[0.6875rem] mb-4" style={{ background: `color-mix(in srgb, ${C.blue} 10%, transparent)`, color: C.brown }}>
         ជ្រើសរើសកំណត់ត្រាប្រមូលផលដែលនឹងវេចខ្ចប់ជាមួយគ្នា — ប្រព័ន្ធនឹងបង្កើតកូដ QR មួយ ដែលអ្នកទិញអាចស្កេនមើលប្រភពដើមទាំងអស់
       </div>

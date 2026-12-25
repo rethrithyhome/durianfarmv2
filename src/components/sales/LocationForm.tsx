@@ -22,7 +22,7 @@ export function LocationForm({ initial, onClose, onSubmit }: Props) {
   };
 
   return (
-    <SheetModal title={initial ? "កែសម្រួលទីតាំង" : "បន្ថែមទីតាំងលក់ថ្មី"} onClose={onClose}>
+    <SheetModal title={initial ? "កែសម្រួលទីតាំង" : "បន្ថែមទីតាំងលក់ថ្មី"} onClose={onClose} guard>
       <Field label="ឈ្មោះទីតាំង *"><input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} style={inputStyle} /></Field>
       <Field label="ប្រភេទសំខាន់">
         <div className="grid grid-cols-2 gap-2">{SALE_TYPES.map((t) => <button key={t.key} onClick={() => setType(t.key)} className="rounded-xl px-3 py-2 text-xs font-medium" style={{ background: type === t.key ? `color-mix(in srgb, ${C.greenMid} 12%, transparent)` : C.bgAlt, color: type === t.key ? C.greenMid : C.ink }}>{t.label}</button>)}</div>

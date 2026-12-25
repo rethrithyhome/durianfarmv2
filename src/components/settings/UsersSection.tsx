@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { can, roleInfo } from "@/lib/permissions";
 import { C } from "@/lib/tokens";
 import { Badge, PrimaryButton } from "@/components/ui/primitives";
+import { RowMenu } from "@/components/ui/RowMenu";
 import { SheetModal } from "@/components/ui/SheetModal";
 import { UserForm } from "@/components/settings/UserForm";
 import type { Role, UserProfile } from "@/types/domain";
@@ -55,10 +56,7 @@ export function UsersSection({ role }: { role: Role }) {
                   </div>
                 </div>
                 {can(role, "manageUsers") && (
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button onClick={() => setUserModal({ mode: "edit", user: u })}><Pencil size={13} color={C.inkSoft} /></button>
-                    <button onClick={() => setConfirmDelUser(u)}><Trash2 size={13} color={C.red} /></button>
-                  </div>
+                  <RowMenu title={u.name} actions={[{ label: "កែសម្រួល", icon: Pencil, onClick: () => setUserModal({ mode: "edit", user: u }) }, { label: "លុប", icon: Trash2, danger: true, onClick: () => setConfirmDelUser(u) }]} />
                 )}
               </div>
             );

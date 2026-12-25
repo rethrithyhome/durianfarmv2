@@ -77,7 +77,7 @@ export function CategoryManager({ expenses, canDelete, onClose }: { expenses: Ex
                     <div className="text-xs font-medium truncate flex items-center gap-1" style={{ color: C.ink }}>{d.name}{locked && <Lock size={10} color={C.inkSoft} />}</div>
                     <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>{used > 0 ? `ប្រើក្នុង ${used} ចំណាយ` : "មិនទាន់ប្រើ"}</div>
                   </div>
-                  <button onClick={() => { setError(""); setEditing({ id: d.id, name: d.name }); }} className="p-1.5"><Pencil size={13} color={C.inkSoft} /></button>
+                  <button onClick={() => { setError(""); setEditing({ id: d.id, name: d.name }); }} aria-label="ប្តូរឈ្មោះ" className="w-11 h-11 -my-2 flex items-center justify-center shrink-0"><Pencil size={13} color={C.inkSoft} /></button>
                   {canDelete && (
                     <button
                       disabled={locked || used > 0 || deleteM.isPending}
@@ -86,7 +86,7 @@ export function CategoryManager({ expenses, canDelete, onClose }: { expenses: Ex
                         if (await confirm({ title: "លុបប្រភេទចំណាយ?", message: `លុបប្រភេទ "${d.name}"?`, confirmLabel: "លុប", danger: true }))
                           run(() => deleteM.mutateAsync(d.id));
                       }}
-                      className="p-1.5 disabled:opacity-30"
+                      aria-label="លុប" className="w-11 h-11 -my-2 -mr-2 flex items-center justify-center shrink-0 disabled:opacity-30"
                     ><Trash2 size={13} color={C.red} /></button>
                   )}
                 </>

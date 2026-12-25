@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSessionState } from "@/hooks/useSessionState";
 import { dueColor, dueLabel, dueState } from "@/lib/debt";
@@ -6,7 +6,7 @@ import { budgetImpact, budgetStatus } from "@/lib/budget";
 import { ymOf } from "@/lib/profit";
 import { BudgetEditor } from "@/components/expenses/BudgetEditor";
 import { BudgetOverview } from "@/components/expenses/BudgetOverview";
-import { Plus, Pencil, Trash2, Receipt, Wallet, Check, FileText, Store, Search, Settings2, Target, Phone, X, ChevronRight, Printer, CheckCircle2, Stamp } from "lucide-react";
+import { Plus, Pencil, Trash2, Receipt, Wallet, Check, FileText, Store, Search, Settings2, Target, Phone, X, ChevronRight, Printer, CheckCircle2, Stamp, MoreHorizontal, SlidersHorizontal } from "lucide-react";
 import { MultiSelectFilter } from "@/components/ui/MultiSelectFilter";
 import { useAuth } from "@/contexts/AuthContext";
 import { useExpenses, useCreateExpense, useUpdateExpense, useDeleteExpense, useSettleExpenses } from "@/hooks/useExpenses";
@@ -17,8 +17,10 @@ import { fmtDate, localISO, todayISO } from "@/lib/format";
 import { fmtCurrency, fmtTotals, sumTotals, addTotals, emptyTotals, totalsIsZero, type Totals, type Currency } from "@/lib/currency";
 import { errorMessage } from "@/lib/errors";
 import { C, tint } from "@/lib/tokens";
-import { EmptyState, FilterChip, StatCard, PrimaryButton, PayBadge, TotalsLines, inputCls, inputStyle } from "@/components/ui/primitives";
+import { EmptyState, FilterChip, PrimaryButton, PayBadge, inputCls, inputStyle } from "@/components/ui/primitives";
 import { SkeletonList } from "@/components/ui/Skeleton";
+import { RowMenu } from "@/components/ui/RowMenu";
+import { SummaryStrip } from "@/components/ui/SummaryStrip";
 import { SortMenu, type SortValue } from "@/components/ui/SortMenu";
 import { SheetModal } from "@/components/ui/SheetModal";
 import { ExpenseForm } from "@/components/expenses/ExpenseForm";
@@ -48,6 +50,21 @@ const NO_VENDOR = "__none__";
 const vendorKey = (e: Expense) => e.vendorId || NO_VENDOR;
 const monthLabel = (ym: string) => new Date(`${ym}-01T00:00:00`).toLocaleDateString("km", { year: "numeric", month: "long" });
 
+/** ៛ and $ on their own lines. */
+function MoneyLines({ t }: { t: Totals }) {
+  const lines = [Math.abs(t.KHR) >= 0.5 || Math.abs(t.USD) < 0.005 ? fmtCurrency(t.KHR, "KHR") : "", Math.abs(t.USD) >= 0.005 ? fmtCurrency(t.USD, "USD") : ""].filter(Boolean);
+  return <>{lines.map((l) => <div key={l}>{l}</div>)}</>;
+}
+
+function FilterGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <div className="text-[0.6875rem] mb-1.5" style={{ color: C.inkSoft }}>{label}</div>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  );
+}
+
 export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
   const confirm = useConfirm();
   const toast = useToast();
@@ -64,7 +81,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const settleM = useSettleExpenses();
   const deleteVendorM = useDeleteVendor();
 
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [sub, setSub] = useSessionState<SubTab>("exp:sub", params.get("tab") === "settle" ? "settle" : "list");
   // A link like /expenses?tab=settle (from the home page) wins over the remembered tab.
   const tabParam = params.get("tab");
@@ -88,6 +105,8 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [confirmSettle, setConfirmSettle] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [filtering, setFiltering] = useState(false);
+  const [budgetOpen, setBudgetOpen] = useSessionState("exp:budget", false);
   const [managingCats, setManagingCats] = useState(false);
   const [editingBudget, setEditingBudget] = useState(false);
   const [vendorModal, setVendorModal] = useState<{ vendor?: Vendor } | null>(null);
@@ -95,6 +114,14 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   // After settling: one receipt per vendor among the items just paid.
   const [justSettled, setJustSettled] = useState<{ date: string; groups: { key: string; name: string; ids: string[]; total: Totals }[] } | null>(null);
   const [currencyFilter, setCurrencyFilter] = useSessionState<Currency | "">("exp:cur", "");
+
+  // /expenses?new=1 (the ＋ menu) opens the new-expense form.
+  const wantsNew = params.get("new") === "1";
+  useEffect(() => {
+    if (!wantsNew) return;
+    if (can(role, "addExpense")) setModal({ mode: "add" });
+    setParams((p) => { p.delete("new"); return p; }, { replace: true });
+  }, [wantsNew, role, setParams]);
 
   const expenses = useMemo(() => expensesQ.data ?? [], [expensesQ.data]);
   const trees = treesQ.data ?? [];
@@ -188,6 +215,17 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const selectedTotal = sumTotals(unpaid.filter((e) => selected[e.id]));
   const anyListFilter = catFilter.size > 0 || vendorFilter.size > 0 || statusFilter !== "all" || !!currencyFilter || !!monthFilter || !!search.trim();
 
+  const filterSummary = [
+    statusFilter === "paid" ? "បង់រួច" : statusFilter === "unpaid" ? "ជំពាក់" : "",
+    currencyFilter === "KHR" ? "៛ រៀល" : currencyFilter === "USD" ? "$ ដុល្លារ" : "",
+    monthFilter ? monthLabel(monthFilter) : "",
+    [...catFilter].map(catLabel).join(", "),
+    [...vendorFilter].map((id) => vendorOptions.find((o) => o.key === id)?.label ?? "—").join(", "),
+  ].filter(Boolean);
+  const filterCount = filterSummary.length;
+  const clearFilters = () => { setMonthFilter(""); setCatFilter(new Set()); setVendorFilter(new Set()); setStatusFilter("all"); setCurrencyFilter(""); };
+  const budgetOver = budget.rows.filter((r) => r.state === "over").length;
+
   const openReceipt = (vendor: string, opts: { mode: "paid" | "statement"; date?: string; ids?: string[] }) => {
     const q = new URLSearchParams({ vendor, mode: opts.mode });
     if (opts.date) q.set("date", opts.date);
@@ -246,28 +284,29 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   };
 
   const tabBtn = (key: SubTab, label: string) => (
-    <button onClick={() => setSub(key)} className="flex-1 rounded-lg py-2 text-[0.6875rem] font-semibold" style={{ background: sub === key ? C.card : "transparent", color: sub === key ? C.green : C.inkSoft }}>{label}</button>
+    <button onClick={() => setSub(key)} className="flex-1 rounded-lg py-2.5 text-[0.6875rem] font-semibold" style={{ background: sub === key ? C.card : "transparent", color: sub === key ? C.green : C.inkSoft }}>{label}</button>
   );
 
   return (
     <div className="pt-1 pb-4">
       <div className="flex gap-2 mb-3">
-        {can(role, "viewReports") && (
-          <button onClick={() => navigate("/expense-report")} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
-            <FileText size={15} /> តារាងចំណាយ (ព្រីន/CSV)
-          </button>
-        )}
         {can(role, "addExpense") && (
-          <button onClick={() => navigate("/paid-stamp")} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.red }}>
-            <Stamp size={15} /> បោះត្រា «ទូទាត់រួច»
+          <button onClick={() => setModal({ mode: "add" })} className="flex-1 min-h-12 flex items-center justify-center gap-2 rounded-2xl text-sm font-bold" style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: "var(--shadow-float)" }}>
+            <Plus size={18} strokeWidth={2.5} /> ចំណាយថ្មី
           </button>
         )}
+        <RowMenu title="ឧបករណ៍ចំណាយ" trigger={{ className: "shrink-0 min-h-12 flex items-center justify-center gap-1.5 rounded-2xl px-4 text-xs font-semibold", style: { background: C.card, border: `1px solid ${C.line}`, color: C.green }, children: <><MoreHorizontal size={17} /> ឧបករណ៍</> }} actions={[
+          can(role, "viewReports") && { label: "តារាងសម្រាប់ព្រីន / CSV", icon: FileText, onClick: () => navigate("/expense-report") },
+          can(role, "addExpense") && { label: "បោះត្រា «ទូទាត់រួច»", icon: Stamp, onClick: () => navigate("/paid-stamp") },
+          can(role, "editExpense") && { label: "ថវិកាប្រចាំខែ", icon: Target, onClick: () => setEditingBudget(true) },
+          can(role, "editExpense") && { label: "កែប្រភេទចំណាយ", icon: Settings2, onClick: () => setManagingCats(true) },
+        ]} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mb-3">
-        <StatCard icon={Wallet} label={anyListFilter ? "ចំណាយ (តាមតម្រង)" : "ចំណាយសរុប"} value={<TotalsLines t={total} />} accent={C.green} sub={monthFilter ? monthLabel(monthFilter) : `${sorted.length} ធាតុ`} />
-        <StatCard icon={Store} label="នៅជំពាក់" value={<TotalsLines t={totalDebt} />} accent={unpaid.length ? C.owed : C.paid} sub={`${unpaid.length} ធាតុ · ${debtByVendor.length} ដេប៉ូ`} onClick={() => { setSettleVendor(""); setSub("settle"); }} />
-      </div>
+      <SummaryStrip items={[
+        { label: anyListFilter ? "ចំណាយ (តាមតម្រង)" : "ចំណាយសរុប", value: <MoneyLines t={total} />, color: C.green, sub: monthFilter ? `${monthLabel(monthFilter)} · ${sorted.length} ធាតុ` : `${sorted.length} ធាតុ` },
+        { label: "នៅជំពាក់", value: <MoneyLines t={totalDebt} />, color: unpaid.length ? C.owed : C.paid, sub: `${unpaid.length} ធាតុ · ${debtByVendor.length} ដេប៉ូ`, onClick: () => { setSettleVendor(""); setSub("settle"); } },
+      ]} />
 
       <div className="flex rounded-xl p-1 mb-3" style={{ background: C.bgAlt }}>
         {tabBtn("list", "ចំណាយទាំងអស់")}
@@ -277,57 +316,32 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
 
       {sub === "list" && (
         <>
-          {can(role, "addExpense") && (
-            <div className="flex items-stretch gap-2 mb-3">
-              <button onClick={() => setModal({ mode: "add" })} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold" style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: "var(--shadow-float)" }}>
-                <Plus size={18} strokeWidth={2.5} /> ចំណាយថ្មី
-              </button>
-              {can(role, "editExpense") && (
-                <button onClick={() => setManagingCats(true)} className="shrink-0 flex flex-col items-center justify-center gap-0.5 rounded-2xl px-3 text-[0.625rem] font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.greenMid }}>
-                  <Settings2 size={15} /> កែប្រភេទ
-                </button>
-              )}
-              {can(role, "editExpense") && (
-                <button onClick={() => setEditingBudget(true)} className="shrink-0 flex flex-col items-center justify-center gap-0.5 rounded-2xl px-3 text-[0.625rem] font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.greenMid }}>
-                  <Target size={15} /> ថវិកា
-                </button>
-              )}
+          <div className="flex gap-2 mb-2">
+            <div className="relative flex-1 min-w-0">
+              <Search size={14} color={C.inkSoft} className="absolute left-3 top-1/2 -translate-y-1/2" />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} aria-label="ស្វែងរកចំណាយ" placeholder="វិក្កយបត្រ, ដេប៉ូ, ចំណាំ..." className={inputCls} style={{ ...inputStyle, paddingLeft: 34, paddingRight: 36 }} />
+              {search && <button aria-label="សម្អាតពាក្យស្វែងរក" onClick={() => setSearch("")} className="absolute right-0 top-0 h-full w-11 flex items-center justify-center"><X size={15} color={C.inkSoft} /></button>}
+            </div>
+            <button onClick={() => setFiltering(true)} className="shrink-0 min-h-11 flex items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold" style={{ background: filterCount ? tint(C.greenMid, 12) : C.card, border: `1px solid ${filterCount ? C.greenMid : C.line}`, color: filterCount ? C.greenMid : C.ink }}>
+              <SlidersHorizontal size={15} /> តម្រង{filterCount > 0 && ` (${filterCount})`}
+            </button>
+          </div>
+          {filterCount > 0 && (
+            <div className="flex items-center gap-2 mb-2 text-[0.6875rem]" style={{ color: C.inkSoft }}>
+              <span className="flex-1 min-w-0 truncate">{filterSummary.join(" · ")}</span>
+              <button onClick={clearFilters} className="shrink-0 min-h-10 px-2 font-semibold" style={{ color: C.red }}>សម្អាត</button>
             </div>
           )}
           {budget.rows.length > 0 && (
-            <div className="mb-3"><BudgetOverview status={budget} onEdit={can(role, "editExpense") ? () => setEditingBudget(true) : undefined} /></div>
+            <details className="mb-2 group" open={budgetOpen} onToggle={(e) => setBudgetOpen(e.currentTarget.open)}>
+              <summary className="flex items-center gap-2 min-h-11 px-3.5 rounded-xl cursor-pointer text-[0.6875rem] list-none [&::-webkit-details-marker]:hidden" style={{ background: C.card, border: `1px solid ${budgetOver ? tint(C.red, 35) : C.line}`, color: C.ink }}>
+                <Target size={15} color={budgetOver ? C.red : C.greenMid} className="shrink-0" />
+                <span className="flex-1 min-w-0 truncate">ថវិកា៖ ប្រើ <b>{Math.round((budget.totalSpent / (budget.totalBudget || 1)) * 100)}%</b>{budgetOver > 0 && <span style={{ color: C.red }}> · លើស {budgetOver} ប្រភេទ</span>}</span>
+                <ChevronRight size={15} color={C.inkSoft} className="shrink-0 transition-transform group-open:rotate-90" />
+              </summary>
+              <div className="mt-2"><BudgetOverview status={budget} onEdit={can(role, "editExpense") ? () => setEditingBudget(true) : undefined} /></div>
+            </details>
           )}
-          <div className="relative mb-2">
-            <Search size={14} color={C.inkSoft} className="absolute left-3 top-1/2 -translate-y-1/2" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ស្វែងរក លេខវិក័យបត្រ, ដេប៉ូ, កំណត់ចំណាំ..." className={inputCls} style={{ ...inputStyle, paddingLeft: 34 }} />
-            {search && <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2"><X size={14} color={C.inkSoft} /></button>}
-          </div>
-          <div className="flex gap-1.5 overflow-x-auto mb-2 pb-0.5">
-            <FilterChip active={statusFilter === "all"} onClick={() => setStatusFilter("all")} label="ស្ថានភាពទាំងអស់" />
-            <FilterChip active={statusFilter === "paid"} onClick={() => setStatusFilter("paid")} label="បង់រួច" color={C.paid} />
-            <FilterChip active={statusFilter === "unpaid"} onClick={() => setStatusFilter("unpaid")} label="ជំពាក់" color={C.owed} />
-            <span className="w-px shrink-0 mx-0.5" style={{ background: C.line }} />
-            <FilterChip active={currencyFilter === "KHR"} onClick={() => setCurrencyFilter(currencyFilter === "KHR" ? "" : "KHR")} label="៛ រៀល" color={C.blue} />
-            <FilterChip active={currencyFilter === "USD"} onClick={() => setCurrencyFilter(currencyFilter === "USD" ? "" : "USD")} label="$ ដុល្លារ" color={C.blue} />
-          </div>
-          <div className="flex items-center gap-2 mb-3 overflow-x-auto pb-0.5">
-            <MultiSelectFilter label="ប្រភេទ" options={cats.options} selected={catFilter} onChange={setCatFilter} />
-            <MultiSelectFilter label="ដេប៉ូ" options={vendorOptions} selected={vendorFilter} onChange={setVendorFilter} />
-            <select
-              value={monthFilter}
-              onChange={(e) => setMonthFilter(e.target.value)}
-              aria-label="ខែ"
-              className="rounded-xl px-2.5 py-2 text-[0.6875rem] font-medium outline-none shrink-0"
-              style={{ background: monthFilter ? tint(C.greenMid, 12) : C.card, border: `1px solid ${monthFilter ? C.greenMid : C.line}`, color: monthFilter ? C.greenMid : C.ink }}
-            >
-              <option value="">គ្រប់ខែ</option>
-              {monthOptions.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
-            </select>
-            <SortMenu value={sort} options={SORT_OPTIONS} onChange={setSort} />
-            {anyListFilter && (
-              <button onClick={() => { setMonthFilter(""); setCatFilter(new Set()); setVendorFilter(new Set()); setStatusFilter("all"); setCurrencyFilter(""); setSearch(""); }} className="text-[0.6875rem] font-semibold shrink-0" style={{ color: C.red }}>សម្អាត</button>
-            )}
-          </div>
 
           {expensesQ.isPending ? (
             <SkeletonList count={5} />
@@ -353,8 +367,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                       </div>
                     </div>
                     <div className="text-sm font-bold shrink-0" style={{ color: e.paid ? C.paid : C.owed }}>{fmtCurrency(e.amount, e.currency)}</div>
-                    {can(role, "editExpense") && <button aria-label="កែសម្រួល" onClick={(ev) => { ev.stopPropagation(); setModal({ mode: "edit", expense: e }); }} className="p-1.5 -m-1"><Pencil size={14} color={C.inkSoft} /></button>}
-                    {can(role, "deleteExpense") && <button aria-label="លុប" onClick={(ev) => { ev.stopPropagation(); removeExpense(e); }} className="p-1.5 -m-1"><Trash2 size={14} color={C.red} /></button>}
+                    <ChevronRight size={16} color={C.inkSoft} className="shrink-0 -ml-1" />
                   </div>
                 );
               })}
@@ -402,7 +415,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
               ជ្រើសរើសតែធាតុដែលចង់បង់ឥឡូវ — ទុកអ្វីមិនទាន់ត្រៀម សម្រាប់បង់នៅពេលក្រោយវិញបាន
             </div>
             <div className="flex items-center justify-between mb-2">
-              <button onClick={() => setSelected(visibleUnpaid.length > 0 && visibleUnpaid.every((e) => selected[e.id]) ? {} : Object.fromEntries(visibleUnpaid.map((e) => [e.id, true])))} className="text-[0.6875rem] font-semibold" style={{ color: C.greenMid }}>
+              <button onClick={() => setSelected(visibleUnpaid.length > 0 && visibleUnpaid.every((e) => selected[e.id]) ? {} : Object.fromEntries(visibleUnpaid.map((e) => [e.id, true])))} className="min-h-11 pr-3 text-xs font-semibold" style={{ color: C.greenMid }}>
                 {visibleUnpaid.length > 0 && visibleUnpaid.every((e) => selected[e.id]) ? "ដកការជ្រើសទាំងអស់" : "ជ្រើសទាំងអស់ដែលបង្ហាញ"}
               </button>
               <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ជ្រើស {selectedIds.length}/{visibleUnpaid.length}</div>
@@ -427,13 +440,15 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
               })}
               {visibleUnpaid.length === 0 && <div className="text-[0.6875rem] text-center py-6" style={{ color: C.inkSoft }}>គ្មានធាតុជំពាក់តាមតម្រងនេះទេ</div>}
             </div>
+            {selectedIds.length > 0 && (
             <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-4 short:bottom-2 rounded-2xl p-3 short:p-2 short:pl-4 short:flex short:items-center short:gap-4" style={{ background: C.card, border: `1px solid ${C.line}`, boxShadow: "var(--shadow-float)" }}>
               <div className="flex items-center justify-between mb-2 short:mb-0 short:gap-3 short:shrink-0">
                 <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>សរុបត្រូវទូទាត់</div>
                 <div className="text-base font-bold" style={{ color: C.green }}>{fmtTotals(selectedTotal)}</div>
               </div>
-              <PrimaryButton full onClick={() => setConfirmSettle(true)} disabled={selectedIds.length === 0}>ទូទាត់ {selectedIds.length} ធាតុ</PrimaryButton>
+              <PrimaryButton full onClick={() => setConfirmSettle(true)}>ទូទាត់ {selectedIds.length} ធាតុ</PrimaryButton>
             </div>
+            )}
           </>
         )
       )}
@@ -467,8 +482,10 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                           {!v.phone && !v.address ? `${st?.count ?? 0} ចំណាយ` : ""}
                         </div>
                       </div>
-                      {can(role, "editExpense") && <button aria-label="កែសម្រួល" onClick={() => setVendorModal({ vendor: v })} className="p-1.5"><Pencil size={14} color={C.inkSoft} /></button>}
-                      {can(role, "deleteExpense") && <button aria-label="លុប" onClick={() => removeVendor(v)} className="p-1.5"><Trash2 size={14} color={C.red} /></button>}
+                      <RowMenu title={v.name} actions={[
+                        can(role, "editExpense") && { label: "កែសម្រួល", icon: Pencil, onClick: () => setVendorModal({ vendor: v }) },
+                        can(role, "deleteExpense") && { label: "លុប", icon: Trash2, danger: true, onClick: () => removeVendor(v) },
+                      ]} />
                     </div>
                     <div className="grid grid-cols-2 gap-2 mt-2.5">
                       <div className="rounded-xl px-2.5 py-1.5" style={{ background: C.bgAlt }}>
@@ -484,12 +501,12 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                       </button>
                     </div>
                     {can(role, "addExpense") && (
-                      <button onClick={() => navigate(`/paid-stamp?tab=history&vendor=${v.id}`)} className="w-full flex items-center justify-center gap-1.5 rounded-xl py-1.5 mt-2 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.red }}>
+                      <button onClick={() => navigate(`/paid-stamp?tab=history&vendor=${v.id}`)} className="w-full flex items-center justify-center gap-1.5 rounded-xl min-h-11 mt-2 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.red }}>
                         <Stamp size={12} /> វិក្កយបត្របោះត្រា «ទូទាត់រួច»
                       </button>
                     )}
                     {!!st && !totalsIsZero(st.debt) && (
-                      <button onClick={() => openReceipt(v.id, { mode: "statement" })} className="w-full flex items-center justify-center gap-1.5 rounded-xl py-1.5 mt-2 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}>
+                      <button onClick={() => openReceipt(v.id, { mode: "statement" })} className="w-full flex items-center justify-center gap-1.5 rounded-xl min-h-11 mt-2 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}>
                         <Printer size={12} /> ព្រីនរបាយការណ៍បំណុល
                       </button>
                     )}
@@ -499,6 +516,43 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
             </div>
           )}
         </>
+      )}
+
+      {filtering && (
+        <SheetModal title="តម្រង និងការតម្រៀប" onClose={() => setFiltering(false)}>
+          <div className="space-y-4 mb-5">
+            <FilterGroup label="ស្ថានភាព">
+              <FilterChip active={statusFilter === "all"} onClick={() => setStatusFilter("all")} label="ទាំងអស់" />
+              <FilterChip active={statusFilter === "unpaid"} onClick={() => setStatusFilter("unpaid")} label="ជំពាក់" color={C.owed} />
+              <FilterChip active={statusFilter === "paid"} onClick={() => setStatusFilter("paid")} label="បង់រួច" color={C.paid} />
+            </FilterGroup>
+            <FilterGroup label="ខែ">
+              <select value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} aria-label="ខែ" className={inputCls} style={inputStyle}>
+                <option value="">គ្រប់ខែ</option>
+                {monthOptions.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
+              </select>
+            </FilterGroup>
+            <FilterGroup label="ប្រភេទ និងដេប៉ូ">
+              <MultiSelectFilter label="ប្រភេទ" options={cats.options} selected={catFilter} onChange={setCatFilter} />
+              <MultiSelectFilter label="ដេប៉ូ" options={vendorOptions} selected={vendorFilter} onChange={setVendorFilter} />
+            </FilterGroup>
+            <FilterGroup label="រូបិយប័ណ្ណ">
+              <FilterChip active={!currencyFilter} onClick={() => setCurrencyFilter("")} label="ទាំងពីរ" />
+              <FilterChip active={currencyFilter === "KHR"} onClick={() => setCurrencyFilter("KHR")} label="៛ រៀល" color={C.blue} />
+              <FilterChip active={currencyFilter === "USD"} onClick={() => setCurrencyFilter("USD")} label="$ ដុល្លារ" color={C.blue} />
+            </FilterGroup>
+            <FilterGroup label="តម្រៀបតាម (ចុចម្តងទៀតដើម្បីបញ្ច្រាស)">
+              {SORT_OPTIONS.map((o) => (
+                <FilterChip key={o.key} active={sort.key === o.key} label={`${o.label}${sort.key === o.key ? (sort.dir === "asc" ? " ↑" : " ↓") : ""}`}
+                  onClick={() => setSort({ key: o.key, dir: sort.key === o.key ? (sort.dir === "asc" ? "desc" : "asc") : o.defaultDir ?? "asc" })} />
+              ))}
+            </FilterGroup>
+          </div>
+          <div className="flex gap-2">
+            <button onClick={clearFilters} disabled={!filterCount} className="shrink-0 px-6 rounded-xl py-3 text-sm font-semibold disabled:opacity-50" style={{ background: C.bgAlt, color: C.ink }}>សម្អាត</button>
+            <PrimaryButton full onClick={() => setFiltering(false)}>បង្ហាញ {sorted.length} ធាតុ</PrimaryButton>
+          </div>
+        </SheetModal>
       )}
 
       {detailExpense && (

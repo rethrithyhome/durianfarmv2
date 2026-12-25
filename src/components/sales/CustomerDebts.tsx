@@ -134,7 +134,7 @@ function ReceiveModal({ sale, onClose, onSave }: { sale: Sale; onClose: () => vo
   };
 
   return (
-    <SheetModal title="ទទួលលុយពីអតិថិជន" onClose={onClose}>
+    <SheetModal title="ទទួលលុយពីអតិថិជន" onClose={onClose} guard>
       <div className="rounded-xl p-3 mb-4 text-[0.71875rem]" style={{ background: C.bgAlt, color: C.ink }}>
         ការលក់ថ្ងៃ {fmtDate(sale.date)} · សរុប {fmtCurrency(sale.totalRevenue, sale.currency)}
         {sale.amountPaid > 0 && <> · បានទទួល {fmtCurrency(sale.amountPaid, sale.currency)}</>}

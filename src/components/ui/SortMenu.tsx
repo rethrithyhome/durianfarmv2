@@ -44,7 +44,8 @@ export function SortMenu<K extends string>({
     <div className="relative shrink-0" ref={ref}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1.5 rounded-xl px-2.5 py-2"
+        aria-label={`តម្រៀបតាម ${current?.label ?? ""}`}
+        className="flex items-center gap-1.5 rounded-xl px-3 min-h-10"
         style={{ background: C.card, border: `1px solid ${C.line}` }}
       >
         <ArrowUpDown size={13} color={C.inkSoft} />
@@ -63,7 +64,7 @@ export function SortMenu<K extends string>({
               <button
                 key={o.key}
                 onClick={() => pick(o)}
-                className="w-full flex items-center justify-between gap-3 px-3 py-2 text-left"
+                className="w-full flex items-center justify-between gap-3 px-3.5 py-3 text-left"
                 style={{ background: active ? tint(C.greenMid, 10) : "transparent" }}
               >
                 <span className="text-xs" style={{ color: active ? C.greenMid : C.ink, fontWeight: active ? 600 : 400 }}>{o.label}</span>

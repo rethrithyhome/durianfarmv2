@@ -27,7 +27,7 @@ export function CycleForm({ treeId, onClose, onSubmit }: Props) {
   };
 
   return (
-    <SheetModal title="ចាប់ផ្តើមទិន្នផលឆ្នាំថ្មី" onClose={onClose}>
+    <SheetModal title="ចាប់ផ្តើមទិន្នផលឆ្នាំថ្មី" onClose={onClose} guard>
       <Field label="ឆ្នាំ *"><input type="number" value={year} onChange={(e) => setYear(Number(e.target.value))} className={inputCls} style={inputStyle} /></Field>
       <Field label="ថ្ងៃចេញផ្កា"><input type="date" value={flowerDate} onChange={(e) => setFlowerDate(e.target.value)} className={inputCls} style={inputStyle} /></Field>
       <Field label="ចំនួនផ្លែតូចដំបូង *"><input type="number" min="0" value={initialCount} onChange={(e) => setInitialCount(e.target.value)} placeholder="ចំនួនផ្លែតូចដែលឃើញលើដើម" className={inputCls} style={inputStyle} /></Field>

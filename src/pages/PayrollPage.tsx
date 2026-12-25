@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Check, Clock, Wallet, Users, History, Trash2, FileText, ClipboardCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, Check, Clock, Wallet, History, Trash2, FileText, ClipboardCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkers } from "@/hooks/useWorkers";
 import { useWorkLogs, useSaveWorkLog, usePayrollPayments, useCreatePayrollPayment, useDeletePayrollPayment } from "@/hooks/usePayroll";
@@ -14,8 +14,9 @@ import { C, tint } from "@/lib/tokens";
 import { GENDER_LABELS, genderColor } from "@/lib/constants";
 import type { Gender } from "@/types/domain";
 import { WorkerAvatar } from "@/components/workers/WorkerAvatar";
-import { StatCard, EmptyState, PrimaryButton, Badge, FilterChip, inputCls, inputStyle } from "@/components/ui/primitives";
+import { EmptyState, PrimaryButton, Badge, FilterChip, inputCls, inputStyle } from "@/components/ui/primitives";
 import { SkeletonList } from "@/components/ui/Skeleton";
+import { SummaryStrip } from "@/components/ui/SummaryStrip";
 import { SortMenu, type SortValue } from "@/components/ui/SortMenu";
 import { Search } from "lucide-react";
 import { SheetModal } from "@/components/ui/SheetModal";
@@ -184,32 +185,32 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
 
   return (
     <div className="pt-1 pb-4">
-      {can(role, "logWork") && (
-        <button onClick={() => navigate("/attendance")} className="w-full flex items-center justify-center gap-2 rounded-2xl py-3 mb-2 text-sm font-bold" style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: "var(--shadow-float)" }}>
-          <ClipboardCheck size={17} /> កត់វត្តមានកម្មករប្រចាំថ្ងៃ
-        </button>
-      )}
-      {!can(role, "logWork") && can(role, "payroll") && (
-        <button onClick={() => navigate("/attendance?tab=book")} className="w-full flex items-center justify-center gap-2 rounded-2xl py-2.5 mb-2 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
-          <ClipboardCheck size={15} /> សៀវភៅវត្តមាន
-        </button>
-      )}
-      {can(role, "viewReports") && (
-        <button onClick={() => navigate("/payroll-report")} className="w-full flex items-center justify-center gap-2 rounded-2xl py-2.5 mb-3 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
-          <FileText size={15} /> តារាងចំណាយប្រាក់ឈ្នួល (ព្រីន/CSV)
-        </button>
+      {(can(role, "logWork") || can(role, "payroll") || can(role, "viewReports")) && (
+        <div className="flex gap-2 mb-3">
+          {can(role, "logWork") ? (
+            <button onClick={() => navigate("/attendance")} className="flex-1 min-h-12 flex items-center justify-center gap-2 rounded-2xl px-3 text-sm font-bold" style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: "var(--shadow-float)" }}>
+              <ClipboardCheck size={17} className="shrink-0" /> កត់វត្តមាន
+            </button>
+          ) : (
+            <button onClick={() => navigate("/attendance?tab=book")} className="flex-1 min-h-12 flex items-center justify-center gap-2 rounded-2xl px-3 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
+              <ClipboardCheck size={15} className="shrink-0" /> សៀវភៅវត្តមាន
+            </button>
+          )}
+          {can(role, "viewReports") && (
+            <button onClick={() => navigate("/payroll-report")} className="flex-1 min-h-12 flex items-center justify-center gap-2 rounded-2xl px-3 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
+              <FileText size={15} className="shrink-0" /> តារាងសម្រាប់ព្រីន
+            </button>
+          )}
+        </div>
       )}
 
-      <div className="grid grid-cols-2 short:grid-cols-4 lg:grid-cols-4 gap-3 mb-3">
-        <StatCard icon={Users} label="កម្មករប្រាក់ខែ" value={monthlyWorkers.length} accent={C.greenMid} />
-        <StatCard icon={Clock} label="កម្មករប្រាក់ថ្ងៃ" value={hourlyWorkers.length} accent={C.blue} />
-        {can(role, "payWages") && (
-          <>
-            <StatCard icon={Wallet} label="ប្រាក់ខែត្រូវបង់" value={fmtCurrency(monthlyDueKhr, "KHR")} accent={C.greenMid} sub={cycle.label} />
-            <StatCard icon={Clock} label="ប្រាក់ថ្ងៃត្រូវបង់" value={fmtCurrency(hourlyDueKhr, "KHR")} accent={C.blue} sub="ក្នុងចន្លោះថ្ងៃដែលជ្រើស" />
-          </>
-        )}
-      </div>
+      <SummaryStrip items={can(role, "payWages") ? [
+        { label: "ប្រាក់ថ្ងៃត្រូវបង់", value: fmtCurrency(hourlyDueKhr, "KHR"), color: C.blue, sub: `${hourlyWorkers.length} នាក់ · ថ្ងៃដែលជ្រើស`, onClick: () => setSub("daily") },
+        { label: "ប្រាក់ខែត្រូវបង់", value: fmtCurrency(monthlyDueKhr, "KHR"), color: C.greenMid, sub: `${monthlyWorkers.length} នាក់ · ${cycle.label}`, onClick: () => setSub("salary") },
+      ] : [
+        { label: "កម្មករប្រាក់ថ្ងៃ", value: `${hourlyWorkers.length} នាក់`, color: C.blue },
+        { label: "កម្មករប្រាក់ខែ", value: `${monthlyWorkers.length} នាក់`, color: C.greenMid },
+      ]} />
 
       <div className="flex rounded-xl p-1 mb-3 overflow-x-auto" style={{ background: C.bgAlt }}>
         {([
@@ -218,7 +219,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
           { key: "salary", label: "បើកប្រាក់ខែ", show: can(role, "payWages") },
           { key: "history", label: "ប្រវត្តិ", show: can(role, "payWages") },
         ] as const).filter((t) => t.show).map((t) => (
-          <button key={t.key} onClick={() => setSub(t.key)} className="flex-1 rounded-lg py-2 text-[0.6875rem] font-semibold whitespace-nowrap px-2"
+          <button key={t.key} onClick={() => setSub(t.key)} className="flex-1 rounded-lg py-2.5 text-[0.6875rem] font-semibold whitespace-nowrap px-2"
             style={{ background: sub === t.key ? C.card : "transparent", color: sub === t.key ? C.green : C.inkSoft }}>
             {t.label}
           </button>
@@ -347,18 +348,18 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
             <EmptyState icon={search ? Search : Clock} title={search ? "រកមិនឃើញកម្មករ" : "គ្មានម៉ោងត្រូវបើកប្រាក់"} hint={search ? `គ្មានកម្មករឈ្មោះត្រូវនឹង "${search}"` : "គ្មានថ្ងៃធ្វើការដែលមិនទាន់បើកប្រាក់ក្នុងចន្លោះថ្ងៃនេះទេ"} />
           ) : (
             <>
-              <div className="flex justify-end mb-2"><SortMenu value={sort} options={[{ key: "name", label: "ឈ្មោះ ក-អ" }, { key: "amount", label: "ចំនួនទឹកប្រាក់ច្រើនបំផុត" }, { key: "gender", label: "ភេទ" }]} onChange={setSort} /></div>
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 mb-2">
                 <button
                   onClick={() => {
                     const all = hourlyRows.every((r) => selected[r.worker.id]);
                     setSelected(all ? {} : Object.fromEntries(hourlyRows.map((r) => [r.worker.id, true])));
                   }}
-                  className="text-[0.6875rem] font-semibold" style={{ color: C.greenMid }}
+                  className="min-h-11 pr-2 text-xs font-semibold" style={{ color: C.greenMid }}
                 >
                   {hourlyRows.every((r) => selected[r.worker.id]) ? "ដកការជ្រើសទាំងអស់" : "ជ្រើសទាំងអស់"}
                 </button>
-                <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ជ្រើស {selectedRows.length}/{hourlyRows.length} នាក់</div>
+                <div className="text-[0.6875rem] flex-1 text-right" style={{ color: C.inkSoft }}>{selectedRows.length}/{hourlyRows.length} នាក់</div>
+                <SortMenu value={sort} options={[{ key: "name", label: "ឈ្មោះ ក-អ" }, { key: "amount", label: "ចំនួនទឹកប្រាក់ច្រើនបំផុត" }, { key: "gender", label: "ភេទ" }]} onChange={setSort} />
               </div>
 
               <div className="space-y-2 mb-3">
@@ -393,15 +394,17 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                 })}
               </div>
 
+              {selectedRows.length > 0 && (
               <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-4 short:bottom-2 rounded-2xl p-3 short:p-2 short:pl-4 short:flex short:items-center short:gap-4" style={{ background: C.card, border: `1px solid ${C.line}`, boxShadow: "var(--shadow-float)" }}>
                 <div className="flex items-center justify-between mb-2 short:mb-0 short:gap-3 short:shrink-0">
                   <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>សរុបត្រូវបង់</div>
                   <div className="text-base font-bold" style={{ color: C.green }}>{fmtCurrency(batchTotalKhr, "KHR")}</div>
                 </div>
-                <PrimaryButton full onClick={() => setConfirmBatch(true)} disabled={selectedRows.length === 0}>
+                <PrimaryButton full onClick={() => setConfirmBatch(true)}>
                   បើកប្រាក់ {selectedRows.length} នាក់
                 </PrimaryButton>
               </div>
+              )}
             </>
           )}
         </>
@@ -411,12 +414,12 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
       {sub === "salary" && can(role, "payWages") && (
         <>
           <div className="flex items-center justify-between rounded-2xl px-2 py-2 mb-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
-            <button onClick={() => setCycle(shiftCycle(cycle, farm.payrollCycleStartDay, -1))} className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: C.bgAlt }}><ChevronLeft size={15} color={C.ink} /></button>
+            <button onClick={() => setCycle(shiftCycle(cycle, farm.payrollCycleStartDay, -1))} className="w-11 h-11 rounded-lg flex items-center justify-center" style={{ background: C.bgAlt }}><ChevronLeft size={15} color={C.ink} /></button>
             <div className="text-center">
               <div className="text-xs font-semibold" style={{ color: C.green }}>{cycle.label}</div>
               <div className="text-[0.625rem]" style={{ color: C.inkSoft }}>ខួបប្រាក់ខែ</div>
             </div>
-            <button onClick={() => setCycle(shiftCycle(cycle, farm.payrollCycleStartDay, 1))} className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: C.bgAlt }}><ChevronRight size={15} color={C.ink} /></button>
+            <button onClick={() => setCycle(shiftCycle(cycle, farm.payrollCycleStartDay, 1))} className="w-11 h-11 rounded-lg flex items-center justify-center" style={{ background: C.bgAlt }}><ChevronRight size={15} color={C.ink} /></button>
           </div>
 
           <div className="flex justify-end mb-2"><SortMenu value={sort} options={[{ key: "name", label: "ឈ្មោះ ក-អ" }, { key: "amount", label: "ចំនួនទឹកប្រាក់ច្រើនបំផុត" }, { key: "gender", label: "ភេទ" }]} onChange={setSort} /></div>
@@ -451,7 +454,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                     {paid ? (
                       <div className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.625rem] font-semibold shrink-0" style={{ background: tint(C.paid, 14), color: C.paid }}><Check size={11} /> បង់រួច</div>
                     ) : (
-                      <button onClick={() => setConfirmSalary({ worker: w, amount })} disabled={amount <= 0} className="rounded-xl px-3 py-1.5 text-[0.6875rem] font-semibold shrink-0 disabled:opacity-40" style={{ background: C.green, color: C.onAccent }}>បង់ប្រាក់</button>
+                      <button onClick={() => setConfirmSalary({ worker: w, amount })} disabled={amount <= 0} className="rounded-xl px-3.5 min-h-11 text-[0.6875rem] font-semibold shrink-0 disabled:opacity-40" style={{ background: C.green, color: C.onAccent }}>បង់ប្រាក់</button>
                     )}
                   </div>
                 );
@@ -494,7 +497,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                       </div>
                     </div>
                     <div className="text-sm font-bold shrink-0" style={{ color: C.green }}>{fmtCurrency(p.amount, p.currency)}</div>
-                    <button onClick={async () => { if (await confirm({ title: "លុបការបើកប្រាក់?", message: "ថ្ងៃធ្វើការដែលការបើកប្រាក់នេះគ្របដណ្តប់ នឹងត្រឡប់ជា 'មិនទាន់បើក' វិញ ហើយកំណត់ត្រាចំណាយនៅតែមាន។", confirmLabel: "លុប", danger: true })) deletePaymentM.mutate(p.id); }}>
+                    <button aria-label="លុប" className="w-11 h-11 -my-2 -mr-2 flex items-center justify-center shrink-0" onClick={async () => { if (await confirm({ title: "លុបការបើកប្រាក់?", message: "ថ្ងៃធ្វើការដែលការបើកប្រាក់នេះគ្របដណ្តប់ នឹងត្រឡប់ជា 'មិនទាន់បើក' វិញ ហើយកំណត់ត្រាចំណាយនៅតែមាន។", confirmLabel: "លុប", danger: true })) deletePaymentM.mutate(p.id); }}>
                       <Trash2 size={13} color={C.red} />
                     </button>
                   </div>
