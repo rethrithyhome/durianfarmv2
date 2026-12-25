@@ -35,7 +35,7 @@ export function DebtRemindersCard({
       <div className="flex items-center gap-2 mb-3">
         <BellRing size={16} color={overdueCount ? C.red : C.green} />
         <span className="text-sm font-semibold" style={{ color: C.green }}>រំលឹកបំណុល</span>
-        {overdueCount > 0 && <span className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: C.red, color: "#fff" }}>ហួសកំណត់ {overdueCount}</span>}
+        {overdueCount > 0 && <span className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: C.red, color: C.onAccent }}>ហួសកំណត់ {overdueCount}</span>}
       </div>
 
       <div className={`grid gap-2 mb-3 ${showIn && showOut ? "grid-cols-2" : "grid-cols-1"}`}>

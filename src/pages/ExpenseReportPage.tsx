@@ -109,7 +109,7 @@ export function ExpenseReportPage() {
           {presets.map((p) => {
             const on = p.start === start && p.end === end;
             return (
-              <button key={p.label} onClick={() => { setStart(p.start); setEnd(p.end); }} className="rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: on ? C.green : C.bgAlt, color: on ? "#fff" : C.ink }}>{p.label}</button>
+              <button key={p.label} onClick={() => { setStart(p.start); setEnd(p.end); }} className="rounded-full px-3 py-1.5 text-[11px] font-semibold" style={{ background: on ? C.green : C.bgAlt, color: on ? C.onAccent : C.ink }}>{p.label}</button>
             );
           })}
         </div>
@@ -128,7 +128,7 @@ export function ExpenseReportPage() {
             <option value="">អ្នកលក់/ដេប៉ូ ទាំងអស់</option>
             {vendors.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
-          <button onClick={() => setOnlyUnpaid((x) => !x)} className="rounded-xl px-3 text-xs font-semibold" style={{ background: onlyUnpaid ? C.goldDeep : C.bgAlt, color: onlyUnpaid ? "#fff" : C.ink, border: `1px solid ${C.line}` }}>
+          <button onClick={() => setOnlyUnpaid((x) => !x)} className="rounded-xl px-3 text-xs font-semibold" style={{ background: onlyUnpaid ? C.goldDeep : C.bgAlt, color: onlyUnpaid ? C.onAccent : C.ink, border: `1px solid ${C.line}` }}>
             {onlyUnpaid ? "✓ តែជំពាក់" : "តែជំពាក់"}
           </button>
         </div>

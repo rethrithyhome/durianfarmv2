@@ -15,7 +15,7 @@ export interface ThemeDef {
   key: string;
   label: string;
   tagline: string;
-  swatch: [string, string, string];
+  swatch: string[];      // the source palette, shown in the theme picker
   colors: ThemeColors;
   colorsDark: ThemeColors;
   font: string;          // CSS font-family stack
@@ -26,8 +26,12 @@ export interface ThemeDef {
   shadow: string;        // resting elevation for cards
   shadowLg: string;      // elevation for floating surfaces
   mark: MarkStyle;       // decorative logo treatment
-  /** Primary gradient (nav bar, main buttons) built from the palette. */
-  gradient: (c: ThemeColors) => string;
+  /** Primary gradient (nav bar, main buttons). White text sits on it in
+   * both modes, so the dark-mode version uses mid tones, not the light
+   * dark-mode accents. */
+  gradient: (dark: boolean) => string;
+  /** Highlight drawn on top of the gradient, e.g. the active nav icon. */
+  onGradient: string;
   /** Subtle background texture drawn behind every page. */
   pattern: (c: ThemeColors, dark: boolean) => string;
 }
@@ -44,80 +48,84 @@ const svg = (body: string, w: number, h: number) =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${body}</svg>`)}")`;
 
 export const THEMES: Record<string, ThemeDef> = {
-  // Classic farm — warm cream, deep durian-leaf green and ripe gold,
-  // with a faint scatter of durian "thorns" in the background.
+  // Emerald and ripe gold — deep green, sage, wood brown and bright
+  // yellow, with a faint scatter of durian "thorns" in the background.
   durian: {
     key: "durian",
-    label: "ស្លឹកទុរេន",
-    tagline: "បៃតងស្លឹក និងមាសទុំ · បុរាណ កក់ក្តៅ",
-    swatch: ["#1F3A2E", "#3D6B4F", "#D9A441"],
+    label: "បៃតងមរកត",
+    tagline: "បៃតងចាស់ និងលឿងទុំ · ស្រស់ កក់ក្តៅ",
+    swatch: ["#6D9773", "#0C3B2E", "#BB8A52", "#FFBA00"],
     colors: {
-      bg: "#F7F3E7", bgAlt: "#EFE7D3", card: "#FFFFFF", ink: "#28321F", inkSoft: "#5B6650",
-      green: "#1F3A2E", greenMid: "#3D6B4F", gold: "#D9A441", goldDeep: "#B9832C",
-      brown: "#6B4A2F", red: "#B54B3A", blue: "#3E7C8C", line: "#E3D9BE",
+      bg: "#EFF2EC", bgAlt: "#E1E8DE", card: "#FFFFFF", ink: "#10261E", inkSoft: "#4B6055",
+      green: "#0C3B2E", greenMid: "#44704C", gold: "#FFBA00", goldDeep: "#8A5B1D",
+      brown: "#7D5930", red: "#B0412D", blue: "#2F6F80", line: "#CBD7C9",
     },
     colorsDark: {
-      bg: "#12160F", bgAlt: "#1A2016", card: "#1F2A1B", ink: "#F1F4EC", inkSoft: "#A9B79E",
-      green: "#6FCF97", greenMid: "#4E9A6C", gold: "#E8BE6C", goldDeep: "#D9A441",
-      brown: "#B08968", red: "#E0685A", blue: "#6FB2C4", line: "#2C362A",
+      bg: "#07241C", bgAlt: "#0A2E24", card: "#0C3B2E", ink: "#F1F5EE", inkSoft: "#AFC8B4",
+      green: "#A5CDAA", greenMid: "#86B38D", gold: "#FFBA00", goldDeep: "#E3B27A",
+      brown: "#D0A271", red: "#F39A88", blue: "#86C0CF", line: "#1C5341",
     },
     font: "'Kantumruy Pro', sans-serif", fontUrl: KANTUMRUY, headingWeight: 800,
     radius: "1rem", radiusLg: "1.5rem",
-    shadow: "0 1px 2px rgba(31,58,46,0.06)", shadowLg: "0 8px 30px rgba(31,58,46,0.18)",
+    shadow: "0 1px 2px rgba(12,59,46,0.06)", shadowLg: "0 8px 30px rgba(12,59,46,0.18)",
     mark: "leaf",
-    gradient: (c) => `linear-gradient(135deg, ${c.green} 0%, ${c.greenMid} 100%)`,
+    gradient: (dark) => dark ? "linear-gradient(135deg, #35603F 0%, #4D7856 100%)" : "linear-gradient(135deg, #0C3B2E 0%, #44704C 100%)",
+    onGradient: "#FFBA00",
     pattern: (c, dark) => svg(
       `<g fill='${c.goldDeep}' fill-opacity='${dark ? 0.07 : 0.09}'><path d='M14 8l3 6-3 6-3-6z'/><path d='M50 40l3 6-3 6-3-6z'/></g>`, 64, 64),
   },
 
-  // Tropical rainforest — cool mint, deep teal and fresh lime. Sharp
-  // corners, flat surfaces and a fine survey grid: crisp and modern.
+  // Sky — seven blues from deep sea to pale air. Sharp corners, flat
+  // surfaces and a fine survey grid. Amber and red are kept only for
+  // "owed" and "spent", which must not look like the blues.
   forest: {
     key: "forest",
-    label: "ព្រៃត្រូពិច",
-    tagline: "បៃតងខៀវ និងស្លឹកខ្ចី · ទំនើប មុតស្រួច",
-    swatch: ["#0B3B3C", "#0F7A68", "#A8C83A"],
+    label: "មេឃខៀវ",
+    tagline: "ខៀវសមុទ្រ និងផ្ទៃមេឃ · ស្រាល ស្រឡះ",
+    swatch: ["#04202E", "#0A3C55", "#0F5E83", "#1786B4", "#4FB3DA", "#98D5EE", "#E1F2FA"],
     colors: {
-      bg: "#EEF5F2", bgAlt: "#DDEBE5", card: "#FFFFFF", ink: "#0F2624", inkSoft: "#4A625D",
-      green: "#0B3B3C", greenMid: "#0F7A68", gold: "#A8C83A", goldDeep: "#6F8F14",
-      brown: "#3E5A4F", red: "#C2423B", blue: "#1F6F8B", line: "#CFE0D9",
+      bg: "#E1F2FA", bgAlt: "#D0E9F5", card: "#FFFFFF", ink: "#04202E", inkSoft: "#3B5C6E",
+      green: "#0A3C55", greenMid: "#0F5E83", gold: "#4FB3DA", goldDeep: "#935600",
+      brown: "#7A5320", red: "#B63932", blue: "#106C96", line: "#B4DCEE",
     },
     colorsDark: {
-      bg: "#071413", bgAlt: "#0D1E1C", card: "#112624", ink: "#E6F4F0", inkSoft: "#8FB3AA",
-      green: "#4FD1B0", greenMid: "#22A38A", gold: "#C8E35E", goldDeep: "#A8C83A",
-      brown: "#8DB0A3", red: "#EE7B70", blue: "#5DB5D3", line: "#1D3532",
+      bg: "#04202E", bgAlt: "#072C40", card: "#0A3C55", ink: "#E1F2FA", inkSoft: "#98D5EE",
+      green: "#98D5EE", greenMid: "#4FB3DA", gold: "#4FB3DA", goldDeep: "#F5BD6B",
+      brown: "#E0B487", red: "#FF9F95", blue: "#98D5EE", line: "#14587A",
     },
     font: "'Noto Sans Khmer', 'Kantumruy Pro', sans-serif", fontUrl: NOTO, headingWeight: 700,
     radius: "0.5rem", radiusLg: "0.75rem",
-    shadow: "0 0 0 1px rgba(11,59,60,0.04)", shadowLg: "0 10px 24px -6px rgba(11,59,60,0.30)",
+    shadow: "0 0 0 1px rgba(10,60,85,0.04)", shadowLg: "0 10px 24px -6px rgba(10,60,85,0.30)",
     mark: "hex",
-    gradient: (c) => `linear-gradient(115deg, ${c.green} 0%, ${c.greenMid} 70%, ${c.goldDeep} 140%)`,
+    gradient: (dark) => dark ? "linear-gradient(115deg, #0F5E83 0%, #1478A2 100%)" : "linear-gradient(115deg, #0A3C55 0%, #0F5E83 100%)",
+    onGradient: "#98D5EE",
     pattern: (c, dark) => svg(
       `<path d='M24 0V24H0' fill='none' stroke='${c.greenMid}' stroke-opacity='${dark ? 0.10 : 0.08}' stroke-width='1'/>`, 24, 24),
   },
 
-  // Rice-field earth — clay, terracotta and harvest gold on a faint
-  // Khmer krama check. Traditional serif type, solid and homely.
+  // Night blue and flame — cream and oatmeal under deep navy, with
+  // burning orange and brick on a faint Khmer krama check.
   soil: {
     key: "soil",
-    label: "ក្រមាដីស្រែ",
-    tagline: "ដីឥដ្ឋ និងក្រមាខ្មែរ · ប្រពៃណី រឹងមាំ",
-    swatch: ["#6B2E1F", "#B5532F", "#E0A33A"],
+    label: "ខៀវរាត្រី និងអណ្តាតភ្លើង",
+    tagline: "ខៀវចាស់ ក្រែម និងទឹកក្រូច · ប្រណិត រឹងមាំ",
+    swatch: ["#EEE9DF", "#C9C1B1", "#2C3B4D", "#FFB162", "#A35139", "#1B2632"],
     colors: {
-      bg: "#FBF3EA", bgAlt: "#F3E3D0", card: "#FFFCF8", ink: "#3A2118", inkSoft: "#755747",
-      green: "#6B2E1F", greenMid: "#B5532F", gold: "#E0A33A", goldDeep: "#B07A1F",
-      brown: "#7A4A2C", red: "#B23A2A", blue: "#33658A", line: "#EBD5BE",
+      bg: "#EEE9DF", bgAlt: "#E3DCCF", card: "#FBF9F5", ink: "#1B2632", inkSoft: "#4F5A66",
+      green: "#1B2632", greenMid: "#2C3B4D", gold: "#FFB162", goldDeep: "#8C520D",
+      brown: "#7A4632", red: "#98492F", blue: "#3A658C", line: "#C9C1B1",
     },
     colorsDark: {
-      bg: "#170E0A", bgAlt: "#21140E", card: "#2A1A12", ink: "#F7EBDF", inkSoft: "#C9A68D",
-      green: "#F08A5D", greenMid: "#D0643C", gold: "#EDBA5C", goldDeep: "#E0A33A",
-      brown: "#C38D67", red: "#EA735E", blue: "#7FA9CC", line: "#3A261B",
+      bg: "#1B2632", bgAlt: "#233040", card: "#2C3B4D", ink: "#EEE9DF", inkSoft: "#C9C1B1",
+      green: "#EEE9DF", greenMid: "#A9C3DC", gold: "#FFB162", goldDeep: "#FFB162",
+      brown: "#DDB08F", red: "#F2A58F", blue: "#A9C3DC", line: "#42546A",
     },
     font: "'Battambang', 'Kantumruy Pro', serif", fontUrl: BATTAMBANG, headingWeight: 900,
     radius: "0.75rem", radiusLg: "1.1rem",
-    shadow: "0 2px 0 rgba(107,46,31,0.08)", shadowLg: "0 12px 28px rgba(107,46,31,0.22)",
+    shadow: "0 2px 0 rgba(27,38,50,0.08)", shadowLg: "0 12px 28px rgba(27,38,50,0.22)",
     mark: "sprout",
-    gradient: (c) => `linear-gradient(160deg, ${c.green} 0%, ${c.greenMid} 100%)`,
+    gradient: (dark) => dark ? "linear-gradient(160deg, #7E3D2B 0%, #A35139 100%)" : "linear-gradient(160deg, #1B2632 0%, #2C3B4D 100%)",
+    onGradient: "#FFB162",
     pattern: (c, dark) => {
       const o = dark ? 0.045 : 0.03;
       return svg(
@@ -126,28 +134,29 @@ export const THEMES: Record<string, ThemeDef> = {
     },
   },
 
-  // Sunrise over the orchard — dusk plum fading into coral and amber,
-  // soft pill shapes, light type and a warm glow at the top of the page.
+  // Orange and black — pure black and greys lit by one hot orange,
+  // soft pill shapes and a warm glow at the top of the page.
   sunset: {
     key: "sunset",
-    label: "ថ្ងៃរះលើចំការ",
-    tagline: "ស្វាយព្រលឹម និងផ្កាឈូក · ទន់ភ្លន់ ភ្លឺថ្លា",
-    swatch: ["#3D2C5E", "#D4573F", "#F4A259"],
+    label: "ទឹកក្រូច និងខ្មៅ",
+    tagline: "ទឹកក្រូចភ្លើង ខ្មៅ និងប្រផេះ · ទំនើប ដិតច្បាស់",
+    swatch: ["#E85002", "#000000", "#C10801", "#D9C3AB", "#A7A7A7", "#646464", "#333333"],
     colors: {
-      bg: "#FFF6F1", bgAlt: "#FBE6DC", card: "#FFFFFF", ink: "#2B2140", inkSoft: "#6F6283",
-      green: "#3D2C5E", greenMid: "#D4573F", gold: "#F4A259", goldDeep: "#D9822B",
-      brown: "#7A4B5C", red: "#C73E4A", blue: "#5A6FB0", line: "#F2DDD3",
+      bg: "#F9F9F9", bgAlt: "#EDEDED", card: "#FFFFFF", ink: "#000000", inkSoft: "#5C5C5C",
+      green: "#000000", greenMid: "#333333", gold: "#E85002", goldDeep: "#BC4200",
+      brown: "#7A3A14", red: "#C10801", blue: "#3D6A8A", line: "#D9D9D9",
     },
     colorsDark: {
-      bg: "#140F1D", bgAlt: "#1D1629", card: "#251C33", ink: "#F6EEF7", inkSoft: "#B8A9C9",
-      green: "#B9A3F0", greenMid: "#F08A6C", gold: "#F7B977", goldDeep: "#F4A259",
-      brown: "#C9A0B0", red: "#F07A84", blue: "#8EA2E8", line: "#33294A",
+      bg: "#000000", bgAlt: "#171717", card: "#212121", ink: "#F9F9F9", inkSoft: "#A7A7A7",
+      green: "#F9F9F9", greenMid: "#D9C3AB", gold: "#F16001", goldDeep: "#FF8A3D",
+      brown: "#D9C3AB", red: "#FF7A6B", blue: "#9DBBD0", line: "#3A3A3A",
     },
     font: "'Kantumruy Pro', sans-serif", fontUrl: KANTUMRUY_LIGHT, headingWeight: 600,
     radius: "1.25rem", radiusLg: "1.75rem",
-    shadow: "0 2px 10px rgba(61,44,94,0.06)", shadowLg: "0 16px 40px rgba(212,87,63,0.22)",
+    shadow: "0 2px 10px rgba(0,0,0,0.06)", shadowLg: "0 16px 40px rgba(0,0,0,0.22)",
     mark: "circle",
-    gradient: (c) => `linear-gradient(120deg, ${c.green} 0%, ${c.greenMid} 65%, ${c.gold} 120%)`,
+    gradient: () => "linear-gradient(120deg, #000000 0%, #C10801 45%, #E85002 105%)",
+    onGradient: "#FFE3C2",
     pattern: (c, dark) => `radial-gradient(120% 55% at 50% -10%, color-mix(in srgb, ${c.gold} ${dark ? 14 : 28}%, transparent), transparent 70%)`,
   },
 };
@@ -173,6 +182,7 @@ export function applyThemeVars(themeKey: string, dark = false) {
   (Object.keys(palette) as (keyof ThemeColors)[]).forEach((k) => {
     root.style.setProperty(`--c-${k}`, palette[k]);
   });
+  root.style.setProperty("--c-onAccent", dark ? palette.bg : "#FFFFFF");
   ensureFont(t.fontUrl);
   root.style.setProperty("--font-app", t.font);
   root.style.setProperty("--font-heading-weight", String(t.headingWeight));
@@ -180,13 +190,13 @@ export function applyThemeVars(themeKey: string, dark = false) {
   root.style.setProperty("--r-lg", t.radiusLg);
   root.style.setProperty("--shadow-card", t.shadow);
   root.style.setProperty("--shadow-float", t.shadowLg);
-  // Dark palettes use light, glowing accents for text; white labels on a
-  // gradient built from those would be unreadable, so deepen them first.
-  const deepen = (c: string, pct: number) => `color-mix(in srgb, ${c} ${pct}%, #000)`;
-  const gradPalette = dark
-    ? { ...palette, green: deepen(palette.green, 42), greenMid: deepen(palette.greenMid, 55), gold: deepen(palette.gold, 60), goldDeep: deepen(palette.goldDeep, 55) }
-    : palette;
-  root.style.setProperty("--grad-primary", t.gradient(gradPalette));
+  root.style.setProperty("--grad-primary", t.gradient(dark));
+  root.style.setProperty("--c-onGradient", t.onGradient);
+  // Paper is always white: PDFs and prints use the light palette even in
+  // dark mode (see index.css).
+  (Object.keys(t.colors) as (keyof ThemeColors)[]).forEach((k) => {
+    root.style.setProperty(`--light-${k}`, t.colors[k]);
+  });
   root.style.setProperty("--bg-pattern", t.pattern(palette, dark));
   // Tailwind's rounded-xl / rounded-2xl / rounded-3xl read these, so
   // utility-class corners follow the theme too, not just R.base/R.lg.

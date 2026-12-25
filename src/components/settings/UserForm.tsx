@@ -103,7 +103,7 @@ export function UserForm({ initial, allPlots, onClose, onCreate, onUpdate }: Pro
       </Field>
       {SCOPED_ROLES.includes(role) && (
         <Field label="តំបន់/ចម្រៀកទទួលបន្ទុក">
-          {allPlots.length > 0 && <div className="flex flex-wrap gap-1.5 mb-2">{allPlots.map((p) => <button key={p} onClick={() => togglePlot(p)} className="rounded-full px-2.5 py-1 text-[11px] font-medium" style={{ background: plots.includes(p) ? C.greenMid : C.bgAlt, color: plots.includes(p) ? "#fff" : C.ink }}>{p}</button>)}</div>}
+          {allPlots.length > 0 && <div className="flex flex-wrap gap-1.5 mb-2">{allPlots.map((p) => <button key={p} onClick={() => togglePlot(p)} className="rounded-full px-2.5 py-1 text-[11px] font-medium" style={{ background: plots.includes(p) ? C.greenMid : C.bgAlt, color: plots.includes(p) ? C.onAccent : C.ink }}>{p}</button>)}</div>}
           <div className="flex gap-2"><input value={customPlot} onChange={(e) => setCustomPlot(e.target.value)} placeholder="បន្ថែមតំបន់ថ្មី..." className="flex-1 rounded-lg px-2.5 py-1.5 text-[11px] outline-none" style={{ background: C.bgAlt, border: `1px solid ${C.line}`, color: C.ink }} /><button onClick={addCustom} className="rounded-lg px-2.5 text-[11px] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}>+</button></div>
         </Field>
       )}

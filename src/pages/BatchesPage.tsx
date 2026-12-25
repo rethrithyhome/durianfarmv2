@@ -47,7 +47,7 @@ export function BatchesPage() {
         តាមដានប្រភពដើម៖ បង្កើតបាច់ប្រមូលផល → បោះពុម្ពស្លាក QR → បិទលើកញ្ចប់ — អ្នកទិញស្កេនមើលប្រភពដើមបានដោយមិនចាំបាច់ login
       </div>
 
-      <button onClick={() => setFormOpen(true)} className="w-full flex items-center justify-center gap-2 rounded-2xl py-3 mb-4 text-sm font-semibold" style={{ background: C.green, color: "#fff" }}>
+      <button onClick={() => setFormOpen(true)} className="w-full flex items-center justify-center gap-2 rounded-2xl py-3 mb-4 text-sm font-semibold" style={{ background: C.green, color: C.onAccent }}>
         <Plus size={16} /> បង្កើតបាច់ថ្មី
       </button>
 

@@ -113,7 +113,7 @@ export function WorkerForm({ initial, allowedPlots, exchangeRate, canSetWage, on
               <div className="flex rounded-xl overflow-hidden" style={{ border: `1px solid ${C.line}` }}>
                 {(["KHR", "USD"] as const).map((c) => (
                   <button key={c} onClick={() => setWageCurrency(c)} className="flex-1 py-2 text-xs font-semibold"
-                    style={{ background: wageCurrency === c ? C.green : C.bgAlt, color: wageCurrency === c ? "#fff" : C.inkSoft }}>
+                    style={{ background: wageCurrency === c ? C.green : C.bgAlt, color: wageCurrency === c ? C.onAccent : C.inkSoft }}>
                     {c === "KHR" ? "៛ រៀល" : "$ ដុល្លារ"}
                   </button>
                 ))}

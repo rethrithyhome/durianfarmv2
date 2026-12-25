@@ -372,7 +372,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                       style={{ background: C.card, border: `1.5px solid ${on ? C.green : C.line}` }}>
                       <div className="w-5 h-5 rounded-md flex items-center justify-center shrink-0"
                         style={{ background: on ? C.green : C.bgAlt, border: `1px solid ${on ? C.green : C.line}` }}>
-                        {on && <Check size={13} color="#fff" />}
+                        {on && <Check size={13} color={C.onAccent} />}
                       </div>
                       <WorkerAvatar photo={r.worker.photo} size={36} />
                       <div className="flex-1 min-w-0">
@@ -451,7 +451,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                     {paid ? (
                       <div className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold shrink-0" style={{ background: tint(C.greenMid, 12), color: C.greenMid }}><Check size={11} /> បង់រួច</div>
                     ) : (
-                      <button onClick={() => setConfirmSalary({ worker: w, amount })} disabled={amount <= 0} className="rounded-xl px-3 py-1.5 text-[11px] font-semibold shrink-0 disabled:opacity-40" style={{ background: C.green, color: "#fff" }}>បង់ប្រាក់</button>
+                      <button onClick={() => setConfirmSalary({ worker: w, amount })} disabled={amount <= 0} className="rounded-xl px-3 py-1.5 text-[11px] font-semibold shrink-0 disabled:opacity-40" style={{ background: C.green, color: C.onAccent }}>បង់ប្រាក់</button>
                     )}
                   </div>
                 );

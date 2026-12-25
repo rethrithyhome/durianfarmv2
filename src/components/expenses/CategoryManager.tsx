@@ -55,7 +55,7 @@ export function CategoryManager({ expenses, canDelete, onClose }: { expenses: Ex
     <SheetModal title="គ្រប់គ្រងប្រភេទចំណាយ" onClose={onClose}>
       <div className="flex gap-2 mb-4">
         <input value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") add(); }} placeholder="ឈ្មោះប្រភេទថ្មី..." className={inputCls} style={inputStyle} />
-        <button onClick={add} disabled={!newName.trim() || saveM.isPending} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-xs font-semibold disabled:opacity-50" style={{ background: C.green, color: "#fff" }}><Plus size={14} /> បន្ថែម</button>
+        <button onClick={add} disabled={!newName.trim() || saveM.isPending} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-xs font-semibold disabled:opacity-50" style={{ background: C.green, color: C.onAccent }}><Plus size={14} /> បន្ថែម</button>
       </div>
       {error && <div className="text-[11px] mb-3" style={{ color: C.red }}>{error}</div>}
       <div className="space-y-1.5">

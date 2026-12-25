@@ -39,7 +39,7 @@ export function CurrencyInput({ label, amount, currency, exchangeRate, onAmountC
               type="button"
               onClick={(e) => { e.preventDefault(); onCurrencyChange(c.key); }}
               className="px-3 text-sm font-semibold"
-              style={{ background: currency === c.key ? C.green : C.bgAlt, color: currency === c.key ? "#fff" : C.inkSoft }}
+              style={{ background: currency === c.key ? C.green : C.bgAlt, color: currency === c.key ? C.onAccent : C.inkSoft }}
             >
               {c.symbol} {c.label}
             </button>

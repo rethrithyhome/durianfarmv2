@@ -40,7 +40,7 @@ export function DangerSection() {
           {error && <div className="text-[11px] mb-2" style={{ color: C.red }}>{error}</div>}
           <div className="flex gap-2">
             <button onClick={() => { setConfirming(false); setTyped(""); setError(""); }} className="flex-1 rounded-xl py-2 text-xs font-semibold" style={{ background: C.bgAlt, color: C.ink }}>បោះបង់</button>
-            <button onClick={reset} disabled={busy} className="flex-1 rounded-xl py-2 text-xs font-semibold disabled:opacity-60" style={{ background: C.red, color: "#fff" }}>{busy ? "កំពុងលុប..." : "បញ្ជាក់ការលុប"}</button>
+            <button onClick={reset} disabled={busy} className="flex-1 rounded-xl py-2 text-xs font-semibold disabled:opacity-60" style={{ background: C.red, color: C.onAccent }}>{busy ? "កំពុងលុប..." : "បញ្ជាក់ការលុប"}</button>
           </div>
         </div>
       )}

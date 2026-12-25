@@ -89,7 +89,7 @@ export function CustomerDebts({
                           </div>
                         </div>
                         {canEdit && (
-                          <button onClick={() => setReceiving(s)} className="shrink-0 flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold" style={{ background: C.green, color: "#fff" }}>
+                          <button onClick={() => setReceiving(s)} className="shrink-0 flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold" style={{ background: C.green, color: C.onAccent }}>
                             <HandCoins size={12} /> ទទួលលុយ
                           </button>
                         )}
