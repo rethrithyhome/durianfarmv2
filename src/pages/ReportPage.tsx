@@ -64,7 +64,7 @@ export function ReportPage() {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: C.bg }}>
-      <div className="no-print sticky top-0 z-20 flex items-center justify-between px-4 lg:px-8 py-3" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
+      <div className="no-print sticky short:static top-0 z-20 flex items-center justify-between px-4 lg:px-8 py-3" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
         <button onClick={() => navigate(-1)} className="shrink-0 whitespace-nowrap flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
         <div className="flex items-center gap-2 overflow-x-auto ml-2 [scrollbar-width:none]">
           <button onClick={() => downloadCSV(`profit-${thisYear}.csv`, [["ខែ", "ចំណូល (៛)", "ចំណាយ (៛)", "ចំណេញ (៛)"], ...months.map((m) => [`${m.name} ${thisYear}`, Math.round(m.revenue), Math.round(m.expense), Math.round(m.profit)]), ["សរុប", Math.round(totalRevenue), Math.round(totalExpense), Math.round(totalRevenue - totalExpense)]])} className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV ចំណេញ</button>

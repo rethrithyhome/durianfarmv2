@@ -101,3 +101,8 @@ export function getVisibleTabs(role: Role, visibility: Record<string, Partial<Ro
   const v = visibility[role] ?? {};
   return base.filter((t) => v[t.key as keyof RoleVisibility] !== false);
 }
+
+/** The tab a page belongs to, from its address. */
+export function currentTabKey(pathname: string): TabKey {
+  return (pathname.split("/")[1] || "home") as TabKey;
+}

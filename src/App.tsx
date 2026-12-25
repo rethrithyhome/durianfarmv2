@@ -1,6 +1,6 @@
 import { AppErrorBoundary } from "@/components/AppErrorBoundary";
 import { ScrollMemory } from "@/components/ScrollMemory";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
@@ -10,13 +10,13 @@ import { LoginPage } from "@/pages/LoginPage";
 import { PendingApprovalPage } from "@/pages/PendingApprovalPage";
 import { HomePage } from "@/pages/HomePage";
 import { DurianMark } from "@/components/ui/DurianMark";
+import { BottomNav } from "@/components/layout/BottomNav";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { SheetModal } from "@/components/ui/SheetModal";
-import { C, R, SHADOW, tint } from "@/lib/tokens";
-import { APP_TABS, getVisibleTabs, roleInfo } from "@/lib/permissions";
-import { LogOut, MoreHorizontal } from "lucide-react";
+import { C } from "@/lib/tokens";
+import { APP_TABS, currentTabKey, roleInfo } from "@/lib/permissions";
+import { LogOut } from "lucide-react";
 import * as api from "@/api";
-import type { FarmSettings, Role, TabKey } from "@/types/domain";
+import type { FarmSettings, Role } from "@/types/domain";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { SyncStatus } from "@/components/layout/SyncStatus";
@@ -64,79 +64,10 @@ function LoadingScreen({ failed, onRetry }: { failed?: boolean; onRetry?: () => 
   );
 }
 
-function currentTabKey(pathname: string): TabKey {
-  return (pathname.split("/")[1] || "home") as TabKey;
-}
-
-function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings["visibility"] }) {
-  const tabs = getVisibleTabs(role, visibility);
-  const location = useLocation();
-  const navigate = useNavigate();
-  const currentTab = currentTabKey(location.pathname);
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  // More than 5 tabs is cramped on a phone screen — keep the first 4
-  // directly reachable and tuck the rest behind a "More" sheet instead
-  // of shrinking every icon to fit.
-  const MAX_VISIBLE = 4;
-  const overflowing = tabs.length > MAX_VISIBLE + 1;
-  const primary = overflowing ? tabs.slice(0, MAX_VISIBLE) : tabs;
-  const overflow = overflowing ? tabs.slice(MAX_VISIBLE) : [];
-  const overflowActive = overflow.some((t) => t.key === currentTab);
-
-  const go = (key: TabKey) => { navigate(key === "home" ? "/" : `/${key}`); setMoreOpen(false); };
-
-  return (
-    <>
-      <div className="fixed bottom-0 left-0 right-0 z-30 flex justify-center no-print lg:hidden">
-        <div className="w-full max-w-md px-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-          <div className="flex items-center justify-between px-1 py-1.5" style={{ background: "var(--grad-primary)", borderRadius: R.lg, boxShadow: SHADOW.float }}>
-            {primary.map((it) => {
-              const Icon = it.icon;
-              const activeItem = currentTab === it.key || (it.key === "home" && location.pathname === "/");
-              return (
-                <button key={it.key} onClick={() => go(it.key)} className="relative flex-1 flex flex-col items-center gap-0.5 py-1.5" style={{ background: activeItem ? "rgba(255,255,255,0.14)" : "transparent", borderRadius: R.base }}>
-                  {activeItem && <span className="absolute -top-0.5 w-6 h-0.5 rounded-full" style={{ background: C.onGradient }} />}
-                  <Icon size={17} color={activeItem ? C.onGradient : "rgba(255,255,255,0.9)"} />
-                  <span className="text-[0.5625rem] font-medium" style={{ color: activeItem ? "#fff" : "rgba(255,255,255,0.88)" }}>{it.label}</span>
-                </button>
-              );
-            })}
-            {overflow.length > 0 && (
-              <button onClick={() => setMoreOpen(true)} className="relative flex-1 flex flex-col items-center gap-0.5 py-1.5" style={{ background: overflowActive ? "rgba(255,255,255,0.14)" : "transparent", borderRadius: R.base }}>
-                {overflowActive && <span className="absolute -top-0.5 w-6 h-0.5 rounded-full" style={{ background: C.onGradient }} />}
-                <MoreHorizontal size={17} color={overflowActive ? C.onGradient : "rgba(255,255,255,0.9)"} />
-                <span className="text-[0.5625rem] font-medium" style={{ color: overflowActive ? "#fff" : "rgba(255,255,255,0.88)" }}>បន្ថែម</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {moreOpen && (
-        <SheetModal title="ម៉ឺនុយបន្ថែម" onClose={() => setMoreOpen(false)}>
-          <div className="grid grid-cols-3 gap-2.5">
-            {overflow.map((it) => {
-              const Icon = it.icon;
-              const active = currentTab === it.key;
-              return (
-                <button key={it.key} onClick={() => go(it.key)} className="flex flex-col items-center gap-1.5 rounded-2xl p-3.5" style={{ background: active ? tint(C.green, 12) : C.bgAlt, border: `1.5px solid ${active ? C.green : "transparent"}` }}>
-                  <Icon size={20} color={active ? C.green : C.ink} />
-                  <span className="text-[0.6875rem] font-medium text-center" style={{ color: active ? C.green : C.ink }}>{it.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </SheetModal>
-      )}
-    </>
-  );
-}
-
 function MobileHeader({ farm, role, profile, sync }: { farm: FarmSettings; role: Role; profile: NonNullable<ReturnType<typeof useAuth>["profile"]>; sync: ReturnType<typeof useOnlineSync> }) {
   const confirm = useConfirm();
   return (
-    <div data-app-header className="sticky top-0 z-30 px-4 pt-4 pb-3 no-print lg:hidden" style={{ background: `color-mix(in srgb, ${C.bg} 86%, transparent)`, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}>
+    <div data-app-header className="sticky top-0 z-30 px-4 pt-4 pb-3 no-print lg:hidden short:static short:pt-2 short:pb-2" style={{ background: `color-mix(in srgb, ${C.bg} 86%, transparent)`, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           {farm.logo ? <img src={farm.logo} alt="logo" className="w-[34px] h-[34px] rounded-full object-cover" style={{ border: `1px solid ${C.line}` }} /> : <DurianMark size={34} />}
@@ -202,11 +133,11 @@ function AuthedShell() {
         <ScrollMemory />
         <Sidebar role={role} visibility={farm.visibility} farm={farm} profile={profile} online={online} pending={pending} />
 
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex-1 min-w-0 flex flex-col short:pl-[calc(80px+env(safe-area-inset-left))] short:pr-[env(safe-area-inset-right)]">
           <MobileHeader farm={farm} role={role} profile={profile} sync={sync} />
           <DesktopTopBar />
 
-          <main className="flex-1 px-4 lg:px-8 py-1 lg:py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 rise" key={location.pathname}>
+          <main className="flex-1 px-4 lg:px-8 py-1 lg:py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 short:pb-8 rise" key={location.pathname}>
             <div className="max-w-6xl mx-auto">
               <AppErrorBoundary resetKey={location.pathname}>
               <Suspense fallback={<SkeletonList count={5} />}>
