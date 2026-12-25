@@ -11,7 +11,7 @@ export function fmtDate(iso?: string | null): string {
 }
 
 export function fmtMoney(n?: number | null): string {
-  return `$${Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  return `${Number(n) < 0 ? "-" : ""}$${Math.abs(Number(n || 0)).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 }
 
 /** YYYY-MM-DD in the phone's own time zone. (toISOString() is UTC, which
