@@ -4,13 +4,15 @@ export const DEFAULT_EXCHANGE_RATE = 4100; // ៛ per $1
 
 /** Formats an amount in its own currency.
  * KHR shows as a whole number with thousand separators (៛400,000);
- * USD keeps two decimals ($50.00). */
+ * USD keeps two decimals ($50.00). The minus sign goes before the
+ * symbol (-៛400,000), and an amount that rounds to 0 has none. */
 export function fmtCurrency(amount: number | null | undefined, currency: Currency = "KHR"): string {
   const n = Number(amount || 0);
-  if (currency === "USD") {
-    return `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  }
-  return `៛${Math.round(n).toLocaleString()}`;
+  const digits = currency === "USD" ? 2 : 0;
+  const rounded = Number(Math.abs(n).toFixed(digits));
+  const sign = n < 0 && rounded > 0 ? "-" : "";
+  const symbol = currency === "USD" ? "$" : "៛";
+  return `${sign}${symbol}${rounded.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
 /** Converts any amount into KHR, the reporting base currency. */
