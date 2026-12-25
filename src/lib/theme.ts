@@ -39,7 +39,6 @@ export interface ThemeDef {
 export type MarkStyle = "leaf" | "circle" | "hex" | "sprout";
 
 const KANTUMRUY = "https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700;800&display=swap";
-const NOTO = "https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap";
 const BATTAMBANG = "https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&display=swap";
 const KANTUMRUY_LIGHT = "https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap";
 
@@ -93,7 +92,7 @@ export const THEMES: Record<string, ThemeDef> = {
       green: "#98D5EE", greenMid: "#4FB3DA", gold: "#4FB3DA", goldDeep: "#F5BD6B",
       brown: "#E0B487", red: "#FF9F95", blue: "#98D5EE", line: "#14587A",
     },
-    font: "'Noto Sans Khmer', 'Kantumruy Pro', sans-serif", fontUrl: NOTO, headingWeight: 700,
+    font: "'Kantumruy Pro', sans-serif", fontUrl: KANTUMRUY, headingWeight: 700,
     radius: "0.5rem", radiusLg: "0.75rem",
     shadow: "0 0 0 1px rgba(10,60,85,0.04)", shadowLg: "0 10px 24px -6px rgba(10,60,85,0.30)",
     mark: "hex",
