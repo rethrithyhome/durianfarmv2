@@ -6,9 +6,7 @@ import { PhotoPicker } from "@/components/ui/PhotoPicker";
 import { HEALTH_LEVELS } from "@/lib/constants";
 import { C } from "@/lib/tokens";
 import { errorMessage } from "@/lib/errors";
-import { getCurrentLocation } from "@/lib/geo";
-import { MapPin, Check } from "lucide-react";
-import { tint } from "@/lib/tokens";
+import { GpsPicker } from "@/components/trees/GpsPicker";
 
 interface Props {
   initial?: Tree;
@@ -28,8 +26,6 @@ export function TreeForm({ initial, allowedPlots, existingTrees, onClose, onSubm
   const [photo, setPhoto] = useState<string | null>(initial?.photo ?? null);
   const [lat, setLat] = useState<number | null>(initial?.lat ?? null);
   const [lng, setLng] = useState<number | null>(initial?.lng ?? null);
-  const [gpsBusy, setGpsBusy] = useState(false);
-  const [gpsError, setGpsError] = useState("");
   const [codeError, setCodeError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -77,29 +73,7 @@ export function TreeForm({ initial, allowedPlots, existingTrees, onClose, onSubm
           ))}
         </div>
       </Field>
-      <Field label="ទីតាំង GPS (ស្រេចចិត្ត)">
-        {lat != null && lng != null ? (
-          <div className="flex items-center gap-2.5 rounded-xl p-3" style={{ background: tint(C.greenMid, 10), border: `1px solid ${C.line}` }}>
-            <Check size={16} color={C.greenMid} />
-            <div className="flex-1 text-[0.6875rem]" style={{ color: C.ink }}>ចាប់យករួច៖ {lat.toFixed(5)}, {lng.toFixed(5)}</div>
-            <button onClick={() => { setLat(null); setLng(null); }} className="text-[0.6875rem] font-semibold" style={{ color: C.red }}>លុប</button>
-          </div>
-        ) : (
-          <button
-            onClick={async () => {
-              setGpsBusy(true); setGpsError("");
-              try { const p = await getCurrentLocation(); setLat(p.lat); setLng(p.lng); }
-              catch (err) { setGpsError(errorMessage(err)); }
-              finally { setGpsBusy(false); }
-            }}
-            className="w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold"
-            style={{ background: C.bgAlt, color: C.green }}
-          >
-            <MapPin size={15} /> {gpsBusy ? "កំពុងចាប់យកទីតាំង..." : "ចាប់យកទីតាំង GPS (ត្រូវឈរនៅជិតដើម)"}
-          </button>
-        )}
-        {gpsError && <div className="text-[0.6875rem] mt-1" style={{ color: C.red }}>{gpsError}</div>}
-      </Field>
+      <GpsPicker lat={lat} lng={lng} trees={existingTrees.filter((t) => t.id !== initial?.id)} onChange={(p) => { setLat(p?.lat ?? null); setLng(p?.lng ?? null); }} />
       <Field label="កំណត់ចំណាំ"><textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={inputCls} style={inputStyle} /></Field>
       <PrimaryButton full onClick={submit} disabled={busy}>{busy ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : "បន្ថែមដើមទុរេន"}</PrimaryButton>
     </SheetModal>
