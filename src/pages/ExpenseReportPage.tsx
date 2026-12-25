@@ -96,7 +96,7 @@ export function ExpenseReportPage() {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: C.bg }}>
-      <div className="no-print sticky top-0 px-4 lg:px-8 py-3" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
+      <div className="no-print sticky top-0 z-20 px-4 lg:px-8 py-3" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
         <div className="flex items-center justify-between mb-3">
           <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
           <div className="flex items-center gap-2">
@@ -151,11 +151,11 @@ export function ExpenseReportPage() {
               <tbody>
                 {rows.map((e) => (
                   <tr key={e.id}>
-                    <td className="p-1.5" style={td}>{fmtDate(e.date)}</td>
+                    <td className="p-1.5 whitespace-nowrap" style={td}>{fmtDate(e.date)}</td>
                     <td className="p-1.5" style={td}>{cats.label(e.category)}</td>
                     <td className="p-1.5" style={td}>{fmtCurrency(e.amount, e.currency)}</td>
                     <td className="p-1.5" style={{ ...td, fontWeight: 700, color: e.paid ? C.paid : C.owed }}>{e.paid ? "បង់រួច" : "ជំពាក់"}</td>
-                    <td className="p-1.5" style={td}>{vendorName(e.vendorId, e.vendor)}</td>
+                    <td className="p-1.5 min-w-28" style={td}>{vendorName(e.vendorId, e.vendor)}</td>
                     <td className="p-1.5" style={td}>{e.invoiceNo ?? ""}</td>
                   </tr>
                 ))}

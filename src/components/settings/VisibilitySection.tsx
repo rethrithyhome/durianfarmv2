@@ -16,7 +16,7 @@ export function VisibilitySection({ farm }: { farm: FarmSettings }) {
   return (
     <div className="rounded-2xl p-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
       <div className="text-[0.6875rem] mb-3" style={{ color: C.inkSoft }}>
-        ជ្រើសរើសផ្នែកដែលនីមួយៗតួនាទីអាចមើលឃើញនៅក្នុងកម្មវិធី។ ម្ចាស់ចម្ការមើលឃើញគ្រប់ផ្នែកជានិច្ច។
+        ជ្រើសរើសផ្នែកដែលនីមួយៗតួនាទីអាចមើលឃើញនៅក្នុងកម្មវិធី។ ម្ចាស់ចម្ការមើលឃើញគ្រប់ផ្នែកជានិច្ច។ <b style={{ color: C.paid }}>បៃតង</b> = មើលឃើញ · <span className="line-through">ឆូត</span> = លាក់។ ចុចដើម្បីប្តូរ។
       </div>
       <div className="space-y-3.5">
         {VISIBILITY_ROLES.map((rk) => {
@@ -35,9 +35,12 @@ export function VisibilitySection({ farm }: { farm: FarmSettings }) {
                   return (
                     <button
                       key={t.key}
+                      aria-pressed={visible}
                       onClick={() => toggle(rk, t.key as keyof RoleVisibility)}
                       className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.65625rem] font-medium"
-                      style={{ background: visible ? tint(C.greenMid, 10) : C.bgAlt, color: visible ? C.greenMid : C.inkSoft }}
+                      style={visible
+                        ? { background: tint(C.paid, 14), color: C.paid, border: `1px solid ${tint(C.paid, 45)}` }
+                        : { background: "transparent", color: C.inkSoft, border: `1px dashed ${C.line}`, textDecoration: "line-through" }}
                     >
                       {visible ? <Eye size={11} /> : <EyeOff size={11} />} {t.label}
                     </button>
