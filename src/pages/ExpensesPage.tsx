@@ -529,7 +529,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
           onSubmit={async (e) => {
             if (modal.mode === "add") await createM.mutateAsync(e);
             else await updateM.mutateAsync(e as Expense);
-            toast.success(modal.mode === "add" ? "បានកត់ត្រាចំណាយ" : "បានរក្សាទុក");
+            toast.success(modal.mode === "add" ? (e.paid ? "បានកត់ត្រាចំណាយ — បង់រួច" : `បានកត់ត្រាចំណាយ — ជំពាក់ ${e.vendor ?? ""}`.trim()) : "បានរក្សាទុក");
           }}
         />
       )}

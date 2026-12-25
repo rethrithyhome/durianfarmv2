@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Settings2 } from "lucide-react";
+import { CheckCircle2, Clock, Settings2 } from "lucide-react";
 import type { Currency, Expense, Tree, Vendor } from "@/types/domain";
 import { SheetModal } from "@/components/ui/SheetModal";
 import { Field, PrimaryButton, inputCls, inputStyle } from "@/components/ui/primitives";
@@ -33,7 +33,9 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
   const [amount, setAmount] = useState(initial?.amount?.toString() ?? "");
   const [currency, setCurrency] = useState<Currency>(initial?.currency ?? "KHR");
   const [date, setDate] = useState(initial?.date ?? todayISO());
-  const [paid, setPaid] = useState(initial?.paid ?? true);
+  // No default for a new expense: a preselected "paid" was too easy to
+  // leave on by mistake for something bought on credit.
+  const [paid, setPaid] = useState<boolean | null>(initial?.paid ?? null);
   const [vendorId, setVendorId] = useState(initial?.vendorId ?? "");
   const [dueDate, setDueDate] = useState(initial?.dueDate ?? "");
   const [invoiceNo, setInvoiceNo] = useState(initial?.invoiceNo ?? "");
@@ -58,6 +60,7 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
   const submit = async () => {
     const numeric = Number(amount);
     if (!amount || !(numeric > 0)) { setError("សូមបញ្ចូលចំនួនទឹកប្រាក់"); return; }
+    if (paid === null) { setError("សូមជ្រើសរើសស្ថានភាពទូទាត់៖ «បង់រួច» ឬ «ជំពាក់»"); return; }
     if (!paid && !vendorId) { setError("សូមជ្រើសរើសអ្នកលក់/ដេប៉ូ សម្រាប់ចំណាយជំពាក់ — ដើម្បីតាមដានបំណុលតាមដេប៉ូនីមួយៗ"); return; }
     setBusy(true); setError("");
     try {
@@ -104,24 +107,31 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
         showConversion={false}
       />
       <Field label="កាលបរិច្ឆេទ"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} style={inputStyle} /></Field>
-      <Field label="ស្ថានភាពទូទាត់">
+      <Field label="ស្ថានភាពទូទាត់ *">
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={(e) => { e.preventDefault(); setPaid(true); }} className="rounded-xl px-3 py-2 text-xs font-medium"
-            style={{ background: paid ? tint(C.greenMid, 12) : C.bgAlt, border: `1.5px solid ${paid ? C.greenMid : "transparent"}`, color: paid ? C.greenMid : C.ink }}>
-            បង់ភ្លាមៗ
-          </button>
-          <button type="button" onClick={(e) => { e.preventDefault(); setPaid(false); }} className="rounded-xl px-3 py-2 text-xs font-medium"
-            style={{ background: !paid ? tint(C.goldDeep, 14) : C.bgAlt, border: `1.5px solid ${!paid ? C.goldDeep : "transparent"}`, color: !paid ? C.goldDeep : C.ink }}>
-            ជំពាក់ (ទូទាត់ក្រោយ)
-          </button>
+          {([
+            { value: false, icon: <Clock size={18} />, title: "ជំពាក់", hint: "បង់ដេប៉ូពេលក្រោយ", color: C.goldDeep },
+            { value: true, icon: <CheckCircle2 size={18} />, title: "បង់រួច", hint: "បានឲ្យលុយហើយ", color: C.greenMid },
+          ]).map((o) => {
+            const on = paid === o.value;
+            return (
+              <button key={o.title} type="button" aria-pressed={on} onClick={(e) => { e.preventDefault(); setPaid(o.value); setError(""); }}
+                className="rounded-xl px-3 py-3 flex flex-col items-center gap-0.5"
+                style={{ background: on ? tint(o.color, 16) : C.bgAlt, border: `2px solid ${on ? o.color : paid === null ? C.line : "transparent"}`, color: on ? o.color : C.inkSoft }}>
+                {o.icon}
+                <span className="text-sm font-bold">{o.title}</span>
+                <span className="text-[10.5px]">{o.hint}</span>
+              </button>
+            );
+          })}
         </div>
       </Field>
-      <Field label={paid ? "ទិញពី អ្នកលក់/ដេប៉ូ (ស្រេចចិត្ត)" : "ជំពាក់ អ្នកលក់/ដេប៉ូ *"}>
+      <Field label={paid === false ? "ជំពាក់ អ្នកលក់/ដេប៉ូ *" : "ទិញពី អ្នកលក់/ដេប៉ូ (ស្រេចចិត្ត)"}>
         <select
           value={vendorId}
           onChange={(e) => { if (e.target.value === NEW_VENDOR) setAddingVendor(true); else setVendorId(e.target.value); }}
           className={inputCls}
-          style={{ ...inputStyle, borderColor: !paid && !vendorId ? C.goldDeep : C.line }}
+          style={{ ...inputStyle, borderColor: paid === false && !vendorId ? C.goldDeep : C.line }}
         >
           <option value="">— ជ្រើសរើស —</option>
           {vendorList.map((v) => <option key={v.id} value={v.id}>{v.name}{v.phone ? ` · ${v.phone}` : ""}</option>)}
@@ -131,7 +141,7 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
           <div className="text-[10.5px] mt-1" style={{ color: C.inkSoft }}>ឈ្មោះចាស់៖ {initial.vendor}</div>
         )}
       </Field>
-      {!paid && (
+      {paid === false && (
         <Field label="ថ្ងៃត្រូវបង់ដេប៉ូ (ស្រេចចិត្ត — ដើម្បីរំលឹក)">
           <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={inputCls} style={inputStyle} />
         </Field>
@@ -161,7 +171,7 @@ export function ExpenseForm({ initial, trees, vendors, categories, exchangeRate,
         </div>
       )}
       {error && <div className="text-[11px] mb-3" style={{ color: C.red }}>{error}</div>}
-      <PrimaryButton full onClick={submit} disabled={busy}>{busy ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : "កត់ត្រាចំណាយ"}</PrimaryButton>
+      <PrimaryButton full onClick={submit} disabled={busy}>{busy ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : paid === null ? "កត់ត្រាចំណាយ" : paid ? "កត់ត្រា — បង់រួច" : "កត់ត្រា — ជំពាក់"}</PrimaryButton>
 
       {addingVendor && (
         <VendorForm
