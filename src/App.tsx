@@ -100,7 +100,7 @@ function MobileHeader({ farm, role, profile, sync }: { farm: FarmSettings; role:
 function DesktopTopBar() {
   const title = usePageTitle();
   return (
-    <div className="hidden lg:flex items-center justify-between px-8 py-5 no-print" style={{ borderBottom: `1px solid ${C.line}` }}>
+    <div className="hidden lg:flex items-center justify-between px-8 py-3.5 no-print" style={{ borderBottom: `1px solid ${C.line}` }}>
       <h1 className="text-lg" style={{ color: C.green, fontWeight: "var(--font-heading-weight)" as never, letterSpacing: "-0.02em" }}>{title}</h1>
     </div>
   );
@@ -147,7 +147,7 @@ function AuthedShell() {
           <MobileHeader farm={farm} role={role} profile={profile} sync={sync} />
           <DesktopTopBar />
 
-          <main className="flex-1 px-4 lg:px-8 py-1 lg:py-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 short:pb-8 rise" key={location.pathname}>
+          <main className="flex-1 px-4 lg:px-8 py-1 lg:py-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10 short:pb-8 rise" key={location.pathname}>
             <div className="max-w-6xl mx-auto">
               <AppErrorBoundary resetKey={location.pathname}>
               <Suspense fallback={<SkeletonList count={5} />}>

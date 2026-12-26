@@ -1,6 +1,7 @@
+import { BackButton } from "@/components/ui/BackButton";
 import { useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { TreeDeciduous, ArrowLeft, QrCode, Pencil, Trash2, Flower2, Lock, ScanLine, Droplet, Package, Navigation } from "lucide-react";
+import { TreeDeciduous, QrCode, Pencil, Trash2, Flower2, Lock, ScanLine, Droplet, Package, Navigation } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTrees, useUpdateTree, useDeleteTree } from "@/hooks/useTrees";
 import { useCareLogs, useCreateCareLog, useDeleteCareLog, useCycles, useCreateCycle, useDeleteCycle, useEvents, useCreateEvent, useDeleteEvent } from "@/hooks/useYield";
@@ -60,7 +61,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
   if (!tree) {
     return (
       <div className="pt-10 text-center text-sm" style={{ color: C.inkSoft }}>
-        <button onClick={() => navigate("/trees")} className="flex items-center gap-1 text-xs font-medium mb-4 mx-auto" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
+        <BackButton to="/trees" className="mx-auto" />
         មិនឃើញដើមទុរេននេះទេ
       </div>
     );
@@ -84,7 +85,7 @@ export function TreeDetailPage({ role, scopedPlots }: { role: Role; scopedPlots:
   return (
     <div className="pt-1 pb-4">
       <div className="flex items-center justify-between mb-3">
-        <button onClick={() => navigate("/trees")} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
+        <BackButton to="/trees" />
         <div className="flex items-center gap-2">
           <button aria-label="កូដ QR" onClick={() => setQrOpen(true)} className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: C.bgAlt }}><QrCode size={14} color={C.green} /></button>
           {canManage && (<>

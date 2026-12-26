@@ -1,11 +1,11 @@
-import { NavLink } from "react-router-dom";
-import { LogOut, WifiOff } from "lucide-react";
-import { C, tint, R } from "@/lib/tokens";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ChevronRight, Plus, WifiOff } from "lucide-react";
+import { C, tint, R, SHADOW } from "@/lib/tokens";
 import { DurianMark } from "@/components/ui/DurianMark";
-import { getVisibleTabs, roleInfo } from "@/lib/permissions";
-import * as api from "@/api";
+import { roleInfo } from "@/lib/permissions";
+import { addActions, litTabKey, orderedTabs } from "@/components/layout/menu";
 import type { FarmSettings, Role, UserProfile } from "@/types/domain";
-import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 interface Props {
   role: Role;
@@ -17,8 +17,8 @@ interface Props {
 }
 
 export function Sidebar({ role, visibility, farm, profile, online, pending }: Props) {
-  const confirm = useConfirm();
-  const tabs = getVisibleTabs(role, visibility);
+  const tabs = orderedTabs(role, visibility);
+  const lit = litTabKey(useLocation().pathname);
   const ri = roleInfo(role);
 
   return (
@@ -26,32 +26,28 @@ export function Sidebar({ role, visibility, farm, profile, online, pending }: Pr
       <div className="flex items-center gap-2.5 px-5 py-5">
         {farm.logo ? <img src={farm.logo} alt="logo" className="w-9 h-9 rounded-full object-cover" style={{ border: `1px solid ${C.line}` }} /> : <DurianMark size={36} />}
         <div className="min-w-0">
-          <div className="font-extrabold text-sm leading-tight truncate" style={{ color: C.green }}>{farm.farmName}</div>
+          <div className="font-extrabold text-sm leading-tight line-clamp-2" style={{ color: C.green }}>{farm.farmName}</div>
           <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>ប្រព័ន្ធគ្រប់គ្រងចំការ</div>
         </div>
       </div>
 
-      <nav className="flex-1 px-3 space-y-1">
+      <AddMenu role={role} visibility={visibility} />
+
+      <nav className="flex-1 min-h-0 overflow-y-auto px-3 space-y-1">
         {tabs.map((t) => {
           const Icon = t.icon;
           const path = t.key === "home" ? "/" : `/${t.key}`;
           return (
-            <NavLink
+            <Link
               key={t.key}
               to={path}
-              end={t.key === "home"}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? "" : "hover:opacity-80"}`
-              }
-              style={({ isActive }) => ({
-                background: isActive ? "var(--grad-primary)" : "transparent",
-                color: isActive ? "#fff" : C.ink,
-                borderRadius: R.base,
-              })}
+              aria-current={lit === t.key ? "page" : undefined}
+              className={`flex items-center gap-3 px-3 min-h-11 text-sm font-medium transition-colors ${lit === t.key ? "" : "hover:opacity-80"}`}
+              style={{ background: lit === t.key ? "var(--grad-primary)" : "transparent", color: lit === t.key ? "#fff" : C.ink, borderRadius: R.base }}
             >
               <Icon size={17} />
               {t.label}
-            </NavLink>
+            </Link>
           );
         })}
       </nav>
@@ -68,7 +64,7 @@ export function Sidebar({ role, visibility, farm, profile, online, pending }: Pr
       )}
 
       <div className="px-3 pb-4 pt-2" style={{ borderTop: `1px solid ${C.line}` }}>
-        <div className="flex items-center gap-2.5 px-2 py-2">
+        <Link to="/settings" aria-label="គណនី និងកំណត់" className="flex items-center gap-2.5 px-2 py-2">
           <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center shrink-0" style={{ background: C.bgAlt }}>
             {profile.photo ? <img src={profile.photo} className="w-full h-full object-cover" alt="" /> : <ri.icon size={15} color={C.greenMid} />}
           </div>
@@ -76,11 +72,42 @@ export function Sidebar({ role, visibility, farm, profile, online, pending }: Pr
             <div className="text-xs font-semibold truncate" style={{ color: C.ink }}>{profile.name}</div>
             <div className="text-[0.65625rem] truncate" style={{ color: C.inkSoft }}>{ri.label}</div>
           </div>
-          <button aria-label="ចាកចេញ" onClick={async () => { if (await confirm({ title: "ចាកចេញពីគណនី?", message: "អ្នកនឹងត្រូវបញ្ចូល email និងពាក្យសម្ងាត់ម្តងទៀត ដើម្បីចូលប្រើប្រព័ន្ធ។", confirmLabel: "ចាកចេញ", danger: true })) api.signOut(); }} className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={{ background: C.bgAlt }} title="ចាកចេញ">
-            <LogOut size={13} color={C.red} />
-          </button>
-        </div>
+          <ChevronRight size={16} color={C.inkSoft} className="shrink-0" />
+        </Link>
       </div>
     </aside>
+  );
+}
+
+/** The wide-screen twin of the phone's ＋ button. */
+function AddMenu({ role, visibility }: { role: Role; visibility: FarmSettings["visibility"] }) {
+  const actions = addActions(role, visibility);
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("pointerdown", onDown); window.removeEventListener("keydown", onKey); };
+  }, [open]);
+  if (!actions.length) return null;
+  return (
+    <div ref={ref} className="relative px-3 mb-3">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="w-full min-h-11 flex items-center justify-center gap-2 text-sm font-bold" style={{ background: tint(C.accent, 12), color: C.accent, border: `1.5px solid ${tint(C.accent, 45)}`, borderRadius: R.base }}>
+        <Plus size={18} strokeWidth={2.5} className="transition-transform duration-200" style={{ transform: open ? "rotate(45deg)" : undefined }} /> បន្ថែមថ្មី
+      </button>
+      {open && (
+        <div role="menu" className="absolute z-20 inset-x-3 top-full mt-1.5 overflow-hidden" style={{ background: C.card, borderRadius: R.base, boxShadow: `0 0 0 1px ${C.line}, ${SHADOW.float}` }}>
+          {actions.map((a) => (
+            <button key={a.key} role="menuitem" onClick={() => { setOpen(false); navigate(a.to); }} className="w-full min-h-12 flex items-center gap-3 px-4 text-left text-[0.8125rem] font-medium" style={{ color: C.ink }}>
+              <a.icon size={18} color={C.accent} className="shrink-0" /> {a.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

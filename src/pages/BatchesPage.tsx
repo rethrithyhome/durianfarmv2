@@ -1,6 +1,6 @@
+import { BackButton } from "@/components/ui/BackButton";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Plus, Trash2, Printer, ExternalLink, Package } from "lucide-react";
+import { Plus, Trash2, Printer, ExternalLink, Package } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useTrees } from "@/hooks/useTrees";
@@ -18,7 +18,6 @@ import { BatchForm } from "@/components/sales/BatchForm";
 import { PrintButton } from "@/components/ui/PrintButton";
 
 export function BatchesPage() {
-  const navigate = useNavigate();
   const confirm = useConfirm();
   const toast = useToast();
   const { profile } = useAuth();
@@ -39,9 +38,7 @@ export function BatchesPage() {
 
   return (
     <div className="pt-1 pb-4">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium mb-3" style={{ color: C.greenMid }}>
-        <ArrowLeft size={15} /> ត្រឡប់ក្រោយ
-      </button>
+      <BackButton />
 
       <div className="rounded-xl p-3 text-[0.6875rem] mb-4" style={{ background: `color-mix(in srgb, ${C.blue} 10%, transparent)`, color: C.brown }}>
         តាមដានប្រភពដើម៖ បង្កើតបាច់ប្រមូលផល → បោះពុម្ពស្លាក QR → បិទលើកញ្ចប់ — អ្នកទិញស្កេនមើលប្រភពដើមបានដោយមិនចាំបាច់ login

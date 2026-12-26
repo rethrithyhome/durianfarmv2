@@ -1,5 +1,4 @@
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { BackButton } from "@/components/ui/BackButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useTrees } from "@/hooks/useTrees";
@@ -10,7 +9,6 @@ import { PdfButton } from "@/components/ui/PdfButton";
 import { PrintButton } from "@/components/ui/PrintButton";
 
 export function PrintQRPage() {
-  const navigate = useNavigate();
   const { profile } = useAuth();
   const enabled = !!profile?.farmId;
   const farmQ = useFarmSettings(enabled);
@@ -20,10 +18,10 @@ export function PrintQRPage() {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: C.bg }}>
       <div className="no-print sticky short:static top-0 z-20 flex items-center justify-between px-4 lg:px-8 py-3" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
+        <BackButton />
         <div className="flex items-center gap-2">
           <PdfButton filename={"tree-qr-codes"} />
-          <PrintButton filename="tree-qr-codes" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" />
+          <PrintButton filename="tree-qr-codes" className="flex items-center gap-1.5 rounded-full px-3 min-h-11 text-xs font-semibold" />
         </div>
       </div>
       <div className="print-area p-4 lg:p-8 max-w-4xl mx-auto">

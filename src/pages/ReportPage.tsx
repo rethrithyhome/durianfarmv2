@@ -1,5 +1,4 @@
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { BackButton } from "@/components/ui/BackButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useTrees } from "@/hooks/useTrees";
@@ -18,7 +17,6 @@ import { PdfButton } from "@/components/ui/PdfButton";
 import { PrintButton } from "@/components/ui/PrintButton";
 
 export function ReportPage() {
-  const navigate = useNavigate();
   const { profile } = useAuth();
   const enabled = !!profile?.farmId;
   const farmQ = useFarmSettings(enabled);
@@ -65,13 +63,13 @@ export function ReportPage() {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: C.bg }}>
       <div className="no-print sticky short:static top-0 z-20 flex items-center justify-between px-4 lg:px-8 py-3" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
-        <button onClick={() => navigate(-1)} className="shrink-0 whitespace-nowrap flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
+        <BackButton />
         <div className="flex items-center gap-2 overflow-x-auto ml-2 [scrollbar-width:none]">
-          <button onClick={() => downloadCSV(`profit-${thisYear}.csv`, [["ខែ", "ចំណូល (៛)", "ចំណាយ (៛)", "ចំណេញ (៛)"], ...months.map((m) => [`${m.name} ${thisYear}`, Math.round(m.revenue), Math.round(m.expense), Math.round(m.profit)]), ["សរុប", Math.round(totalRevenue), Math.round(totalExpense), Math.round(totalRevenue - totalExpense)]])} className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV ចំណេញ</button>
-          <button onClick={() => downloadCSV(`customers-${thisYear}.csv`, [["អតិថិជន", "ប្រភេទ", "ចំនួនផ្លែ", "ចំណូល"], ...topCustomers.map((cu) => [cu.name, SALE_TYPES.find((t) => t.key === cu.type)?.label ?? "", cu.qty, cu.revenue])])} className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV អតិថិជន</button>
-          <button onClick={() => downloadCSV(`expenses-${thisYear}.csv`, [["កាលបរិច្ឆេទ", "ប្រភេទ", "ចំនួន (៛)", "ស្ថានភាព", "អ្នកលក់/ដេប៉ូ", "លេខវិក័យបត្រ", "កំណត់ចំណាំ"], ...yearExpenses.map((e) => [e.date, cats.label(e.category), Math.round(e.amountKhr), e.paid ? "បង់រួច" : "ជំពាក់", e.vendor ?? "", e.invoiceNo ?? "", e.note ?? ""])])} className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV ចំណាយ</button>
+          <button onClick={() => downloadCSV(`profit-${thisYear}.csv`, [["ខែ", "ចំណូល (៛)", "ចំណាយ (៛)", "ចំណេញ (៛)"], ...months.map((m) => [`${m.name} ${thisYear}`, Math.round(m.revenue), Math.round(m.expense), Math.round(m.profit)]), ["សរុប", Math.round(totalRevenue), Math.round(totalExpense), Math.round(totalRevenue - totalExpense)]])} className="shrink-0 whitespace-nowrap rounded-full px-3 min-h-11 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV ចំណេញ</button>
+          <button onClick={() => downloadCSV(`customers-${thisYear}.csv`, [["អតិថិជន", "ប្រភេទ", "ចំនួនផ្លែ", "ចំណូល"], ...topCustomers.map((cu) => [cu.name, SALE_TYPES.find((t) => t.key === cu.type)?.label ?? "", cu.qty, cu.revenue])])} className="shrink-0 whitespace-nowrap rounded-full px-3 min-h-11 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV អតិថិជន</button>
+          <button onClick={() => downloadCSV(`expenses-${thisYear}.csv`, [["កាលបរិច្ឆេទ", "ប្រភេទ", "ចំនួន (៛)", "ស្ថានភាព", "អ្នកលក់/ដេប៉ូ", "លេខវិក័យបត្រ", "កំណត់ចំណាំ"], ...yearExpenses.map((e) => [e.date, cats.label(e.category), Math.round(e.amountKhr), e.paid ? "បង់រួច" : "ជំពាក់", e.vendor ?? "", e.invoiceNo ?? "", e.note ?? ""])])} className="shrink-0 whitespace-nowrap rounded-full px-3 min-h-11 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}>CSV ចំណាយ</button>
           <PdfButton filename={"farm-report"} />
-          <PrintButton filename="farm-report" className="shrink-0 whitespace-nowrap flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" />
+          <PrintButton filename="farm-report" className="shrink-0 whitespace-nowrap flex items-center gap-1.5 rounded-full px-3 min-h-11 text-xs font-semibold" />
         </div>
       </div>
       <div className="print-area p-5 lg:p-8 max-w-2xl mx-auto">

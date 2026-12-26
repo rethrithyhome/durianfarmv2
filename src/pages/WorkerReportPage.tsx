@@ -1,6 +1,7 @@
+import { BackButton } from "@/components/ui/BackButton";
 import { useMemo } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Download } from "lucide-react";
+import { useLocation } from "react-router-dom";
+import { Download } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useWorkers } from "@/hooks/useWorkers";
@@ -15,7 +16,6 @@ import { PdfButton } from "@/components/ui/PdfButton";
 import { PrintButton } from "@/components/ui/PrintButton";
 
 export function WorkerReportPage() {
-  const navigate = useNavigate();
   const location = useLocation();
   const { profile } = useAuth();
   const enabled = !!profile?.farmId;
@@ -62,11 +62,11 @@ export function WorkerReportPage() {
     <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: C.bg }}>
       <div className="no-print sticky short:static top-0 z-20 px-4 lg:px-8 py-3" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
         <div className="flex items-center justify-between">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
+          <BackButton />
           <div className="flex items-center gap-2">
-            <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
+            <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 min-h-11 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
             <PdfButton filename={"workers"} />
-            <PrintButton filename="workers-report" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" />
+            <PrintButton filename="workers-report" className="flex items-center gap-1.5 rounded-full px-3 min-h-11 text-xs font-semibold" />
           </div>
         </div>
         {!passedWorkers && (

@@ -1,7 +1,7 @@
+import { BackButton } from "@/components/ui/BackButton";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import L from "leaflet";
-import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTrees } from "@/hooks/useTrees";
 import { healthInfo, HEALTH_LEVELS } from "@/lib/constants";
@@ -44,7 +44,7 @@ export function TreeMapPage() {
   return (
     <div className="fixed inset-0 z-50 flex flex-col" style={{ background: C.bg }}>
       <div className="flex items-center justify-between px-4 py-3" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
+        <BackButton />
         <div className="text-xs font-semibold" style={{ color: C.green }}>ផែនទីចម្ការ ({trees.length} ដើម)</div>
         <div style={{ width: 60 }} />
       </div>

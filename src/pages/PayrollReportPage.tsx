@@ -1,7 +1,7 @@
+import { BackButton } from "@/components/ui/BackButton";
 import { NONE } from "@/lib/empty";
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useWorkers } from "@/hooks/useWorkers";
@@ -23,7 +23,6 @@ type PivotCell = { amount: number; paid: boolean } | null;
 const cellText = (c: PivotCell) => (!c ? "–" : c.amount > 0 ? c.amount.toLocaleString() : "X");
 
 export function PayrollReportPage() {
-  const navigate = useNavigate();
   const { profile } = useAuth();
   const enabled = !!profile?.farmId;
   const farmQ = useFarmSettings(enabled);
@@ -134,11 +133,11 @@ export function PayrollReportPage() {
     <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: C.bg }}>
       <div className="no-print sticky short:static top-0 z-20 px-4 lg:px-8 py-3" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
         <div className="flex items-center justify-between mb-3">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
+          <BackButton />
           <div className="flex items-center gap-2">
-            <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
+            <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 min-h-11 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
             <PdfButton filename={"payroll"} />
-            <PrintButton filename="payroll-report" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" />
+            <PrintButton filename="payroll-report" className="flex items-center gap-1.5 rounded-full px-3 min-h-11 text-xs font-semibold" />
           </div>
         </div>
 

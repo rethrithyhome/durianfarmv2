@@ -9,8 +9,9 @@ import { C, tint } from "@/lib/tokens";
 import type { Role, Worker } from "@/types/domain";
 
 export function WorkerDetailSheet({
-  worker, role, onClose, onEdit, onDelete,
+  side, worker, role, onClose, onEdit, onDelete,
 }: {
+  side?: boolean;
   worker: Worker;
   role: Role;
   onClose: () => void;
@@ -18,7 +19,7 @@ export function WorkerDetailSheet({
   onDelete: () => void;
 }) {
   return (
-    <SheetModal title="ព័ត៌មានកម្មករ" onClose={onClose}>
+    <SheetModal title="ព័ត៌មានកម្មករ" onClose={onClose} side={side}>
       <div className="flex items-center gap-3 mb-4">
         <div className="w-16 h-16 rounded-full overflow-hidden flex items-center justify-center shrink-0" style={{ background: C.bgAlt }}>
           {worker.photo ? <img src={worker.photo} className="w-full h-full object-cover" alt="" loading="lazy" decoding="async" /> : <div className="text-xl font-bold" style={{ color: C.greenMid }}>{worker.name.charAt(0)}</div>}

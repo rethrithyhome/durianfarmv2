@@ -9,8 +9,9 @@ import { C, tint } from "@/lib/tokens";
 import type { Expense, Role, Tree, Vendor } from "@/types/domain";
 
 export function ExpenseDetailSheet({
-  expense, role, trees, vendors, categoryLabel, onClose, onEdit, onDelete, onShowVendor, onPrintReceipt, stamped, onStamp, onShowStamped,
+  side, expense, role, trees, vendors, categoryLabel, onClose, onEdit, onDelete, onShowVendor, onPrintReceipt, stamped, onStamp, onShowStamped,
 }: {
+  side?: boolean;
   expense: Expense;
   role: Role;
   trees: Tree[];
@@ -31,7 +32,7 @@ export function ExpenseDetailSheet({
   const vendorName = vendor?.name ?? expense.vendor;
 
   return (
-    <SheetModal title="ព័ត៌មានចំណាយ" onClose={onClose}>
+    <SheetModal title="ព័ត៌មានចំណាយ" onClose={onClose} side={side}>
       <div className="flex items-center gap-3 mb-4">
         <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ background: tint(expense.paid ? C.paid : C.owed, 12) }}>
           <FileText size={20} color={expense.paid ? C.paid : C.owed} />

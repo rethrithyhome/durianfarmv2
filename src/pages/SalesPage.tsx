@@ -66,15 +66,15 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
   return (
     <div className="pt-1 pb-4">
       {can(role, "viewReports") && (
-        <button onClick={() => navigate("/batches")} className="w-full flex items-center justify-center gap-2 rounded-2xl py-2.5 mb-3 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
+        <button onClick={() => navigate("/batches")} className="w-full tablet:w-auto tablet:px-6 flex items-center justify-center gap-2 rounded-2xl min-h-11 mb-3 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
           <QrCode size={15} /> តាមដានប្រភពដើម (បាច់ប្រមូលផល)
         </button>
       )}
       <div className="flex rounded-xl p-1 mb-3" style={{ background: C.bgAlt }}>
-        <button onClick={() => setSub("locations")} className="flex-1 rounded-lg py-2.5 text-[0.6875rem] font-semibold" style={{ background: sub === "locations" ? C.card : "transparent", color: sub === "locations" ? C.green : C.inkSoft }}>ទីតាំង</button>
-        <button onClick={() => setSub("customers")} className="flex-1 rounded-lg py-2.5 text-[0.6875rem] font-semibold" style={{ background: sub === "customers" ? C.card : "transparent", color: sub === "customers" ? C.green : C.inkSoft }}>អតិថិជន</button>
-        <button onClick={() => setSub("revenue")} className="flex-1 rounded-lg py-2.5 text-[0.6875rem] font-semibold" style={{ background: sub === "revenue" ? C.card : "transparent", color: sub === "revenue" ? C.green : C.inkSoft }}>ចំណូល</button>
-        <button onClick={() => setSub("debts")} className="flex-1 rounded-lg py-2.5 text-[0.6875rem] font-semibold" style={{ background: sub === "debts" ? C.card : "transparent", color: sub === "debts" ? C.red : debtorsOverdue ? C.red : C.inkSoft }}>ជំពាក់{debtors.length ? ` (${debtors.length})` : ""}</button>
+        <button onClick={() => setSub("locations")} className="flex-1 rounded-lg min-h-11 text-[0.6875rem] font-semibold" style={{ background: sub === "locations" ? C.card : "transparent", color: sub === "locations" ? C.green : C.inkSoft }}>ទីតាំង</button>
+        <button onClick={() => setSub("customers")} className="flex-1 rounded-lg min-h-11 text-[0.6875rem] font-semibold" style={{ background: sub === "customers" ? C.card : "transparent", color: sub === "customers" ? C.green : C.inkSoft }}>អតិថិជន</button>
+        <button onClick={() => setSub("revenue")} className="flex-1 rounded-lg min-h-11 text-[0.6875rem] font-semibold" style={{ background: sub === "revenue" ? C.card : "transparent", color: sub === "revenue" ? C.green : C.inkSoft }}>ចំណូល</button>
+        <button onClick={() => setSub("debts")} className="flex-1 rounded-lg min-h-11 text-[0.6875rem] font-semibold" style={{ background: sub === "debts" ? C.card : "transparent", color: sub === "debts" ? C.red : debtorsOverdue ? C.red : C.inkSoft }}>ជំពាក់{debtors.length ? ` (${debtors.length})` : ""}</button>
       </div>
 
       {sub === "locations" && (

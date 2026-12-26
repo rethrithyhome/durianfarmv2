@@ -1,6 +1,7 @@
+import { BackButton } from "@/components/ui/BackButton";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ImagePlus, Share2, Download, X, Stamp, ImageDown, CloudCheck, CloudUpload } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { ImagePlus, Share2, Download, X, Stamp, ImageDown, CloudCheck, CloudUpload } from "lucide-react";
 import { zipSync } from "fflate";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
@@ -61,7 +62,6 @@ export function PaidStampPage() {
 }
 
 function StampTool() {
-  const navigate = useNavigate();
   const { profile } = useAuth();
   const farmQ = useFarmSettings(!!profile?.farmId);
   const farm = farmQ.data;
@@ -292,8 +292,8 @@ function StampTool() {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: C.bg }}>
-      <div className="max-w-2xl mx-auto px-4 pt-4 pb-40">
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium mb-3" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
+      <div className={`max-w-2xl mx-auto px-4 pt-4 pb-40 ${tab === "new" && items.length > 2 ? "tablet:max-w-5xl" : ""}`}>
+        <BackButton />
         <div className="flex items-center gap-2.5 mb-3">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: tint(T.red, 12) }}><Stamp size={18} color={T.red} /></div>
           <div>
@@ -304,7 +304,7 @@ function StampTool() {
 
         <div className="flex rounded-xl p-1 mb-3" style={{ background: C.bgAlt }}>
           {([["new", "បោះត្រាថ្មី"], ["history", "ប្រវត្តិ (បានរក្សាទុក)"]] as const).map(([k, label]) => (
-            <button key={k} onClick={() => setTab(k)} className="flex-1 rounded-lg py-2 text-xs font-semibold"
+            <button key={k} onClick={() => setTab(k)} className="flex-1 rounded-lg min-h-11 text-xs font-semibold"
               style={{ background: tab === k ? C.card : "transparent", color: tab === k ? C.green : C.inkSoft }}>{label}</button>
           ))}
         </div>
@@ -365,7 +365,7 @@ function StampTool() {
             <div className="text-[0.6875rem] font-semibold mb-1" style={{ color: C.ink }}>ទីតាំងត្រា (រូបទាំងអស់)</div>
             <div className="flex gap-1.5">
               {STAMP_POSITIONS.map((p) => (
-                <button key={p.key} onClick={() => setPosAll(p.key)} className="flex-1 rounded-lg py-1.5 text-sm font-bold"
+                <button key={p.key} onClick={() => setPosAll(p.key)} className="flex-1 rounded-lg min-h-11 text-sm font-bold"
                   style={{ background: allPos === p.key ? "#C62828" : C.bgAlt, color: allPos === p.key ? "#fff" : C.inkSoft }}>{p.label}</button>
               ))}
             </div>
@@ -384,7 +384,7 @@ function StampTool() {
 
         {error && <div className="rounded-xl px-3 py-2 text-[0.6875rem] mb-3" style={{ background: tint(C.red, 10), color: C.red }}>{error}</div>}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 tablet:max-lg:grid-cols-3 lg:grid-cols-4 gap-3">
           {items.map((it, i) => (
             <div key={it.id} className="rounded-xl overflow-hidden" style={{ background: C.card, border: `1px solid ${C.line}` }}>
               <div className="relative aspect-[3/4] flex items-center justify-center" style={{ background: C.bgAlt }}>
@@ -403,7 +403,7 @@ function StampTool() {
               )}
               <div className="flex">
                 {STAMP_POSITIONS.map((p) => (
-                  <button key={p.key} onClick={() => setPos(it.id, p.key)} aria-label={`ទីតាំង ${p.label}`} className="flex-1 py-1.5 text-xs font-bold"
+                  <button key={p.key} onClick={() => setPos(it.id, p.key)} aria-label={`ទីតាំង ${p.label}`} className="flex-1 min-h-11 text-sm font-bold"
                     style={{ color: it.pos === p.key ? "#C62828" : C.inkSoft, background: it.pos === p.key ? tint("#C62828", 10) : "transparent" }}>{p.label}</button>
                 ))}
               </div>
