@@ -14,17 +14,19 @@ export interface PaidStamp {
   invoiceNo: string | null;
   note: string | null;
   photos: string[];
+  /** The expense behind each photo (same order); null = added by hand. */
+  expenseIds: (string | null)[];
   createdBy: string | null;
   createdAt: string;
 }
 interface Row {
   id: string; stamp_date: string; vendor_id: string | null; vendor_name: string | null;
-  invoice_no: string | null; note: string | null; photos: string[] | null;
+  invoice_no: string | null; note: string | null; photos: string[] | null; expense_ids?: (string | null)[] | null;
   created_by: string | null; created_at: string;
 }
 const fromRow = (r: Row): PaidStamp => ({
   id: r.id, stampDate: r.stamp_date, vendorId: r.vendor_id, vendorName: r.vendor_name,
-  invoiceNo: r.invoice_no, note: r.note, photos: r.photos ?? [], createdBy: r.created_by, createdAt: r.created_at,
+  invoiceNo: r.invoice_no, note: r.note, photos: r.photos ?? [], expenseIds: r.expense_ids ?? [], createdBy: r.created_by, createdAt: r.created_at,
 });
 
 export interface NewPaidStamp {
@@ -35,6 +37,7 @@ export interface NewPaidStamp {
   vendorName: string | null;
   invoiceNo?: string | null;
   note?: string | null;
+  expenseIds?: (string | null)[]; // one per file
   files: Blob[];         // stamped JPEGs (kept in the offline queue as Blobs)
 }
 
@@ -57,6 +60,7 @@ export async function createPaidStamp(p: NewPaidStamp): Promise<PaidStamp> {
     id: p.id, farm_id: p.farmId, stamp_date: p.stampDate,
     vendor_id: p.vendorId, vendor_name: p.vendorName,
     invoice_no: p.invoiceNo?.trim() || null, note: p.note?.trim() || null, photos: paths,
+    expense_ids: p.expenseIds?.some(Boolean) ? p.expenseIds : [],
   };
   return fromRow(must(await supabase.from("paid_stamps").insert(row).select().single<Row>()));
 }

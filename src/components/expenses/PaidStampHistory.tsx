@@ -35,7 +35,7 @@ function useSignedUrls(paths: string[]) {
 const vendorLabel = (s: PaidStamp, names: Map<string, string>) =>
   (s.vendorId && names.get(s.vendorId)) || s.vendorName || "មិនបានជ្រើសដេប៉ូ";
 
-export function PaidStampHistory({ canDelete, initialVendor = "" }: { canDelete: boolean; initialVendor?: string }) {
+export function PaidStampHistory({ canDelete, initialVendor = "", initialStamp, initialPhoto = 0 }: { canDelete: boolean; initialVendor?: string; initialStamp?: string; initialPhoto?: number }) {
   const stampsQ = usePaidStamps();
   const vendorsQ = useVendors(true);
   const vendors = useMemo(() => vendorsQ.data ?? [], [vendorsQ.data]);
@@ -43,9 +43,10 @@ export function PaidStampHistory({ canDelete, initialVendor = "" }: { canDelete:
   const [search, setSearch] = useState("");
   const [vendor, setVendor] = useState(initialVendor);
   const [month, setMonth] = useState("");
-  const [open, setOpen] = useState<PaidStamp | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialStamp ?? null);
 
   const all = useMemo(() => stampsQ.data ?? [], [stampsQ.data]);
+  const open = all.find((s) => s.id === openId);
   const months = useMemo(() => [...new Set(all.map((s) => s.stampDate.slice(0, 7)))].sort().reverse(), [all]);
   const list = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -89,7 +90,7 @@ export function PaidStampHistory({ canDelete, initialVendor = "" }: { canDelete:
       ) : (
         <div className="space-y-2">
           {list.map((s) => (
-            <button key={s.id} onClick={() => setOpen(s)} className="w-full text-left rounded-2xl p-2.5 flex gap-3 items-center" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+            <button key={s.id} onClick={() => setOpenId(s.id)} className="w-full text-left rounded-2xl p-2.5 flex gap-3 items-center" style={{ background: C.card, border: `1px solid ${C.line}` }}>
               <div className="flex -space-x-5 shrink-0">
                 {s.photos.slice(0, 3).map((p, i) => (
                   <div key={p} className="w-12 h-14 rounded-lg overflow-hidden border-2" style={{ borderColor: C.card, background: C.bgAlt, zIndex: 3 - i }}>
@@ -110,14 +111,14 @@ export function PaidStampHistory({ canDelete, initialVendor = "" }: { canDelete:
         </div>
       )}
 
-      {open && <StampDetail stamp={open} vendorName={vendorLabel(open, names)} canDelete={canDelete} onClose={() => setOpen(null)} />}
+      {open && <StampDetail stamp={open} initialPhoto={open.id === initialStamp ? initialPhoto : 0} vendorName={vendorLabel(open, names)} canDelete={canDelete} onClose={() => setOpenId(null)} />}
     </div>
   );
 }
 
-function StampDetail({ stamp, vendorName, canDelete, onClose }: { stamp: PaidStamp; vendorName: string; canDelete: boolean; onClose: () => void }) {
+function StampDetail({ stamp, initialPhoto, vendorName, canDelete, onClose }: { stamp: PaidStamp; initialPhoto: number; vendorName: string; canDelete: boolean; onClose: () => void }) {
   const urls = useSignedUrls(stamp.photos);
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useState(initialPhoto);
   const [busy, setBusy] = useState(false);
   const confirm = useConfirm();
   const toast = useToast();

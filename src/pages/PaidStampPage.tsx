@@ -4,21 +4,25 @@ import { ArrowLeft, ImagePlus, Share2, Download, X, Stamp, ImageDown, CloudCheck
 import { zipSync } from "fflate";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
+import { useExpenses } from "@/hooks/useExpenses";
 import { useVendors } from "@/hooks/useVendors";
 import { useCreatePaidStamp } from "@/hooks/usePaidStamps";
 import { PaidStampHistory } from "@/components/expenses/PaidStampHistory";
-import { uuid } from "@/lib/format";
+import { fmtDate, uuid } from "@/lib/format";
 import { saveFile } from "@/lib/saveFile";
 import { todayISO } from "@/lib/format";
+import { fmtCurrency } from "@/lib/currency";
+import { isPdfReceipt } from "@/lib/receipts";
+import type { Expense } from "@/types/domain";
 import { errorMessage } from "@/lib/errors";
 import { C, T, tint } from "@/lib/tokens";
 import { inputCls, inputStyle } from "@/components/ui/primitives";
 import {
-  ensureStampFont, fileToImage, loadStampLogo, stampPhoto, khmerDigits,
+  ensureStampFont, fileToImage, loadStampLogo, stampPhoto, khmerDigits, stampDateLabel,
   STAMP_POSITIONS, type StampPos, type StampStyle,
 } from "@/lib/paidStamp";
 
-const MAX_PHOTOS = 20;
+const MAX_PHOTOS = 30;
 
 interface Item {
   id: number;
@@ -28,6 +32,16 @@ interface Item {
   url?: string;
   /** style + position the current blob was made with */
   key?: string;
+  /** the expense this receipt was attached to */
+  expense?: Expense;
+}
+
+/** The receipt as a picture a canvas may read. The extra query keeps it
+ * apart from copies the phone cached for display only. */
+async function loadReceipt(url: string): Promise<HTMLImageElement> {
+  const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}stamp=1`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return fileToImage(await res.blob());
 }
 
 /**
@@ -36,8 +50,17 @@ interface Item {
  * saved. Stamping runs on the phone; whenever the stamped photos are sent
  * or saved they are also kept in the app (with the depot), so a depot
  * asking to be paid twice can be checked in the History tab.
+ *
+ * Opened with ?expenses=id,id (after settling, or from one expense) it
+ * takes the receipts already attached to those expenses.
  */
 export function PaidStampPage() {
+  // A fresh start for every set of expenses.
+  const [params] = useSearchParams();
+  return <StampTool key={params.get("expenses") ?? ""} />;
+}
+
+function StampTool() {
   const navigate = useNavigate();
   const { profile } = useAuth();
   const farmQ = useFarmSettings(!!profile?.farmId);
@@ -45,8 +68,11 @@ export function PaidStampPage() {
 
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") === "history" ? "history" : "new";
-  const setTab = (t: "new" | "history") => setParams(t === "history" ? { tab: "history" } : {}, { replace: true });
+  const setTab = (t: "new" | "history") => setParams({ ...(t === "history" ? { tab: "history" } : {}), ...(params.get("expenses") ? { expenses: params.get("expenses")! } : {}) }, { replace: true });
   const canDelete = profile?.role === "owner";
+
+  const wanted = params.get("expenses");
+  const expensesQ = useExpenses(!!wanted);
 
   const vendorsQ = useVendors(true);
   const vendors = vendorsQ.data ?? [];
@@ -76,6 +102,50 @@ export function PaidStampPage() {
     Promise.all([loadStampLogo(farm?.logo), ensureStampFont()]).then(([l]) => { if (alive) setLogo(l); });
     return () => { alive = false; };
   }, [farm?.logo, farmQ.isPending, profile?.farmId]);
+
+  // Bring in the receipts of the expenses this page was opened for.
+  const [source, setSource] = useState<{ total: number; vendor: string | null; skipped: { e: Expense; why: string; retry?: boolean }[]; rest: string[] } | null>(null);
+  const [loadRound, setLoadRound] = useState(0);
+  const expensesRef = useRef<Expense[] | undefined>(undefined);
+  useEffect(() => { expensesRef.current = expensesQ.data; }, [expensesQ.data]);
+  const expensesReady = !!expensesQ.data;
+  useEffect(() => {
+    if (!wanted || !expensesReady) return;
+    let alive = true;
+    (async () => {
+      const byId = new Map((expensesRef.current ?? []).map((e) => [e.id, e]));
+      const list = wanted.split(",").flatMap((id) => byId.get(id) ?? []).sort((a, b) => a.date.localeCompare(b.date));
+      const usable = list.filter((e) => e.receiptUrl && !isPdfReceipt(e));
+      const batch = usable.slice(0, MAX_PHOTOS);
+      const skipped: { e: Expense; why: string; retry?: boolean }[] = list.filter((e) => !usable.includes(e)).map((e) => ({ e, why: e.receiptUrl ? "ជា PDF" : "គ្មានរូប" }));
+      const first = list[0];
+      if (loadRound === 0) {
+        if (first?.vendorId) setVendorId(first.vendorId);
+        if (first?.paidDate) setDate(first.paidDate);
+        setInvoiceNo([...new Set(batch.map((e) => e.invoiceNo?.trim()).filter(Boolean))].join(", "));
+      }
+      // Already on the page (a retry only fetches what is missing).
+      const have = new Set(itemsRef.current.map((x) => x.expense?.id));
+      const todo = batch.filter((e) => !have.has(e.id));
+      let done = 0;
+      if (todo.length) setBusy(`កំពុងទាញរូប 0/${todo.length}...`);
+      const imgs = new Map<string, HTMLImageElement>();
+      const queue = [...todo];
+      await Promise.all(Array.from({ length: 4 }, async () => {
+        for (let e = queue.shift(); e && alive; e = queue.shift()) {
+          try { imgs.set(e.id, await loadReceipt(e.receiptUrl!)); }
+          catch { skipped.push({ e, why: "ទាញរូបមិនបាន", retry: true }); }
+          if (alive) setBusy(`កំពុងទាញរូប ${++done}/${todo.length}...`);
+        }
+      }));
+      if (!alive) return;
+      const added = todo.flatMap((e) => { const img = imgs.get(e.id); return img ? [{ id: nextId.current++, img, pos: "br" as StampPos, expense: e }] : []; });
+      setItems((l) => [...l, ...added]);
+      setSource({ total: list.length, vendor: first?.vendor ?? null, skipped, rest: usable.slice(MAX_PHOTOS).map((e) => e.id) });
+      setBusy("");
+    })();
+    return () => { alive = false; };
+  }, [wanted, expensesReady, loadRound]);
 
   const style: StampStyle | null = logo === undefined ? null : { date, farmName: farm?.farmName ?? "", logo };
 
@@ -148,7 +218,8 @@ export function PaidStampPage() {
   // sheet still opens straight from the tap (iPhone requires that).
   const sig = `${items.map((i) => i.key + "#" + i.id).join(",")}|${vendorId}|${invoiceNo.trim()}|${note.trim()}`;
   const needVendor = () => {
-    if (vendorId) return false;
+    // Expenses without a depot can still be stamped and kept.
+    if (vendorId || wanted) return false;
     setError("សូមជ្រើសដេប៉ូជាមុនសិន ដើម្បីរក្សាទុកក្នុងប្រព័ន្ធ");
     document.getElementById("stamp-vendor")?.scrollIntoView({ behavior: "smooth", block: "center" });
     return true;
@@ -159,7 +230,8 @@ export function PaidStampPage() {
     setSaveState("saving");
     createStamp.mutateAsync({
       id: uuid(), farmId: profile.farmId, stampDate: date,
-      vendorId, vendorName: vendors.find((v) => v.id === vendorId)?.name ?? null,
+      vendorId, vendorName: vendors.find((v) => v.id === vendorId)?.name ?? source?.vendor ?? null,
+      expenseIds: items.map((it) => it.expense?.id ?? null),
       invoiceNo, note, files: items.map((it) => it.blob!),
     }).then(({ queued }) => { setSavedSig(thisSig); setSaveState(queued ? "queued" : "saved"); })
       .catch((e) => { setSaveState("error"); setError("រក្សាទុកក្នុងប្រព័ន្ធមិនបាន — " + errorMessage(e)); });
@@ -238,9 +310,35 @@ export function PaidStampPage() {
         </div>
 
         {tab === "history" ? (
-          <PaidStampHistory canDelete={canDelete} initialVendor={params.get("vendor") ?? ""} />
+          <PaidStampHistory canDelete={canDelete} initialVendor={params.get("vendor") ?? ""} initialStamp={params.get("stamp") ?? undefined} initialPhoto={Number(params.get("photo")) || 0} />
         ) : (<>
-        <div className="rounded-2xl p-3 mb-3 space-y-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+        {wanted && (
+          <div className="rounded-2xl p-3 mb-3 text-xs" style={{ background: tint(C.paid, 10), border: `1px solid ${tint(C.paid, 25)}`, color: C.ink }}>
+            {expensesQ.isError ? <>ទាញចំណាយមិនបាន — {errorMessage(expensesQ.error)}</> : !source ? (busy || "កំពុងទាញរូបពីចំណាយ...") : (
+              <>
+                <b>{vendors.find((v) => v.id === vendorId)?.name ?? source.vendor ?? "ចំណាយ"}</b> · បង់ថ្ងៃ {stampDateLabel(date)} · {khmerDigits(`${items.length}/${source.total}`)} រូប
+                <div className="mt-0.5" style={{ color: C.inkSoft }}>សូមមើលថាត្រាមិនបាំងលេខ ឬចំនួនលុយ។ បើបាំង ចុចព្រួញក្រោមរូបនោះ។</div>
+              </>
+            )}
+          </div>
+        )}
+        {source && source.skipped.length > 0 && (
+          <div className="rounded-2xl p-3 mb-3 text-[0.6875rem]" style={{ background: tint(C.goldDeep, 10), border: `1px solid ${tint(C.goldDeep, 30)}`, color: C.ink }}>
+            <b>មិនបានបោះត្រា {khmerDigits(String(source.skipped.length))} ចំណាយ</b>
+            {source.skipped.map(({ e, why }) => <div key={e.id} className="mt-1">{fmtDate(e.date)} · {fmtCurrency(e.amount, e.currency)}{e.invoiceNo ? ` · #${e.invoiceNo}` : ""} — {why}</div>)}
+            {source.skipped.some((s) => s.retry) && <button onClick={() => setLoadRound((n) => n + 1)} disabled={!!busy} className="mt-2 min-h-11 px-4 rounded-xl font-semibold" style={{ background: C.card, color: C.ink }}>ទាញម្តងទៀត</button>}
+          </div>
+        )}
+        {source && source.rest.length > 0 && (
+          <div className="rounded-2xl p-3 mb-3 text-[0.6875rem]" style={{ background: C.bgAlt, color: C.ink }}>
+            នៅសល់ {khmerDigits(String(source.rest.length))} រូបទៀត (ម្តងបាន {khmerDigits(String(MAX_PHOTOS))})។ ផ្ញើរូបខាងក្រោមជាមុនសិន។
+            <button onClick={() => setParams({ expenses: source.rest.join(",") }, { replace: true })} disabled={!saveState || saveState === "error" || saveState === "saving"} className="mt-2 w-full min-h-11 rounded-xl font-semibold disabled:opacity-50" style={{ background: C.card, color: C.ink }}>បន្តទៅរូបដែលនៅសល់</button>
+          </div>
+        )}
+
+        <details open={!wanted} className="rounded-2xl p-3 mb-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+          <summary className={wanted ? "text-xs font-semibold cursor-pointer" : "hidden"} style={{ color: C.greenMid }}>កែដេប៉ូ លេខវិក្កយបត្រ ថ្ងៃ ឬទីតាំងត្រាទាំងអស់</summary>
+          <div className={wanted ? "space-y-3 mt-3" : "space-y-3"}>
           <label className="block" id="stamp-vendor">
             <span className="text-[0.6875rem] font-semibold" style={{ color: C.ink }}>ដេប៉ូ / អ្នកលក់ <span style={{ color: C.red }}>*</span></span>
             <select value={vendorId} onChange={(e) => { setVendorId(e.target.value); setError(""); }} className={inputCls + " mt-1"}
@@ -272,12 +370,13 @@ export function PaidStampPage() {
               ))}
             </div>
           </div>
-        </div>
+          </div>
+        </details>
 
         <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
-        {items.length < MAX_PHOTOS && (
+        {items.length < MAX_PHOTOS && (!wanted || source) && (
           <button onClick={() => inputRef.current?.click()} disabled={!!busy || !style}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl py-4 mb-3 text-sm font-bold disabled:opacity-60"
+            className={`w-full flex items-center justify-center gap-2 rounded-2xl ${wanted ? "py-2.5" : "py-4"} mb-3 text-sm font-bold disabled:opacity-60`}
             style={{ background: C.card, border: `2px dashed ${C.line}`, color: C.green }}>
             <ImagePlus size={18} /> {items.length ? "បន្ថែមរូប" : `ជ្រើសរូបវិក្កយបត្រ (ដល់ ${khmerDigits(String(MAX_PHOTOS))} រូប)`}
           </button>
@@ -296,6 +395,12 @@ export function PaidStampPage() {
                 <button aria-label="ដកចេញ" onClick={() => remove(it.id)} className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full flex items-center justify-center" style={{ background: "rgba(0,0,0,0.55)" }}><X size={14} color="#fff" /></button>
                 <span className="absolute top-1.5 left-1.5 rounded-full px-2 py-0.5 text-[0.6875rem] font-bold" style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}>{khmerDigits(String(i + 1))}</span>
               </div>
+              {it.expense && (
+                <div className="px-2 pt-1.5 text-[0.6875rem] leading-snug" style={{ color: C.inkSoft }}>
+                  <b style={{ color: C.ink }}>{fmtCurrency(it.expense.amount, it.expense.currency)}</b> · {fmtDate(it.expense.date)}
+                  {it.expense.invoiceNo && <div className="truncate">#{it.expense.invoiceNo}</div>}
+                </div>
+              )}
               <div className="flex">
                 {STAMP_POSITIONS.map((p) => (
                   <button key={p.key} onClick={() => setPos(it.id, p.key)} aria-label={`ទីតាំង ${p.label}`} className="flex-1 py-1.5 text-xs font-bold"
@@ -329,14 +434,14 @@ export function PaidStampPage() {
               </div>
             )}
             <div className="flex gap-2">
-              <button onClick={save} disabled={!ready || !!busy} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold disabled:opacity-60" style={{ background: "var(--grad-primary)", color: "#fff" }}>
-                <ImageDown size={16} /> រក្សាទុកក្នុងទូរស័ព្ទ
-              </button>
               {canShare && (
-                <button onClick={share} disabled={!ready || !!busy} className="flex-1 flex items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold disabled:opacity-60" style={{ background: C.bgAlt, color: C.green }}>
+                <button onClick={share} disabled={!ready || !!busy} className="flex-1 min-h-12 flex items-center justify-center gap-1.5 rounded-2xl px-2 text-xs font-bold disabled:opacity-60" style={{ background: "var(--grad-primary)", color: "#fff" }}>
                   <Share2 size={16} /> Telegram / ចែករំលែក
                 </button>
               )}
+              <button onClick={save} disabled={!ready || !!busy} className="flex-1 min-h-12 flex items-center justify-center gap-1.5 rounded-2xl px-2 text-xs font-bold disabled:opacity-60" style={canShare ? { background: C.bgAlt, color: C.green } : { background: "var(--grad-primary)", color: "#fff" }}>
+                <ImageDown size={16} /> រក្សាទុកក្នុងទូរស័ព្ទ
+              </button>
             </div>
             {items.length > 1 && (
               <button onClick={download} disabled={!ready || !!busy} className="w-full flex items-center justify-center gap-1.5 pt-2 text-[0.6875rem] font-semibold disabled:opacity-60" style={{ color: C.greenMid }}>
