@@ -379,11 +379,12 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
           ) : desktop ? (
             <DataTable rows={sorted} onOpen={setDetailExpense} columns={[
               { key: "date", label: "ថ្ងៃទី", className: "whitespace-nowrap", cell: (e) => (e.periodStart ? `សរុប ${fmtPeriod(e.periodStart, e.periodEnd)}` : fmtDate(e.date)) },
-              { key: "cat", label: "ប្រភេទ", cell: (e) => <b className="font-semibold">{catLabel(e.category)}</b> },
-              { key: "vendor", label: "អ្នកលក់/ដេប៉ូ", cell: (e) => vendorName(e) || "—" },
-              { key: "inv", label: "វិក្កយបត្រ", cell: (e) => <span className="inline-flex items-center gap-1">{e.invoiceNo || "—"}{e.receiptUrl && <FileText size={12} color={C.inkSoft} aria-label="មានរូប" />}</span> },
-              { key: "note", label: "ចំណាំ", className: "max-w-[260px] truncate", cell: (e) => <span style={{ color: C.inkSoft }}>{e.note}</span> },
-              { key: "status", label: "ស្ថានភាព", cell: (e) => <PayBadge paid={e.paid} /> },
+              { key: "cat", label: "ប្រភេទ", className: "min-[1100px]:whitespace-nowrap", cell: (e) => <b className="font-semibold">{catLabel(e.category)}</b> },
+              { key: "vendor", label: "អ្នកលក់/ដេប៉ូ", className: "min-[1100px]:whitespace-nowrap", cell: (e) => vendorName(e) || "—" },
+              { key: "inv", label: "វិក្កយបត្រ", className: "whitespace-nowrap", cell: (e) => <span className="inline-flex items-center gap-1">{e.invoiceNo || "—"}{e.receiptUrl && <FileText size={12} color={C.inkSoft} aria-label="មានរូប" className="shrink-0" />}</span> },
+              // Takes only the width the other columns leave over.
+              { key: "note", label: "ចំណាំ", className: "w-full max-w-0 min-w-28 truncate", cell: (e) => <span title={e.note ?? undefined} style={{ color: C.inkSoft }}>{e.note}</span> },
+              { key: "status", label: "ស្ថានភាព", className: "whitespace-nowrap", cell: (e) => <PayBadge paid={e.paid} /> },
               { key: "amount", label: "ចំនួន", right: true, className: "whitespace-nowrap", cell: (e) => <b className="text-sm" style={{ color: e.paid ? C.paid : C.owed }}>{fmtCurrency(e.amount, e.currency)}</b> },
             ]} />
           ) : (
