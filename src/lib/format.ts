@@ -10,6 +10,15 @@ export function fmtDate(iso?: string | null): string {
   return `${d.getDate()} ${KH_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
 
+/** "1–7 ធ្នូ 2026", or both months when the range crosses one. */
+export function fmtPeriod(from?: string | null, to?: string | null): string {
+  if (!from || !to) return fmtDate(from ?? to);
+  if (from === to) return fmtDate(from);
+  const a = new Date(from), b = new Date(to);
+  if (from.slice(0, 7) === to.slice(0, 7)) return `${a.getDate()}–${fmtDate(to)}`;
+  return `${a.getDate()} ${KH_MONTHS[a.getMonth()]}${a.getFullYear() === b.getFullYear() ? "" : ` ${a.getFullYear()}`} – ${fmtDate(to)}`;
+}
+
 export function fmtMoney(n?: number | null): string {
   return `${Number(n) < 0 ? "-" : ""}$${Math.abs(Number(n || 0)).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 }

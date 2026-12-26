@@ -9,6 +9,7 @@ interface ExpenseRow {
   vendor_id: string | null; invoice_no: string | null;
   receipt_url: string | null; receipt_name: string | null;
   tree_id: string | null; note: string | null; due_date: string | null;
+  period_start: string | null; period_end: string | null; dup_ok: string[] | null;
 }
 const fromRow = (r: ExpenseRow): Expense => ({
   id: r.id, category: r.category, amount: Number(r.amount), currency: r.currency ?? "KHR",
@@ -17,6 +18,7 @@ const fromRow = (r: ExpenseRow): Expense => ({
   vendorId: r.vendor_id, invoiceNo: r.invoice_no,
   receiptUrl: r.receipt_url, receiptName: r.receipt_name,
   treeId: r.tree_id, note: r.note, dueDate: r.due_date,
+  periodStart: r.period_start, periodEnd: r.period_end, dupOk: r.dup_ok ?? [],
 });
 const toRow = (e: Partial<Expense>, farmId: string) => ({
   farm_id: farmId, category: e.category, amount: e.amount, currency: e.currency ?? "KHR",
@@ -26,6 +28,7 @@ const toRow = (e: Partial<Expense>, farmId: string) => ({
   receipt_url: e.receiptUrl || null, receipt_name: e.receiptName || null,
   tree_id: e.treeId || null, note: e.note || null,
   due_date: e.paid === false ? e.dueDate || null : null,
+  period_start: e.periodStart || null, period_end: e.periodEnd || null, dup_ok: e.dupOk ?? [],
 });
 
 export async function listExpenses(farmId: string = DEFAULT_FARM_ID): Promise<Expense[]> {

@@ -157,6 +157,9 @@ export interface Expense {
   treeId?: string | null;
   note?: string | null;
   dueDate?: string | null;   // when we promised to pay (unpaid only)
+  periodStart?: string | null; // set when this one entry sums up several days
+  periodEnd?: string | null;
+  dupOk?: string[];          // expenses confirmed to be different from this one
 }
 
 export interface SaleLocation {

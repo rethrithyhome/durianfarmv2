@@ -8,14 +8,16 @@ import { budgetImpact, budgetStatus } from "@/lib/budget";
 import { ymOf } from "@/lib/profit";
 import { BudgetEditor } from "@/components/expenses/BudgetEditor";
 import { BudgetOverview } from "@/components/expenses/BudgetOverview";
-import { Plus, Pencil, Trash2, Receipt, Wallet, Check, FileText, Store, Search, Settings2, Target, Phone, X, ChevronRight, Printer, CheckCircle2, Stamp, MoreHorizontal, SlidersHorizontal } from "lucide-react";
+import { Plus, Pencil, Trash2, Receipt, Wallet, Check, FileText, Store, Search, Settings2, Target, Phone, X, ChevronRight, Printer, CheckCircle2, Stamp, MoreHorizontal, SlidersHorizontal, Copy } from "lucide-react";
+import { DuplicateReview } from "@/components/expenses/DuplicateReview";
+import { duplicatePairs } from "@/lib/duplicates";
 import { MultiSelectFilter } from "@/components/ui/MultiSelectFilter";
 import { useAuth } from "@/contexts/AuthContext";
 import { useExpenses, useCreateExpense, useUpdateExpense, useDeleteExpense, useSettleExpenses } from "@/hooks/useExpenses";
 import { useCategoryOptions, useDeleteVendor, useVendors } from "@/hooks/useVendors";
 import { useTrees } from "@/hooks/useTrees";
 import { can } from "@/lib/permissions";
-import { fmtDate, localISO, todayISO } from "@/lib/format";
+import { fmtDate, fmtPeriod, localISO, todayISO } from "@/lib/format";
 import { fmtCurrency, fmtTotals, sumTotals, addTotals, emptyTotals, totalsIsZero, type Totals, type Currency } from "@/lib/currency";
 import { errorMessage } from "@/lib/errors";
 import { C, tint } from "@/lib/tokens";
@@ -110,6 +112,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const [busy, setBusy] = useState(false);
   const [filtering, setFiltering] = useState(false);
   const [budgetOpen, setBudgetOpen] = useSessionState("exp:budget", false);
+  const [reviewing, setReviewing] = useState(false);
   const [managingCats, setManagingCats] = useState(false);
   const [editingBudget, setEditingBudget] = useState(false);
   const [vendorModal, setVendorModal] = useState<{ vendor?: Vendor } | null>(null);
@@ -137,6 +140,9 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
     () => [...vendors.map((v) => ({ key: v.id, label: v.name })), { key: NO_VENDOR, label: "គ្មានអ្នកលក់/ដេប៉ូ" }],
     [vendors]
   );
+
+  const canReview = can(role, "editExpense");
+  const pairs = useMemo(() => (canReview ? duplicatePairs(expenses) : []), [canReview, expenses]);
 
   const unpaid = useMemo(() => expenses.filter((e) => !e.paid), [expenses]);
 
@@ -301,6 +307,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
         <RowMenu title="ឧបករណ៍ចំណាយ" trigger={{ className: "shrink-0 min-h-12 flex items-center justify-center gap-1.5 rounded-2xl px-4 text-xs font-semibold", style: { background: C.card, border: `1px solid ${C.line}`, color: C.green }, children: <><MoreHorizontal size={17} /> ឧបករណ៍</> }} actions={[
           can(role, "viewReports") && { label: "តារាងសម្រាប់ព្រីន / CSV", icon: FileText, onClick: () => navigate("/expense-report") },
           can(role, "addExpense") && { label: "បោះត្រា «ទូទាត់រួច»", icon: Stamp, onClick: () => navigate("/paid-stamp") },
+          canReview && { label: `ពិនិត្យចំណាយស្ទួន${pairs.length ? ` (${pairs.length})` : ""}`, icon: Copy, onClick: () => setReviewing(true) },
           can(role, "editExpense") && { label: "ថវិកាប្រចាំខែ", icon: Target, onClick: () => setEditingBudget(true) },
           can(role, "editExpense") && { label: "កែប្រភេទចំណាយ", icon: Settings2, onClick: () => setManagingCats(true) },
         ]} />
@@ -335,6 +342,13 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
               <button onClick={clearFilters} className="shrink-0 min-h-10 px-2 font-semibold" style={{ color: C.red }}>សម្អាត</button>
             </div>
           )}
+          {pairs.length > 0 && (
+            <button onClick={() => setReviewing(true)} className="w-full flex items-center gap-2 min-h-11 px-3.5 mb-2 rounded-xl text-left text-[0.6875rem] font-semibold" style={{ background: tint(C.goldDeep, 12), border: `1px solid ${tint(C.goldDeep, 35)}`, color: C.ink }}>
+              <Copy size={15} color={C.goldDeep} className="shrink-0" />
+              <span className="flex-1">សង្ស័យកត់ស្ទួន {pairs.length} គូ — ចុចដើម្បីពិនិត្យ</span>
+              <ChevronRight size={15} color={C.inkSoft} className="shrink-0" />
+            </button>
+          )}
           {budget.rows.length > 0 && (
             <details className="mb-2 group" open={budgetOpen} onToggle={(e) => setBudgetOpen(e.currentTarget.open)}>
               <summary className="flex items-center gap-2 min-h-11 px-3.5 rounded-xl cursor-pointer text-[0.6875rem] list-none [&::-webkit-details-marker]:hidden" style={{ background: C.card, border: `1px solid ${budgetOver ? tint(C.red, 35) : C.line}`, color: C.ink }}>
@@ -352,7 +366,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
             <EmptyState icon={Wallet} title={anyListFilter ? "រកមិនឃើញចំណាយតាមតម្រងនេះ" : "មិនទាន់មានកំណត់ត្រាចំណាយ"} hint={anyListFilter ? "សាកល្បងសម្អាតតម្រង" : "បន្ថែមចំណាយពីការដាំរហូតដល់លក់"} />
           ) : desktop ? (
             <DataTable rows={sorted} onOpen={setDetailExpense} columns={[
-              { key: "date", label: "ថ្ងៃទី", className: "whitespace-nowrap", cell: (e) => fmtDate(e.date) },
+              { key: "date", label: "ថ្ងៃទី", className: "whitespace-nowrap", cell: (e) => (e.periodStart ? `សរុប ${fmtPeriod(e.periodStart, e.periodEnd)}` : fmtDate(e.date)) },
               { key: "cat", label: "ប្រភេទ", cell: (e) => <b className="font-semibold">{catLabel(e.category)}</b> },
               { key: "vendor", label: "អ្នកលក់/ដេប៉ូ", cell: (e) => vendorName(e) || "—" },
               { key: "inv", label: "វិក្កយបត្រ", cell: (e) => <span className="inline-flex items-center gap-1">{e.invoiceNo || "—"}{e.receiptUrl && <FileText size={12} color={C.inkSoft} aria-label="មានរូប" />}</span> },
@@ -374,7 +388,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                       </div>
                       <div className="text-[0.65625rem] flex items-start gap-1 min-w-0" style={{ color: C.inkSoft }}>
                         <span className="line-clamp-2 break-words">
-                          {fmtDate(e.date)}{vn ? ` · ${vn}` : ""}{e.invoiceNo ? ` · #${e.invoiceNo}` : ""}{e.note ? ` · ${e.note}` : ""}
+                          {e.periodStart ? `សរុប ${fmtPeriod(e.periodStart, e.periodEnd)}` : fmtDate(e.date)}{vn ? ` · ${vn}` : ""}{e.invoiceNo ? ` · #${e.invoiceNo}` : ""}{e.note ? ` · ${e.note}` : ""}
                         </span>
                         {e.receiptUrl && <FileText size={11} className="shrink-0" />}
                       </div>
@@ -568,6 +582,18 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
         </SheetModal>
       )}
 
+      {reviewing && (
+        <DuplicateReview
+          pairs={pairs}
+          vendorName={vendorName}
+          categoryLabel={catLabel}
+          onView={setDetailExpense}
+          onDelete={can(role, "deleteExpense") ? removeExpense : undefined}
+          onDifferent={(a, b) => updateM.mutate({ ...a, dupOk: [...(a.dupOk ?? []), b.id] }, { onError: (err) => toast.error("រក្សាទុកមិនបាន៖ " + errorMessage(err)) })}
+          onClose={() => setReviewing(false)}
+        />
+      )}
+
       {detailExpense && (
         <ExpenseDetailSheet
           expense={detailExpense}
@@ -586,6 +612,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
       {modal && (
         <ExpenseForm
           initial={modal.expense}
+          expenses={expenses}
           budgetCheck={(category, date, amountKhr) => budgetImpact(cats.defs, expenses, category, date, amountKhr, modal.expense?.id)}
           trees={trees}
           vendors={vendors}

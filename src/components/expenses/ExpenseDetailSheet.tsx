@@ -2,7 +2,7 @@ import { Calendar, Store, FileText, ExternalLink, Pencil, Trash2, TreePine, Hash
 import { SheetModal } from "@/components/ui/SheetModal";
 import { PayBadge } from "@/components/ui/primitives";
 import { fmtCurrency } from "@/lib/currency";
-import { fmtDate } from "@/lib/format";
+import { fmtDate, fmtPeriod } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { C, tint } from "@/lib/tokens";
 import type { Expense, Role, Tree, Vendor } from "@/types/domain";
@@ -41,7 +41,7 @@ export function ExpenseDetailSheet({
       </div>
 
       <div className="space-y-2.5 mb-4">
-        <div className="flex items-center gap-2.5 text-xs" style={{ color: C.ink }}><Calendar size={14} color={C.inkSoft} /> {fmtDate(expense.date)}</div>
+        <div className="flex items-center gap-2.5 text-xs" style={{ color: C.ink }}><Calendar size={14} color={C.inkSoft} /> {expense.periodStart ? `កត់សរុប ${fmtPeriod(expense.periodStart, expense.periodEnd)}` : fmtDate(expense.date)}</div>
         {expense.paid && expense.paidDate && (
           <div className="flex items-center gap-2.5 text-xs" style={{ color: C.ink }}><Calendar size={14} color={C.inkSoft} /> ទូទាត់ថ្ងៃ {fmtDate(expense.paidDate)}</div>
         )}
