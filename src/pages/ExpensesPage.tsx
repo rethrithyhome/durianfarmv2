@@ -13,6 +13,8 @@ import { DuplicateReview } from "@/components/expenses/DuplicateReview";
 import { duplicatePairs } from "@/lib/duplicates";
 import { MultiSelectFilter } from "@/components/ui/MultiSelectFilter";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePaidStamps } from "@/hooks/usePaidStamps";
+import { canStamp, stampOf } from "@/lib/receipts";
 import { useExpenses, useCreateExpense, useUpdateExpense, useDeleteExpense, useSettleExpenses } from "@/hooks/useExpenses";
 import { useCategoryOptions, useDeleteVendor, useVendors } from "@/hooks/useVendors";
 import { useTrees } from "@/hooks/useTrees";
@@ -118,7 +120,11 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
   const [vendorModal, setVendorModal] = useState<{ vendor?: Vendor } | null>(null);
   const [vendorSearch, setVendorSearch] = useSessionState("exp:vsearch", "");
   // After settling: one receipt per vendor among the items just paid.
-  const [justSettled, setJustSettled] = useState<{ date: string; groups: { key: string; name: string; ids: string[]; total: Totals }[] } | null>(null);
+  // Kept while visiting the stamp or receipt page, so the other depots
+  // are still listed on the way back.
+  const [justSettled, setJustSettled] = useSessionState<{ date: string; groups: { key: string; name: string; ids: string[]; total: Totals }[] } | null>("exp:settled", null);
+  const stampsQ = usePaidStamps(can(role, "editExpense"));
+  const stamps = stampsQ.data ?? [];
   const [currencyFilter, setCurrencyFilter] = useSessionState<Currency | "">("exp:cur", "");
 
   // /expenses?new=1 (the ＋ menu) opens the new-expense form.
@@ -240,6 +246,12 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
     if (opts.date) q.set("date", opts.date);
     if (opts.ids?.length) q.set("ids", opts.ids.join(","));
     navigate(`/vendor-receipt?${q.toString()}`);
+  };
+
+  const stampExpenses = (ids: string[]) => navigate(`/paid-stamp?expenses=${ids.join(",")}`);
+  const showStamped = (id: string) => {
+    const s = stampOf(stamps, id);
+    if (s) navigate(`/paid-stamp?tab=history&stamp=${s.id}&photo=${s.photo}`);
   };
 
   const showVendorDebts = (vendorId: string) => {
@@ -602,6 +614,9 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
           vendors={vendors}
           categoryLabel={catLabel}
           onShowVendor={(id) => { setVendorFilter(new Set([id])); setDetailExpense(null); setSub("list"); }}
+          stamped={!!stampOf(stamps, detailExpense.id)}
+          onStamp={can(role, "editExpense") ? () => stampExpenses([detailExpense.id]) : undefined}
+          onShowStamped={() => showStamped(detailExpense.id)}
           onPrintReceipt={() => detailExpense.paidDate && openReceipt(vendorKey(detailExpense), { mode: "paid", date: detailExpense.paidDate })}
           onClose={() => setDetailExpense(null)}
           onEdit={() => { setModal({ mode: "edit", expense: detailExpense }); setDetailExpense(null); }}
@@ -638,19 +653,27 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
           <div className="flex flex-col items-center text-center mb-4">
             <CheckCircle2 size={40} color={C.greenMid} />
             <div className="text-sm font-semibold mt-2" style={{ color: C.ink }}>បានកត់ត្រាការទូទាត់ថ្ងៃ {fmtDate(justSettled.date)}</div>
-            <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>ព្រីនបង្កាន់ដៃ ឲ្យដេប៉ូចុះហត្ថលេខាទទួលប្រាក់</div>
+            <div className="text-[0.6875rem]" style={{ color: C.inkSoft }}>បោះត្រាលើវិក្កយបត្រ ហើយផ្ញើទៅដេប៉ូ</div>
           </div>
           <div className="space-y-2 mb-3">
-            {justSettled.groups.map((g) => (
-              <button key={g.key} onClick={() => openReceipt(g.key, { mode: "paid", date: justSettled.date, ids: g.ids })} className="w-full flex items-center gap-3 rounded-xl p-3 text-left" style={{ background: C.bgAlt }}>
-                <Printer size={16} color={C.greenMid} />
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-semibold truncate" style={{ color: C.ink }}>{g.name}</div>
-                  <div className="text-[0.65625rem]" style={{ color: C.inkSoft }}>{g.ids.length} ធាតុ · {fmtTotals(g.total)}</div>
+            {justSettled.groups.map((g) => {
+              const photos = expenses.filter((e) => g.ids.includes(e.id) && canStamp(e));
+              const toStamp = photos.filter((e) => !stampOf(stamps, e.id));
+              return (
+                <div key={g.key} className="rounded-xl p-3" style={{ background: C.bgAlt }}>
+                  <div className="text-xs font-semibold" style={{ color: C.ink }}>{g.name}</div>
+                  <div className="text-[0.6875rem] mb-2" style={{ color: C.inkSoft }}>{g.ids.length} ធាតុ · {fmtTotals(g.total)}{photos.length < g.ids.length ? ` · គ្មានរូបសម្រាប់បោះត្រា ${g.ids.length - photos.length}` : ""}</div>
+                  <div className="flex gap-2 text-xs font-semibold">
+                    {toStamp.length > 0 ? (
+                      <button onClick={() => stampExpenses(g.ids.filter((id) => !stampOf(stamps, id)))} className="flex-[1.6] min-h-11 rounded-xl flex items-center justify-center gap-1.5" style={{ background: "var(--grad-primary)", color: "#fff" }}><Stamp size={15} /> បោះត្រា និងផ្ញើ ({toStamp.length})</button>
+                    ) : photos.length > 0 && (
+                      <button onClick={() => showStamped(photos[0].id)} className="flex-[1.6] min-h-11 rounded-xl flex items-center justify-center gap-1.5" style={{ background: tint(C.paid, 14), color: C.paid }}><CheckCircle2 size={15} /> បានបោះត្រា — មើល</button>
+                    )}
+                    <button onClick={() => openReceipt(g.key, { mode: "paid", date: justSettled.date, ids: g.ids })} className="flex-1 min-h-11 rounded-xl flex items-center justify-center gap-1.5" style={{ background: C.card, color: C.ink }}><Printer size={15} color={C.greenMid} /> បង្កាន់ដៃ</button>
+                  </div>
                 </div>
-                <ChevronRight size={14} color={C.inkSoft} />
-              </button>
-            ))}
+              );
+            })}
           </div>
           <button onClick={() => setJustSettled(null)} className="w-full rounded-xl py-2.5 text-sm font-semibold" style={{ background: C.bgAlt, color: C.ink }}>បិទ</button>
         </SheetModal>

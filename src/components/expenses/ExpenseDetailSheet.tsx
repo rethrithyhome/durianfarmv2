@@ -1,14 +1,15 @@
-import { Calendar, Store, FileText, ExternalLink, Pencil, Trash2, TreePine, Hash, Phone, Printer } from "lucide-react";
+import { Calendar, Store, FileText, ExternalLink, Pencil, Trash2, TreePine, Hash, Phone, Printer, Stamp } from "lucide-react";
 import { SheetModal } from "@/components/ui/SheetModal";
 import { PayBadge } from "@/components/ui/primitives";
 import { fmtCurrency } from "@/lib/currency";
 import { fmtDate, fmtPeriod } from "@/lib/format";
+import { canStamp } from "@/lib/receipts";
 import { can } from "@/lib/permissions";
 import { C, tint } from "@/lib/tokens";
 import type { Expense, Role, Tree, Vendor } from "@/types/domain";
 
 export function ExpenseDetailSheet({
-  expense, role, trees, vendors, categoryLabel, onClose, onEdit, onDelete, onShowVendor, onPrintReceipt,
+  expense, role, trees, vendors, categoryLabel, onClose, onEdit, onDelete, onShowVendor, onPrintReceipt, stamped, onStamp, onShowStamped,
 }: {
   expense: Expense;
   role: Role;
@@ -17,6 +18,10 @@ export function ExpenseDetailSheet({
   categoryLabel: (key: string) => string;
   onShowVendor?: (vendorId: string) => void;
   onPrintReceipt?: () => void;
+  /** A stamped "paid" copy of this receipt is already kept in the app. */
+  stamped?: boolean;
+  onStamp?: () => void;
+  onShowStamped?: () => void;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -83,6 +88,17 @@ export function ExpenseDetailSheet({
       {expense.paid && expense.paidDate && (expense.vendorId || expense.vendor) && onPrintReceipt && (
         <button onClick={onPrintReceipt} className="w-full flex items-center justify-center gap-1.5 rounded-xl py-2.5 mb-2 text-xs font-semibold" style={{ background: tint(C.greenMid, 12), color: C.greenMid }}>
           <Printer size={13} /> ព្រីនបង្កាន់ដៃទូទាត់ (ថ្ងៃ {fmtDate(expense.paidDate)})
+        </button>
+      )}
+
+      {stamped && (
+        <button onClick={onShowStamped} className="w-full min-h-11 flex items-center justify-center gap-1.5 rounded-xl mb-2 text-xs font-semibold" style={{ background: tint(C.paid, 12), color: C.paid }}>
+          <Stamp size={14} /> មើលរូបបោះត្រា «ទូទាត់រួច»
+        </button>
+      )}
+      {expense.paid && !stamped && canStamp(expense) && onStamp && (
+        <button onClick={onStamp} className="w-full min-h-11 flex items-center justify-center gap-1.5 rounded-xl mb-2 text-xs font-semibold" style={{ background: tint(C.paid, 12), color: C.paid }}>
+          <Stamp size={14} /> បោះត្រា «ទូទាត់រួច» និងផ្ញើ
         </button>
       )}
 
