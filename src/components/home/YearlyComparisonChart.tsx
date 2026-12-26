@@ -74,7 +74,7 @@ export function YearlyComparisonChart({
       {visibleTabs.length > 1 && (
         <div className="flex rounded-xl p-1 mb-3" style={{ background: C.bgAlt }}>
           {visibleTabs.map((t) => (
-            <button key={t.key} onClick={() => setMetric(t.key)} className="flex-1 rounded-lg py-1.5 text-[0.6875rem] font-semibold" style={{ background: metric === t.key ? C.card : "transparent", color: metric === t.key ? C.green : C.inkSoft }}>
+            <button key={t.key} onClick={() => setMetric(t.key)} className="flex-1 rounded-lg min-h-11 text-[0.6875rem] font-semibold" style={{ background: metric === t.key ? C.card : "transparent", color: metric === t.key ? C.green : C.inkSoft }}>
               {t.label}
             </button>
           ))}

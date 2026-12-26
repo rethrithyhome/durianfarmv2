@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ClipboardCheck, MoreHorizontal, Plus, Receipt, Stamp, type LucideIcon } from "lucide-react";
-import type { FarmSettings, Role, TabKey } from "@/types/domain";
+import { MoreHorizontal, Plus, type LucideIcon } from "lucide-react";
+import type { FarmSettings, Role } from "@/types/domain";
 import { useSales } from "@/hooks/useSales";
-import { can, currentTabKey, getVisibleTabs } from "@/lib/permissions";
+import { addActions, litTabKey, orderedTabs } from "@/components/layout/menu";
 import { C, R, SHADOW, tint } from "@/lib/tokens";
 
-// Most-used pages first; whatever doesn't fit goes under ⋯.
-const ORDER: TabKey[] = ["home", "expenses", "payroll", "workers", "trees", "sales", "settings"];
+// Whatever doesn't fit goes under ⋯.
 const SLOTS = 4;
 
 type Menu = "add" | "more";
@@ -17,10 +16,9 @@ interface Row { key: string; label: string; icon: LucideIcon; to: string; active
  * is held sideways (`short:`). ＋ only ever adds something new; other
  * pages are under ⋯. */
 export function BottomNav({ role, visibility }: { role: Role; visibility: FarmSettings["visibility"] }) {
-  const tabs = getVisibleTabs(role, visibility).sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
+  const tabs = orderedTabs(role, visibility);
   const location = useLocation();
   const navigate = useNavigate();
-  const currentTab = currentTabKey(location.pathname);
   const barRef = useRef<HTMLDivElement>(null);
   // "closing" keeps the menu on screen while it shrinks back into its button.
   // x/y: the button's centre inside the bar, where the menu springs from.
@@ -46,19 +44,13 @@ export function BottomNav({ role, visibility }: { role: Role; visibility: FarmSe
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("resize", close); };
   }, [shown, closing]);
 
-  const sees = (key: TabKey) => tabs.some((t) => t.key === key);
-  const addRows: Row[] = [
-    // Last is nearest the button (and the thumb).
-    ...(sees("expenses") && can(role, "addExpense") ? [{ key: "stamp", label: "បោះត្រា «ទូទាត់រួច»", icon: Stamp, to: "/paid-stamp" }] : []),
-    ...(sees("payroll") && can(role, "logWork") ? [{ key: "attendance", label: "កត់វត្តមានកម្មករ", icon: ClipboardCheck, to: "/attendance" }] : []),
-    ...(sees("expenses") && can(role, "addExpense") ? [{ key: "expense", label: "ចំណាយថ្មី", icon: Receipt, to: "/expenses?new=1" }] : []),
-  ];
+  // Most used last: nearest the button (and the thumb).
+  const addRows: Row[] = addActions(role, visibility).reverse();
   const hasAdd = addRows.length > 0;
   const slots = hasAdd ? SLOTS : SLOTS + 1;
   const primary = tabs.length > slots ? tabs.slice(0, slots - 1) : tabs;
   const overflow = tabs.slice(primary.length);
-  // The page itself, or a page opened from the ＋ menu, keeps its tab lit.
-  const litTab = ({ attendance: "payroll", "paid-stamp": "expenses" } as Record<string, TabKey>)[currentTab] ?? currentTab;
+  const litTab = litTabKey(location.pathname);
 
   const unpaidSales = useSales(menu?.kind === "more" && overflow.some((t) => t.key === "sales")).data?.filter((s) => !s.paid).length;
   const moreRows: Row[] = overflow.map((t) => ({

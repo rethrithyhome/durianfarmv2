@@ -148,7 +148,7 @@ export function HomePage({ role }: { role: Role }) {
       <div className="lg:hidden"><InstallAppCard dismissible /></div>
       {todayLoading ? <SkeletonBlock height={120} /> : (showToday || today.length > 0) && <TodayCard items={today} />}
 
-      <div className="space-y-4 lg:space-y-0 lg:columns-2 lg:gap-4 *:break-inside-avoid lg:*:mb-4 empty:hidden">
+      <div className="space-y-4 tablet:space-y-0 tablet:columns-2 tablet:gap-4 *:break-inside-avoid tablet:*:mb-4 empty:hidden">
       {(showSales || showDebt) && !(showSales && (salesQ.isPending || customersQ.isPending)) && !(showDebt && expensesQ.isPending) && (
         <DebtRemindersCard
           sales={sales} customers={customers} expenses={expenses} vendors={vendors}
@@ -196,13 +196,13 @@ export function HomePage({ role }: { role: Role }) {
         <Suspense fallback={<div style={{ height: 260 }} />}><YearlyComparisonChart events={events} sales={sales} expenses={expenses} showYield={usesFarm} showMoney={showProfit} thisYear={thisYear} /></Suspense>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 tablet:grid-cols-2 gap-4">
         {showFarm && needsAttention.length > 0 && (
           <div className="rounded-2xl p-4" style={{ background: tint(C.red, 8), border: `1px solid ${tint(C.red, 20)}` }}>
             <div className="flex items-center gap-2 mb-2"><AlertTriangle size={16} color={C.red} /><span className="text-sm font-semibold" style={{ color: C.red }}>ដើមត្រូវការការថែទាំ ({needsAttention.length})</span></div>
             <div className="space-y-1.5">
               {needsAttention.slice(0, 4).map((t) => (
-                <button key={t.id} onClick={() => navigate(`/trees/${t.id}`)} className="w-full flex items-center justify-between text-xs py-1">
+                <button key={t.id} onClick={() => navigate(`/trees/${t.id}`)} className="w-full flex items-center justify-between text-xs py-1 tablet:min-h-11">
                   <span style={{ color: C.ink }}>{t.code} · {t.plot || "គ្មានចម្រៀក"}</span>
                   <Badge label={healthInfo(t.health).label} color={healthInfo(t.health).color} />
                 </button>

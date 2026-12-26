@@ -126,7 +126,7 @@ export function ExpenseForm({ initial, expenses, trees, vendors, categories, exc
   };
 
   return (
-    <SheetModal title={initial ? "កែសម្រួលចំណាយ" : "កត់ត្រាចំណាយថ្មី"} onClose={onClose} guard>
+    <SheetModal title={initial ? "កែសម្រួលចំណាយ" : "កត់ត្រាចំណាយថ្មី"} onClose={onClose} guard wide>
       <div className="grid grid-cols-2 gap-1 rounded-xl p-1 mb-4" style={{ background: C.bgAlt }}>
         {([[false, ReceiptText, "មួយវិក្កយបត្រ"], [true, CalendarRange, "កត់សរុបច្រើនថ្ងៃ"]] as const).map(([v, Icon, label]) => (
           <button key={label} type="button" aria-pressed={isPeriod === v} onClick={() => { setIsPeriod(v); setError(""); }} className="min-h-11 rounded-lg flex items-center justify-center gap-1.5 text-xs font-semibold" style={{ background: isPeriod === v ? C.card : "transparent", color: isPeriod === v ? C.accent : C.inkSoft }}>
@@ -134,6 +134,8 @@ export function ExpenseForm({ initial, expenses, trees, vendors, categories, exc
           </button>
         ))}
       </div>
+      <div className="tablet:grid tablet:grid-cols-2 tablet:gap-x-6">
+      <div className="min-w-0">
       <Field label="ប្រភេទចំណាយ">
         <div className="flex gap-2">
           <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} style={inputStyle}>
@@ -197,6 +199,8 @@ export function ExpenseForm({ initial, expenses, trees, vendors, categories, exc
           <div className="text-[0.65625rem] mt-1" style={{ color: C.inkSoft }}>ឈ្មោះចាស់៖ {initial.vendor}</div>
         )}
       </Field>
+      </div>
+      <div className="min-w-0">
       {recent.length > 0 && (
         <div className="rounded-xl p-3 mb-3 space-y-2" style={{ background: C.bgAlt }}>
           <div className="text-[0.6875rem] font-semibold" style={{ color: C.inkSoft }}>បានកត់ចុងក្រោយពីដេប៉ូនេះ</div>
@@ -254,8 +258,12 @@ export function ExpenseForm({ initial, expenses, trees, vendors, categories, exc
             : <>ប្រយ័ត្ន៖ <b>{categories.find((c) => c.key === category)?.label}</b> នឹងប្រើ {Math.round((impact.spentAfter / impact.budget) * 100)}% នៃថវិកាខែនេះ — នៅសល់ {fmtCurrency(impact.budget - impact.spentAfter, "KHR")}</>}
         </div>
       )}
+      </div>
+      </div>
+      <div className="tablet:sticky tablet:bottom-0 tablet:z-10 tablet:-mx-5 tablet:-mb-5 tablet:px-5 tablet:py-3 tablet:border-t" style={{ background: C.card, borderColor: C.line }}>
       {error && <div className="text-[0.6875rem] mb-3" style={{ color: C.red }}>{error}</div>}
       <PrimaryButton full onClick={() => submit()} disabled={busy}>{busy ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : paid === null ? "កត់ត្រាចំណាយ" : paid ? "កត់ត្រា — បង់រួច" : "កត់ត្រា — ជំពាក់"}</PrimaryButton>
+      </div>
 
       {matches && (
         <SheetModal title="ប្រហែលកត់រួចហើយ" onClose={() => setMatches(null)}>

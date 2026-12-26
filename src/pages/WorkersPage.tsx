@@ -6,14 +6,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useWorkers, useCreateWorker, useUpdateWorker, useDeleteWorker } from "@/hooks/useWorkers";
 import { can } from "@/lib/permissions";
 import { C, R, tint } from "@/lib/tokens";
-import { useIsDesktop } from "@/hooks/useIsDesktop";
-import { DataTable } from "@/components/ui/DataTable";
+import { useIsDesktop, useIsWide } from "@/hooks/useIsDesktop";
+import { DataTable, type Column } from "@/components/ui/DataTable";
 import { Badge, EmptyState, FilterChip } from "@/components/ui/primitives";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { SortMenu, type SortValue } from "@/components/ui/SortMenu";
 import { fmtDate } from "@/lib/format";
 import { GENDER_LABELS, genderColor } from "@/lib/constants";
-import { toKhr } from "@/lib/currency";
+import { fmtCurrency, toKhr } from "@/lib/currency";
 import { WorkerForm } from "@/components/workers/WorkerForm";
 import { WorkerDetailSheet } from "@/components/workers/WorkerDetailSheet";
 import type { FarmSettings, Role, WageType, Worker } from "@/types/domain";
@@ -54,13 +54,17 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
   const updateM = useUpdateWorker();
   const deleteM = useDeleteWorker();
 
-  const desktop = useIsDesktop();
+  const wide = useIsWide();
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const [q, setQ] = useState("");
   const [wageFilter, setWageFilter] = useState<WageType | "all">("all");
   const [sort, setSort] = useState<SortValue<SortKey>>({ key: "name", dir: "asc" });
   const [modal, setModal] = useState<{ mode: "add" | "edit"; worker?: Worker } | null>(null);
   const [detailWorker, setDetailWorker] = useState<Worker | null>(null);
+
+  // On a wide screen the record opens beside the table.
+  const desktop = useIsDesktop();
+  const docked = desktop && !!detailWorker;
 
   const workers = workersQ.data ?? NONE;
   const monthlyCount = workers.filter((w) => w.wageType === "monthly").length;
@@ -105,7 +109,7 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
   }, [filtered, sort.key]);
 
   return (
-    <div className="pt-1 pb-4">
+    <div className={`pt-1 pb-4 ${docked ? "beside-panel" : ""}`}>
       <div className="flex items-center gap-2 mb-3">
         <div className="flex-1 min-w-0 flex items-center gap-2 rounded-xl px-3 min-h-11" style={{ background: C.card, border: `1px solid ${C.line}` }}>
           <Search size={15} color={C.inkSoft} />
@@ -135,16 +139,21 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
       ) : filtered.length === 0 ? (
         <EmptyState icon={Users} title="មិនទាន់មានកម្មករ" hint="បន្ថែមកម្មករដំបូងរបស់អ្នក" />
       ) : (
-        desktop ? (
-          <DataTable rows={groups.flatMap((g) => g.list)} group={grouped ? groupOf : undefined} onOpen={setDetailWorker} columns={[
+        wide ? (
+          <DataTable rows={groups.flatMap((g) => g.list)} group={grouped ? groupOf : undefined} onOpen={setDetailWorker} activeId={docked ? detailWorker?.id : undefined} columns={([
             { key: "name", label: "ឈ្មោះ", cell: (w) => <span className="flex items-center gap-3 font-semibold"><Avatar w={w} /> {w.name}</span> },
             { key: "gender", label: "ភេទ", cell: (w) => (w.gender ? GENDER_LABELS[w.gender] : "—") },
             { key: "pos", label: "តួនាទី", cell: (w) => [w.position, w.specialty].filter(Boolean).join(" · ") || "—" },
             { key: "plot", label: "ចម្រៀក", cell: (w) => w.plot || "—" },
             { key: "phone", label: "ទូរស័ព្ទ", className: "whitespace-nowrap", cell: (w) => w.phone || "—" },
             { key: "start", label: "ចូលធ្វើការ", className: "whitespace-nowrap", cell: (w) => (w.startDate ? fmtDate(w.startDate) : "—") },
-            { key: "wage", label: "ឈ្នួល", cell: (w) => <span className="inline-flex items-center gap-1.5">{w.wageType === "monthly" ? "ប្រាក់ខែ" : "ប្រាក់ថ្ងៃ"}{w.status === "inactive" && <Badge label="ឈប់" color={C.red} />}</span> },
-          ]} />
+            ...(can(role, "logWork") || can(role, "setWage") ? [{ key: "day", label: "ឈ្នួលពេញថ្ងៃ", right: true, className: "whitespace-nowrap tabular-nums", cell: (w: Worker) => (w.wageType === "monthly" ? "—" : w.defaultDayAmount ? fmtCurrency(w.defaultDayAmount, "KHR") : <span style={{ color: C.goldDeep }}>មិនទាន់កំណត់</span>) }] : []),
+            { key: "wage", label: "ប្រភេទ", className: "whitespace-nowrap", cell: (w) => <span className="inline-flex items-center gap-1.5">{w.wageType === "monthly" ? "ប្រាក់ខែ" : "ប្រាក់ថ្ងៃ"}{w.status === "inactive" && <Badge label="ឈប់" color={C.red} />}</span> },
+          ] as Column<Worker>[]).filter((c) => {
+            // A column nobody has filled in is only noise; beside the open panel there's room for the essentials.
+            const has = { pos: (w: Worker) => w.position || w.specialty, plot: (w: Worker) => w.plot, phone: (w: Worker) => w.phone, start: (w: Worker) => w.startDate }[c.key];
+            return !has || (!docked && filtered.some(has));
+          })} />
         ) :
         <div className="space-y-3">
           {groups.map((g) => {
@@ -178,6 +187,7 @@ export function WorkersPage({ role, farm }: { role: Role; farm: FarmSettings }) 
 
       {detailWorker && (
         <WorkerDetailSheet
+          side={docked}
           worker={detailWorker}
           role={role}
           onClose={() => setDetailWorker(null)}

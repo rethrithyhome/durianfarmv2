@@ -1,6 +1,6 @@
+import { BackButton } from "@/components/ui/BackButton";
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useExpenses } from "@/hooks/useExpenses";
@@ -15,7 +15,6 @@ import { PdfButton } from "@/components/ui/PdfButton";
 import { PrintButton } from "@/components/ui/PrintButton";
 
 export function ExpenseReportPage() {
-  const navigate = useNavigate();
   const { profile } = useAuth();
   const enabled = !!profile?.farmId;
   const farmQ = useFarmSettings(enabled);
@@ -98,21 +97,22 @@ export function ExpenseReportPage() {
     <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: C.bg }}>
       <div className="no-print sticky short:static top-0 z-20 px-4 lg:px-8 py-3" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
         <div className="flex items-center justify-between mb-3">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
+          <BackButton />
           <div className="flex items-center gap-2">
-            <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
+            <button onClick={exportCSV} className="flex items-center gap-1.5 rounded-full px-3 min-h-11 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.green }}><Download size={13} /> CSV</button>
             <PdfButton filename={`expenses-${start}_${end}`} dated={false} />
-            <PrintButton filename="expenses-report" className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold" />
+            <PrintButton filename="expenses-report" className="flex items-center gap-1.5 rounded-full px-3 min-h-11 text-xs font-semibold" />
           </div>
         </div>
         <div className="flex gap-1.5 mb-2">
           {presets.map((p) => {
             const on = p.start === start && p.end === end;
             return (
-              <button key={p.label} onClick={() => { setStart(p.start); setEnd(p.end); }} className="rounded-full px-3 py-1.5 text-[0.6875rem] font-semibold" style={{ background: on ? C.green : C.bgAlt, color: on ? C.onAccent : C.ink }}>{p.label}</button>
+              <button key={p.label} onClick={() => { setStart(p.start); setEnd(p.end); }} className="rounded-full px-3 min-h-11 text-[0.6875rem] font-semibold" style={{ background: on ? C.green : C.bgAlt, color: on ? C.onAccent : C.ink }}>{p.label}</button>
             );
           })}
         </div>
+        <div className="tablet:grid tablet:grid-cols-2 tablet:gap-2 tablet:items-end">
         <div className="grid grid-cols-2 gap-2">
           <div className="min-w-0">
             <div className="text-[0.65625rem] mb-1" style={{ color: C.inkSoft }}>ពីថ្ងៃ</div>
@@ -123,7 +123,7 @@ export function ExpenseReportPage() {
             <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className={inputCls} style={inputStyle} />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2 mt-2">
+        <div className="grid grid-cols-2 gap-2 mt-2 tablet:mt-0">
           <select value={vendorId} onChange={(e) => setVendorId(e.target.value)} className={inputCls} style={inputStyle}>
             <option value="">អ្នកលក់/ដេប៉ូ ទាំងអស់</option>
             {vendors.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
@@ -131,6 +131,7 @@ export function ExpenseReportPage() {
           <button onClick={() => setOnlyUnpaid((x) => !x)} className="rounded-xl px-3 text-xs font-semibold" style={{ background: onlyUnpaid ? C.owed : C.bgAlt, color: onlyUnpaid ? C.onAccent : C.ink, border: `1px solid ${C.line}` }}>
             {onlyUnpaid ? "✓ តែជំពាក់" : "តែជំពាក់"}
           </button>
+        </div>
         </div>
       </div>
 

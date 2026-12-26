@@ -1,7 +1,8 @@
+import { BackButton } from "@/components/ui/BackButton";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { downloadCSV } from "@/lib/csv";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ChevronLeft, ChevronRight, Search, Copy, Save, Users, Lock, CloudOff, Download } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { ChevronLeft, ChevronRight, Search, Copy, Save, Users, Lock, CloudOff, Download } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkers } from "@/hooks/useWorkers";
 import { useWorkLogs, useSaveAttendanceDay, useSetWorkersAttendanceInfo } from "@/hooks/usePayroll";
@@ -223,13 +224,13 @@ function DaySheet({ role, workers, logs, date, setDate }: { role: Role; workers:
   return (
     <>
       {/* Date + team */}
-      <div className="rounded-2xl p-3 mb-2 space-y-2" style={{ background: C.card, border: `1px solid ${C.line}` }}>
-        <div className="flex items-center gap-2">
+      <div className="rounded-2xl p-3 mb-2 space-y-2 tablet:p-2 tablet:space-y-0 tablet:flex tablet:gap-2" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+        <div className="flex items-center gap-2 tablet:flex-1">
           <button aria-label="ថ្ងៃមុន" onClick={() => setDate(addDaysISO(date, -1))} className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center" style={{ background: C.bgAlt }}><ChevronLeft size={18} color={C.green} /></button>
           <input type="date" value={date} max={today} onChange={(e) => e.target.value && setDate(e.target.value)} className={inputCls + " text-center font-semibold"} style={inputStyle} />
           <button aria-label="ថ្ងៃក្រោយ" onClick={() => date < today && setDate(addDaysISO(date, 1))} disabled={date >= today} className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center disabled:opacity-40" style={{ background: C.bgAlt }}><ChevronRight size={18} color={C.green} /></button>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 tablet:flex-1">
           <div className="flex-1"><TeamPicker teams={teams} value={team} onChange={setTeam} /></div>
           {canEditWorkers && (
             <button onClick={() => setEditingTeams(true)} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}><Users size={14} /> ក្រុម/ឈ្នួល</button>
@@ -238,16 +239,16 @@ function DaySheet({ role, workers, logs, date, setDate }: { role: Role; workers:
       </div>
 
       {/* Sticky totals + search */}
-      <div className="sticky z-20 -mx-4 px-4 pt-1 pb-2 mb-1" style={{ top: "var(--att-sticky-top, 0px)", background: `color-mix(in srgb, ${C.bg} 92%, transparent)`, backdropFilter: "blur(8px)" }}>
-        <div className="flex items-stretch rounded-2xl overflow-hidden mb-2" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+      <div className="sticky z-20 -mx-4 px-4 pt-1 pb-2 mb-1 tablet:flex tablet:gap-2" style={{ top: "var(--att-sticky-top, 0px)", background: `color-mix(in srgb, ${C.bg} 92%, transparent)`, backdropFilter: "blur(8px)" }}>
+        <div className="flex items-stretch rounded-2xl overflow-hidden mb-2 tablet:mb-0 tablet:flex-1" style={{ background: C.card, border: `1px solid ${C.line}` }}>
           <div className="flex-1 py-2 text-center"><div className="text-lg font-bold leading-none" style={{ color: C.greenMid }}>{totals.present}</div><div className="text-[0.6875rem] mt-1" style={{ color: C.inkSoft }}>មក</div></div>
           <div className="flex-1 py-2 text-center" style={{ borderLeft: `1px solid ${C.line}` }}><div className="text-lg font-bold leading-none" style={{ color: RED }}>{totals.absent}</div><div className="text-[0.6875rem] mt-1" style={{ color: C.inkSoft }}>ឈប់</div></div>
           <div className="flex-[1.8] py-2 text-center" style={{ borderLeft: `1px solid ${C.line}` }}><div className="text-lg font-bold leading-none" style={{ color: C.green }}>{shortRiel(totals.amount)}</div><div className="text-[0.6875rem] mt-1" style={{ color: C.inkSoft }}>លុយថ្ងៃនេះ{totals.empty ? ` · ${totals.empty} មិនទាន់កត់` : ""}</div></div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 tablet:flex-1">
           <div className="relative flex-1">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" color={C.inkSoft} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ស្វែងរកឈ្មោះ..." className={inputCls + " pl-8"} style={inputStyle} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ស្វែងរកឈ្មោះ..." className={inputCls + " pl-8 tablet:h-full"} style={inputStyle} />
           </div>
           {canSave && (
             <button onClick={copyYesterday} className="shrink-0 flex items-center gap-1 rounded-xl px-3 text-[0.6875rem] font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.greenMid }}><Copy size={13} /> ចម្លងពីម្សិលមិញ</button>
@@ -265,7 +266,7 @@ function DaySheet({ role, workers, logs, date, setDate }: { role: Role; workers:
       )}
 
       {/* Rows */}
-      <div className="space-y-1">
+      <div className="space-y-1 tablet:space-y-0 tablet:grid tablet:max-xl:grid-cols-2 xl:grid-cols-3 tablet:gap-1.5">
         {visible.map((w) => {
           const a = amountOf(w);
           const k = cellKind(a, w.defaultDayAmount);
@@ -296,7 +297,7 @@ function DaySheet({ role, workers, logs, date, setDate }: { role: Role; workers:
             </div>
           );
         })}
-        {visible.length === 0 && <div className="text-center text-xs py-8" style={{ color: C.inkSoft }}>រកមិនឃើញកម្មករ</div>}
+        {visible.length === 0 && <div className="text-center text-xs py-8 col-span-full" style={{ color: C.inkSoft }}>រកមិនឃើញកម្មករ</div>}
       </div>
       <div className="h-24" />
 
@@ -433,7 +434,6 @@ function BookGroupRows({ g, cell }: { g: ReturnType<typeof buildBook>["groups"][
 
 /* ------------------------------------------------------------------ */
 export function AttendancePage({ role }: { role: Role }) {
-  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") === "book" ? "book" : "day";
   const date = params.get("date") ?? todayISO();
@@ -459,11 +459,13 @@ export function AttendancePage({ role }: { role: Role }) {
 
   return (
     <div ref={rootRef} className="pt-1 pb-4">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium mb-2" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
-      <div className="flex rounded-xl p-1 mb-3" style={{ background: C.bgAlt }}>
+      <div className="tablet:flex tablet:items-center tablet:gap-3 mb-2">
+      <BackButton />
+      <div className="flex-1 flex rounded-xl p-1" style={{ background: C.bgAlt }}>
         {([["day", "កត់វត្តមានប្រចាំថ្ងៃ"], ["book", "សៀវភៅវត្តមាន"]] as const).map(([k, label]) => (
-          <button key={k} onClick={() => setTab(k)} className="flex-1 rounded-lg py-2 text-xs font-semibold" style={{ background: tab === k ? C.card : "transparent", color: tab === k ? C.green : C.inkSoft }}>{label}</button>
+          <button key={k} onClick={() => setTab(k)} className="flex-1 rounded-lg min-h-11 text-xs font-semibold" style={{ background: tab === k ? C.card : "transparent", color: tab === k ? C.green : C.inkSoft }}>{label}</button>
         ))}
+      </div>
       </div>
       {workersQ.isPending || logsQ.isPending ? (
         <div className="text-center text-xs py-10" style={{ color: C.inkSoft }}>កំពុងផ្ទុក...</div>

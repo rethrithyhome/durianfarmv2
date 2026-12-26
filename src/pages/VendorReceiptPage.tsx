@@ -1,6 +1,6 @@
+import { BackButton } from "@/components/ui/BackButton";
 import { useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFarmSettings } from "@/hooks/useFarmSettings";
 import { useExpenses } from "@/hooks/useExpenses";
@@ -36,7 +36,6 @@ function receiptCode(date: string, ids: string[]): string {
  * URL: /vendor-receipt?vendor=<id|__none__>&mode=paid&date=YYYY-MM-DD[&ids=a,b]
  */
 export function VendorReceiptPage() {
-  const navigate = useNavigate();
   const [params] = useSearchParams();
   const vendorParam = params.get("vendor") ?? NO_VENDOR;
   const mode = params.get("mode") === "statement" ? "statement" : "paid";
@@ -89,10 +88,10 @@ export function VendorReceiptPage() {
     <div className="fixed inset-0 z-50 overflow-y-auto" style={{ background: C.bg }}>
       <div className="no-print sticky short:static top-0 z-20 px-4 lg:px-8 py-3" style={{ background: C.card, borderBottom: `1px solid ${C.line}` }}>
         <div className="flex items-center justify-between mb-3">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-xs font-medium" style={{ color: C.greenMid }}><ArrowLeft size={15} /> ត្រឡប់ក្រោយ</button>
+          <BackButton />
           <div className="flex items-center gap-2">
             <PdfButton filename={docNo} dated={false} disabled={rows.length === 0} />
-            <PrintButton filename="vendor-receipt" disabled={rows.length === 0} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-50" />
+            <PrintButton filename="vendor-receipt" disabled={rows.length === 0} className="flex items-center gap-1.5 rounded-full px-3 min-h-11 text-xs font-semibold disabled:opacity-50" />
           </div>
         </div>
         {isPaid && (

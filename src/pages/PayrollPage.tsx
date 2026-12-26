@@ -185,41 +185,44 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
 
   return (
     <div className="pt-1 pb-4">
+      <div className="lg:flex lg:flex-row-reverse lg:gap-3 lg:mb-3">
       {(can(role, "logWork") || can(role, "payroll") || can(role, "viewReports")) && (
-        <div className="flex gap-2 mb-3">
+        <div className="flex gap-2 mb-3 lg:mb-0 lg:shrink-0">
           {can(role, "logWork") ? (
-            <button onClick={() => navigate("/attendance")} className="flex-1 min-h-12 flex items-center justify-center gap-2 rounded-2xl px-3 text-sm font-bold lg:flex-none lg:px-10" style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: "var(--shadow-float)" }}>
+            <button onClick={() => navigate("/attendance")} className="flex-1 min-h-12 flex items-center justify-center gap-2 rounded-2xl px-3 text-sm font-bold lg:flex-none lg:px-6" style={{ background: "var(--grad-primary)", color: "#fff", boxShadow: "var(--shadow-float)" }}>
               <ClipboardCheck size={17} className="shrink-0" /> កត់វត្តមាន
             </button>
           ) : (
-            <button onClick={() => navigate("/attendance?tab=book")} className="flex-1 min-h-12 flex items-center justify-center gap-2 rounded-2xl px-3 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
+            <button onClick={() => navigate("/attendance?tab=book")} className="flex-1 min-h-12 flex items-center justify-center gap-2 rounded-2xl px-3 text-xs font-semibold lg:flex-none lg:px-5" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
               <ClipboardCheck size={15} className="shrink-0" /> សៀវភៅវត្តមាន
             </button>
           )}
           {can(role, "viewReports") && (
-            <button onClick={() => navigate("/payroll-report")} className="flex-1 min-h-12 flex items-center justify-center gap-2 rounded-2xl px-3 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
+            <button onClick={() => navigate("/payroll-report")} className="flex-1 min-h-12 flex items-center justify-center gap-2 rounded-2xl px-3 text-xs font-semibold lg:flex-none lg:px-5" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
               <FileText size={15} className="shrink-0" /> តារាងសម្រាប់ព្រីន
             </button>
           )}
         </div>
       )}
 
-      <SummaryStrip items={can(role, "payWages") ? [
+      <SummaryStrip className="mb-3 lg:mb-0 lg:flex-1" items={can(role, "payWages") ? [
         { label: "ប្រាក់ថ្ងៃត្រូវបង់", value: fmtCurrency(hourlyDueKhr, "KHR"), color: C.blue, sub: `${hourlyWorkers.length} នាក់ · ថ្ងៃដែលជ្រើស`, onClick: () => setSub("daily") },
         { label: "ប្រាក់ខែត្រូវបង់", value: fmtCurrency(monthlyDueKhr, "KHR"), color: C.greenMid, sub: `${monthlyWorkers.length} នាក់ · ${cycle.label}`, onClick: () => setSub("salary") },
       ] : [
         { label: "កម្មករប្រាក់ថ្ងៃ", value: `${hourlyWorkers.length} នាក់`, color: C.blue },
         { label: "កម្មករប្រាក់ខែ", value: `${monthlyWorkers.length} នាក់`, color: C.greenMid },
       ]} />
+      </div>
 
-      <div className="flex rounded-xl p-1 mb-3 overflow-x-auto" style={{ background: C.bgAlt }}>
+      <div className="tablet:flex tablet:gap-3">
+      <div className="tablet:flex-[3] flex rounded-xl p-1 mb-3 overflow-x-auto" style={{ background: C.bgAlt }}>
         {([
           { key: "hours", label: "កត់ត្រាម៉ោង", show: true },
           { key: "daily", label: "បើកប្រាក់ថ្ងៃ", show: can(role, "payWages") },
           { key: "salary", label: "បើកប្រាក់ខែ", show: can(role, "payWages") },
           { key: "history", label: "ប្រវត្តិ", show: can(role, "payWages") },
         ] as const).filter((t) => t.show).map((t) => (
-          <button key={t.key} onClick={() => setSub(t.key)} className="flex-1 rounded-lg py-2.5 text-[0.6875rem] font-semibold whitespace-nowrap px-2"
+          <button key={t.key} onClick={() => setSub(t.key)} className="flex-1 rounded-lg min-h-11 text-[0.6875rem] font-semibold whitespace-nowrap px-2"
             style={{ background: sub === t.key ? C.card : "transparent", color: sub === t.key ? C.green : C.inkSoft }}>
             {t.label}
           </button>
@@ -227,11 +230,12 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
       </div>
 
       {(sub === "hours" || sub === "daily" || sub === "salary") && (
-        <div className="flex items-center gap-2 rounded-xl px-3 py-2 mb-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+        <div className="tablet:flex-[2] flex items-center gap-2 rounded-xl px-3 min-h-11 mb-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
           <Search size={15} color={C.inkSoft} />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ស្វែងរកឈ្មោះកម្មករ..." className="flex-1 min-w-0 bg-transparent text-xs outline-none" style={{ color: C.ink }} />
         </div>
       )}
+      </div>
 
       {/* ---------------- HOURS ---------------- */}
       {sub === "hours" && (
@@ -246,7 +250,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
           ) : hourlyWorkers.filter((w) => matchesSearch(w.name)).length === 0 ? (
             <EmptyState icon={search ? Search : Clock} title={search ? "រកមិនឃើញកម្មករ" : "គ្មានកម្មករប្រាក់ថ្ងៃ"} hint={search ? `គ្មានកម្មករឈ្មោះត្រូវនឹង "${search}"` : "កម្មករដែលកំណត់ជាប្រភេទ 'ប្រាក់ថ្ងៃ' នឹងបង្ហាញនៅទីនេះ"} />
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-2">
               {hourlyWorkers.filter((w) => matchesSearch(w.name))
                 .sort((a, b) => {
                   const ra = isResolvedToday(a) ? 1 : 0;
@@ -328,15 +332,15 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
       {/* ---------------- DAILY (flexible range, batch) ---------------- */}
       {sub === "daily" && can(role, "payWages") && (
         <>
-          <div className="rounded-2xl p-3 mb-3" style={{ background: C.card, border: `1px solid ${C.line}` }}>
-            <div className="text-[0.6875rem] mb-2" style={{ color: C.inkSoft }}>ជ្រើសចន្លោះថ្ងៃដែលចង់បើកប្រាក់ — បង្ហាញតែថ្ងៃដែលមិនទាន់បើក</div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <div className="text-[0.65625rem] mb-1" style={{ color: C.inkSoft }}>ពីថ្ងៃ</div>
+          <div className="rounded-2xl p-3 mb-3 tablet:mb-1 tablet:flex tablet:items-center tablet:gap-4" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+            <div className="text-[0.6875rem] mb-2 tablet:mb-0 tablet:flex-1" style={{ color: C.inkSoft }}>ជ្រើសចន្លោះថ្ងៃដែលចង់បើកប្រាក់ — បង្ហាញតែថ្ងៃដែលមិនទាន់បើក</div>
+            <div className="grid grid-cols-2 gap-2 tablet:gap-4">
+              <div className="tablet:flex tablet:items-center tablet:gap-2">
+                <div className="text-[0.65625rem] mb-1 tablet:mb-0 whitespace-nowrap" style={{ color: C.inkSoft }}>ពីថ្ងៃ</div>
                 <input type="date" value={rangeStart} onChange={(e) => { setRangeStart(e.target.value); setSelected({}); }} className={inputCls} style={inputStyle} />
               </div>
-              <div>
-                <div className="text-[0.65625rem] mb-1" style={{ color: C.inkSoft }}>ដល់ថ្ងៃ</div>
+              <div className="tablet:flex tablet:items-center tablet:gap-2">
+                <div className="text-[0.65625rem] mb-1 tablet:mb-0 whitespace-nowrap" style={{ color: C.inkSoft }}>ដល់ថ្ងៃ</div>
                 <input type="date" value={rangeEnd} onChange={(e) => { setRangeEnd(e.target.value); setSelected({}); }} className={inputCls} style={inputStyle} />
               </div>
             </div>
@@ -362,7 +366,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
                 <SortMenu value={sort} options={[{ key: "name", label: "ឈ្មោះ ក-អ" }, { key: "amount", label: "ចំនួនទឹកប្រាក់ច្រើនបំផុត" }, { key: "gender", label: "ភេទ" }]} onChange={setSort} />
               </div>
 
-              <div className="space-y-2 mb-3">
+              <div className="space-y-2 mb-3 tablet:space-y-0 tablet:grid tablet:max-2xl:grid-cols-2 2xl:grid-cols-3 tablet:gap-2">
                 {hourlyRows.filter((r) => matchesSearch(r.worker.name))
                   .sort((a, b) => sort.key === "gender" ? (genderRank(a.worker.gender) - genderRank(b.worker.gender)) * dirMul : sort.key === "amount" ? (a.amountKhr - b.amountKhr) * dirMul : a.worker.name.localeCompare(b.worker.name, "km") * dirMul)
                   .map((r) => {
@@ -428,7 +432,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
           ) : monthlyWorkers.filter((w) => matchesSearch(w.name)).length === 0 ? (
             <EmptyState icon={search ? Search : Wallet} title={search ? "រកមិនឃើញកម្មករ" : "គ្មានកម្មករប្រាក់ខែ"} hint={search ? `គ្មានកម្មករឈ្មោះត្រូវនឹង "${search}"` : "កម្មករដែលកំណត់ជាប្រភេទ 'ប្រាក់ខែ' នឹងបង្ហាញនៅទីនេះ"} />
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-2">
               {monthlyWorkers.filter((w) => matchesSearch(w.name))
                 .sort((a, b) => sort.key === "gender" ? (genderRank(a.gender) - genderRank(b.gender)) * dirMul : sort.key === "amount" ? (salaryAmountFor(a) - salaryAmountFor(b)) * dirMul : a.name.localeCompare(b.name, "km") * dirMul)
                 .map((w) => {
@@ -480,7 +484,7 @@ export function PayrollPage({ role, farm }: { role: Role; farm: FarmSettings }) 
           ) : visibleHistory.length === 0 ? (
             <EmptyState icon={History} title="មិនទាន់មានប្រវត្តិបើកប្រាក់" hint="ការបើកប្រាក់ទាំងអស់នឹងបង្ហាញនៅទីនេះ" />
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-2">
               {visibleHistory.map((p) => {
                 const w = (workersQ.data ?? []).find((x) => x.id === p.workerId);
                 return (

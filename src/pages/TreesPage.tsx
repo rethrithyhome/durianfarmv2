@@ -57,18 +57,18 @@ export function TreesPage({ role, scopedPlots }: { role: Role; scopedPlots: stri
   return (
     <div className="pt-1 pb-4">
       {can(role, "viewReports") && (
-        <div className="grid grid-cols-2 gap-2.5 mb-3">
-          <button onClick={() => navigate("/tree-report")} className="flex items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
+        <div className="grid grid-cols-2 tablet:flex gap-2.5 mb-3">
+          <button onClick={() => navigate("/tree-report")} className="flex items-center justify-center gap-2 rounded-2xl min-h-11 tablet:px-6 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
             <FileText size={15} /> តារាង (ព្រីន/CSV)
           </button>
-          <button onClick={() => navigate("/tree-map")} className="flex items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
+          <button onClick={() => navigate("/tree-map")} className="flex items-center justify-center gap-2 rounded-2xl min-h-11 tablet:px-6 text-xs font-semibold" style={{ background: C.card, border: `1px solid ${C.line}`, color: C.green }}>
             <MapPin size={15} /> ផែនទីចម្ការ
           </button>
         </div>
       )}
 
       <div className="flex items-center gap-2 mb-3">
-        <div className="flex-1 min-w-0 flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+        <div className="flex-1 min-w-0 flex items-center gap-2 rounded-xl px-3 min-h-11" style={{ background: C.card, border: `1px solid ${C.line}` }}>
           <Search size={15} color={C.inkSoft} />
           <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="ស្វែងរកដើម" placeholder="ស្វែងរកលេខដើម ចម្រៀក ឬពូជ..." className="flex-1 min-w-0 bg-transparent text-xs outline-none" style={{ color: C.ink }} />
         </div>
