@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { downloadCSV } from "@/lib/csv";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ChevronLeft, ChevronRight, Search, Copy, Save, Users, Lock, CloudOff, Download } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -345,10 +346,7 @@ function BookView({ workers, logs, anchor }: { workers: Worker[]; logs: WorkLog[
       lines.push([teamLabel(g.team), "សរុបក្រុម", ...g.perDay.map(String), String(g.days), String(g.amount)]);
     }
     lines.push(["", "សរុបធំ", ...book.perDay.map(String), String(book.days), String(book.amount)]);
-    const text = "﻿" + lines.map((l) => l.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
-    a.download = `attendance-${range.from}_${range.to}.csv`; a.click();
+    downloadCSV(`attendance-${range.from}_${range.to}.csv`, lines);
   };
 
   const cell = "px-1 py-1.5 text-center text-[0.6875rem] tabular-nums";

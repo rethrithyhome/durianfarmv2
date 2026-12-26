@@ -1,3 +1,4 @@
+import { saveFile } from "@/lib/saveFile";
 /**
  * Saves a printable page area as a PDF file.
  *
@@ -114,9 +115,5 @@ export function pdfName(filename: string): string {
 
 export async function downloadPdf(root: HTMLElement, filename: string): Promise<void> {
   const blob = await renderPdf(root);
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = pdfName(filename);
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  await saveFile(blob, pdfName(filename));
 }

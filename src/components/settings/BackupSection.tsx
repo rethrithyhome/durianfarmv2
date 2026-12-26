@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Download, Archive, Images } from "lucide-react";
 import { listFarmPhotos, buildPhotoZip } from "@/lib/photoBackup";
 import { supabase } from "@/lib/supabaseClient";
-import { buildXlsx, downloadBlob, type Cell } from "@/lib/xlsx";
+import { buildXlsx, type Cell } from "@/lib/xlsx";
+import { saveFile } from "@/lib/saveFile";
 import { todayISO } from "@/lib/format";
 import { errorMessage } from "@/lib/errors";
 import { C, tint } from "@/lib/tokens";
@@ -100,7 +101,7 @@ export function BackupSection({ farmId }: { farmId?: string }) {
         sheets.push({ name: t.label, rows: toRows(await fetchAll(t.table)) });
       }
       setStatus("កំពុងបង្កើតឯកសារ...");
-      downloadBlob(await buildXlsx(sheets), `jeslekafarm-backup-${todayISO()}.xlsx`);
+      await saveFile(await buildXlsx(sheets), `jeslekafarm-backup-${todayISO()}.xlsx`);
       setStatus("✓ បានទាញយករួចរាល់");
     } catch (err) {
       setError(errorMessage(err)); setStatus("");
@@ -121,7 +122,7 @@ export function BackupSection({ farmId }: { farmId?: string }) {
       const files = await listFarmPhotos(photoMonth);
       if (files.length === 0) { setPhotoStatus("គ្មានរូបក្នុងរយៈពេលនេះទេ"); return; }
       const zip = await buildPhotoZip(files, (d, t) => setPhotoStatus(`កំពុងទាញរូប ${d}/${t}...`));
-      downloadBlob(zip, `jeslekafarm-photos-${photoMonth || "all"}.zip`);
+      await saveFile(zip, `jeslekafarm-photos-${photoMonth || "all"}.zip`);
       setPhotoStatus(`✓ បានទាញយក ${files.length} រូប (${(zip.size / 1048576).toFixed(1)} MB)`);
     } catch (err) {
       setError(errorMessage(err)); setPhotoStatus("");
@@ -137,7 +138,7 @@ export function BackupSection({ farmId }: { farmId?: string }) {
     try {
       const file = await readAutoBackup(farmId, name);
       const sheets = TABLES.map((t) => ({ name: t.label, rows: toRows(file.tables?.[t.table] ?? []) }));
-      downloadBlob(await buildXlsx(sheets), `jeslekafarm-backup-${date}.xlsx`);
+      await saveFile(await buildXlsx(sheets), `jeslekafarm-backup-${date}.xlsx`);
     } catch (err) {
       setError(errorMessage(err));
     } finally { setOpening(""); }

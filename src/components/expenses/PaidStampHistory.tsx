@@ -11,7 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 import { inputCls, inputStyle } from "@/components/ui/primitives";
 import { fmtDate } from "@/lib/format";
 import { errorMessage } from "@/lib/errors";
-import { downloadBlob } from "@/lib/xlsx";
+import { saveFile } from "@/lib/saveFile";
 import { C, tint } from "@/lib/tokens";
 import { khmerDigits } from "@/lib/paidStamp";
 
@@ -133,7 +133,7 @@ function StampDetail({ stamp, vendorName, canDelete, onClose }: { stamp: PaidSta
       if (navigator.canShare?.({ files })) {
         await navigator.share({ files, title: `វិក្កយបត្រទូទាត់រួច — ${vendorName}` }).catch((e) => { if (e?.name !== "AbortError") throw e; });
       } else {
-        for (const [i, b] of blobs.entries()) { downloadBlob(b, name(i)); await new Promise((r) => setTimeout(r, 400)); }
+        for (const [i, b] of blobs.entries()) { await saveFile(b, name(i)); await new Promise((r) => setTimeout(r, 400)); }
       }
     } catch (e) { toast.error("ផ្ញើមិនបាន៖ " + errorMessage(e)); } finally { setBusy(false); }
   };

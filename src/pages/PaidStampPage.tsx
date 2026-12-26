@@ -8,7 +8,7 @@ import { useVendors } from "@/hooks/useVendors";
 import { useCreatePaidStamp } from "@/hooks/usePaidStamps";
 import { PaidStampHistory } from "@/components/expenses/PaidStampHistory";
 import { uuid } from "@/lib/format";
-import { downloadBlob } from "@/lib/xlsx";
+import { saveFile } from "@/lib/saveFile";
 import { todayISO } from "@/lib/format";
 import { errorMessage } from "@/lib/errors";
 import { C, T, tint } from "@/lib/tokens";
@@ -180,13 +180,13 @@ export function PaidStampPage() {
     setError("");
     if (needVendor()) return;
     keepInApp();
-    if (items.length === 1) { downloadBlob(items[0].blob!, fileName(0)); return; }
+    if (items.length === 1) { await saveFile(items[0].blob!, fileName(0)); return; }
     setBusy("កំពុងរៀបចំ ZIP...");
     try {
       const entries: Record<string, Uint8Array> = {};
       for (const [i, it] of items.entries()) entries[fileName(i)] = new Uint8Array(await it.blob!.arrayBuffer());
       const zip = zipSync(entries, { level: 0 }); // JPEGs don't compress further
-      downloadBlob(new Blob([zip as Uint8Array<ArrayBuffer>], { type: "application/zip" }), `paid-${date}.zip`);
+      await saveFile(new Blob([zip as Uint8Array<ArrayBuffer>], { type: "application/zip" }), `paid-${date}.zip`);
     } catch (e) { setError(errorMessage(e)); } finally { setBusy(""); }
   };
 
@@ -209,7 +209,7 @@ export function PaidStampPage() {
     setBusy("កំពុងរក្សាទុក...");
     try {
       for (const [i, it] of items.entries()) {
-        downloadBlob(it.blob!, fileName(i));
+        await saveFile(it.blob!, fileName(i));
         await new Promise((r) => setTimeout(r, 400)); // browsers drop downloads fired all at once
       }
       setSaveHint(true);

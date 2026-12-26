@@ -1,4 +1,5 @@
 import { AppErrorBoundary } from "@/components/AppErrorBoundary";
+import { FileReadySheet } from "@/components/ui/FileReadySheet";
 import { ScrollMemory } from "@/components/ScrollMemory";
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -138,6 +139,7 @@ function AuthedShell() {
     <ThemeProvider theme={farm.theme}>
       <div className="min-h-screen flex" style={{ backgroundColor: C.bg, backgroundImage: "var(--bg-pattern)", backgroundAttachment: "fixed" }}>
         <RestorePendingRedirect />
+        <FileReadySheet />
         <ScrollMemory />
         <Sidebar role={role} visibility={farm.visibility} farm={farm} profile={profile} online={online} pending={pending} />
 
