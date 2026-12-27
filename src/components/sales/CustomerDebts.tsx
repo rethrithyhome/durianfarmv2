@@ -50,11 +50,11 @@ export function CustomerDebts({
         {overdue > 0 && <Badge label={`ហួសកំណត់ ${overdue} នាក់`} color={C.red} size="md" />}
       </div>
 
-      <div className="space-y-2.5">
+      <div className="grid gap-2.5 tablet:grid-cols-2 tablet:gap-3 items-start">
         {groups.map((g) => {
           const isOpen = open === g.key;
           return (
-            <div key={g.key} className="rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${g.state === "overdue" ? tint(C.red, 35) : C.line}` }}>
+            <div key={g.key} className="min-w-0 rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${g.state === "overdue" ? tint(C.red, 35) : C.line}` }}>
               <div className="flex items-start gap-2.5">
                 <button onClick={() => setOpen(isOpen ? null : g.key)} className="flex-1 min-w-0 text-left">
                   <div className="text-sm font-semibold truncate" style={{ color: C.ink }}>{g.name}</div>
