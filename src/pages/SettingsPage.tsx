@@ -36,10 +36,11 @@ interface SectionDef {
   tone?: string;
 }
 
-const GROUPS: { title: string; keys: SectionKey[] }[] = [
-  { title: "គណនី និងទូរស័ព្ទនេះ", keys: ["textsize", "password", "notifications", "install", "plots"] },
-  { title: "ចម្ការ", keys: ["farm", "theme", "currency", "users", "visibility"] },
-  { title: "ទិន្នន័យ", keys: ["reports", "backup", "danger"] },
+// `wide`: on tablets and computers the farm group stands beside the other two.
+const GROUPS: { title: string; keys: SectionKey[]; wide: string }[] = [
+  { title: "គណនី និងទូរស័ព្ទនេះ", keys: ["textsize", "password", "notifications", "install", "plots"], wide: "tablet:col-start-1" },
+  { title: "ចម្ការ", keys: ["farm", "theme", "currency", "users", "visibility"], wide: "tablet:col-start-2 tablet:row-start-2 tablet:row-span-2" },
+  { title: "ទិន្នន័យ", keys: ["reports", "backup", "danger"], wide: "tablet:col-start-1" },
 ];
 
 export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings }) {
@@ -76,7 +77,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
   if (current) {
     return (
       <div className="pt-1 pb-4">
-        <button onClick={() => setOpen(null)} className="flex items-center gap-1 text-xs font-medium mb-3" style={{ color: C.greenMid }}>
+        <button onClick={() => setOpen(null)} className="flex items-center gap-1 min-h-11 text-xs font-medium mb-1" style={{ color: C.greenMid }}>
           <ArrowLeft size={15} /> ត្រឡប់ទៅកំណត់
         </button>
         <div className="flex items-center gap-2.5 mb-3">
@@ -123,9 +124,9 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
 
   // Menu view
   return (
-    <div className="pt-1 pb-4 space-y-5 max-w-2xl">
+    <div className="pt-1 pb-4 space-y-5 tablet:space-y-0 tablet:grid tablet:grid-cols-2 tablet:gap-5 tablet:items-start tablet:grid-rows-[auto_auto_1fr]">
       {profile && (
-        <div className="flex items-center gap-3 rounded-2xl p-3.5" style={{ background: C.card, border: `1px solid ${C.line}` }}>
+        <div className="tablet:col-span-2 flex items-center gap-3 rounded-2xl p-3.5" style={{ background: C.card, border: `1px solid ${C.line}` }}>
           <div className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center shrink-0" style={{ background: C.bgAlt }}>
             {profile.photo ? <img src={profile.photo} alt="" className="w-full h-full object-cover" /> : <RoleIcon size={20} color={C.greenMid} />}
           </div>
@@ -143,7 +144,7 @@ export function SettingsPage({ role, farm }: { role: Role; farm: FarmSettings })
         const items = g.keys.map((k) => sections.find((s) => s.key === k)).filter((s) => !!s);
         if (!items.length) return null;
         return (
-          <section key={g.title}>
+          <section key={g.title} className={g.wide}>
             <h2 className="text-xs font-bold mb-2 px-1" style={{ color: C.inkSoft }}>{g.title}</h2>
             <div className="overflow-hidden" style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: R.lg }}>
               {items.map((s, i) => {
