@@ -512,18 +512,18 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
               <Search size={14} color={C.inkSoft} className="absolute left-3 top-1/2 -translate-y-1/2" />
               <input value={vendorSearch} onChange={(e) => setVendorSearch(e.target.value)} placeholder="ស្វែងរកដេប៉ូ..." className={inputCls} style={{ ...inputStyle, paddingLeft: 34 }} />
             </div>
-            {can(role, "addExpense") && <button onClick={() => setVendorModal({})} className="shrink-0 flex items-center gap-1 rounded-full px-3 py-2 text-xs font-semibold" style={{ background: "var(--grad-primary)", color: "#fff" }}><Plus size={13} /> ដេប៉ូថ្មី</button>}
+            {can(role, "addExpense") && <button onClick={() => setVendorModal({})} className="shrink-0 flex items-center gap-1 rounded-xl px-4 min-h-11 text-xs font-semibold" style={{ background: "var(--grad-primary)", color: "#fff" }}><Plus size={13} /> ដេប៉ូថ្មី</button>}
           </div>
           {vendorsQ.isPending ? (
             <SkeletonList count={4} />
           ) : shownVendors.length === 0 ? (
             <EmptyState icon={Store} title="មិនទាន់មានអ្នកលក់/ដេប៉ូ" hint="បន្ថែមហាង ឬដេប៉ូដែលអ្នកទិញឥវ៉ាន់ ដើម្បីតាមដានការជំពាក់តាមកន្លែងនីមួយៗ" />
           ) : (
-            <div className="space-y-2">
+            <div className="grid gap-2 tablet:grid-cols-2 tablet:gap-3">
               {shownVendors.map((v) => {
                 const st = vendorStats.get(v.id);
                 return (
-                  <div key={v.id} className="rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${st && !totalsIsZero(st.debt) ? tint(C.owed, 35) : C.line}` }}>
+                  <div key={v.id} className="min-w-0 flex flex-col rounded-2xl p-3" style={{ background: C.card, border: `1px solid ${st && !totalsIsZero(st.debt) ? tint(C.owed, 35) : C.line}` }}>
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ background: tint(C.greenMid, 12) }}><Store size={15} color={C.greenMid} /></div>
                       <div className="flex-1 min-w-0">
@@ -552,16 +552,18 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                         {!!st && !totalsIsZero(st.debt) && <ChevronRight size={14} color={C.owed} />}
                       </button>
                     </div>
+                    <div className="flex gap-2 pt-2 mt-auto empty:hidden">
                     {can(role, "addExpense") && (
-                      <button onClick={() => navigate(`/paid-stamp?tab=history&vendor=${v.id}`)} className="w-full flex items-center justify-center gap-1.5 rounded-xl min-h-11 mt-2 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.red }}>
-                        <Stamp size={12} /> វិក្កយបត្របោះត្រា «ទូទាត់រួច»
+                      <button onClick={() => navigate(`/paid-stamp?tab=history&vendor=${v.id}`)} className="flex-1 flex items-center justify-center gap-1.5 rounded-xl px-2 min-h-11 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.red }}>
+                        <Stamp size={13} className="shrink-0" /> វិក្កយបត្របោះត្រា
                       </button>
                     )}
                     {!!st && !totalsIsZero(st.debt) && (
-                      <button onClick={() => openReceipt(v.id, { mode: "statement" })} className="w-full flex items-center justify-center gap-1.5 rounded-xl min-h-11 mt-2 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}>
-                        <Printer size={12} /> ព្រីនរបាយការណ៍បំណុល
+                      <button onClick={() => openReceipt(v.id, { mode: "statement" })} className="flex-1 flex items-center justify-center gap-1.5 rounded-xl px-2 min-h-11 text-[0.6875rem] font-semibold" style={{ background: C.bgAlt, color: C.greenMid }}>
+                        <Printer size={13} className="shrink-0" /> ព្រីនបំណុល
                       </button>
                     )}
+                    </div>
                   </div>
                 );
               })}

@@ -162,7 +162,7 @@ export function SalesPage({ role, farm }: { role: Role; farm: FarmSettings }) {
           ) : sortedSales.length === 0 ? (
             <EmptyState icon={Package} title="មិនទាន់មានកំណត់ត្រាលក់" hint="កត់ត្រាការលក់ដើម្បីតាមដានចំណូល" />
           ) : (
-            <div className="space-y-2">
+            <div className="grid gap-2 tablet:grid-cols-2 tablet:gap-3">
               {sortedSales.map((s) => {
                 const loc = locations.find((l) => l.id === s.locationId);
                 const cust = customers.find((c) => c.id === s.customerId);
