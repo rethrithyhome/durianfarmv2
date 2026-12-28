@@ -1,5 +1,7 @@
 import { zipSync } from "fflate";
 import { supabase } from "@/lib/supabaseClient";
+import { receiptsOf } from "@/lib/receipts";
+import type { Receipt } from "@/types/domain";
 
 /*
  * Photo backup: every photo the farm has uploaded, gathered from the
@@ -40,7 +42,7 @@ export async function listFarmPhotos(month: string): Promise<PhotoFile[]> {
   };
 
   const [expenses, workers, trees, stamps, farms] = await Promise.all([
-    all("expenses", "date,category,invoice_no,vendor,receipt_url"),
+    all("expenses", "date,category,invoice_no,vendor,receipt_url,more_receipts"),
     all("workers", "name,photo_url"),
     all("trees", "code,photo_url"),
     all("paid_stamps", "stamp_date,vendor_name,invoice_no,photos").catch(() => []),
@@ -48,10 +50,10 @@ export async function listFarmPhotos(month: string): Promise<PhotoFile[]> {
   ]);
 
   for (const e of expenses) {
-    const url = e.receipt_url as string | null;
-    if (!url || !inMonth(e.date)) continue;
+    if (!inMonth(e.date)) continue;
+    const pages = receiptsOf({ receiptUrl: e.receipt_url as string | null, moreReceipts: e.more_receipts as Receipt[] | null ?? [] });
     const name = [e.date, safe(e.vendor as string), safe(e.invoice_no as string)].filter(Boolean).join(" ");
-    add(`វិក្កយបត្រចំណាយ/${name}.${extOf(url)}`, { url });
+    pages.forEach(({ url }, i) => add(`វិក្កយបត្រចំណាយ/${name}${pages.length > 1 ? ` សន្លឹក${i + 1}` : ""}.${extOf(url)}`, { url }));
   }
   for (const s of stamps) {
     if (!inMonth(s.stamp_date)) continue;
