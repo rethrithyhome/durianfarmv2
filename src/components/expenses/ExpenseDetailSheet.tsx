@@ -3,13 +3,13 @@ import { SheetModal } from "@/components/ui/SheetModal";
 import { PayBadge } from "@/components/ui/primitives";
 import { fmtCurrency } from "@/lib/currency";
 import { fmtDate, fmtPeriod } from "@/lib/format";
-import { canStamp } from "@/lib/receipts";
+import { canStamp, isPdf, receiptsOf } from "@/lib/receipts";
 import { can } from "@/lib/permissions";
 import { C, tint } from "@/lib/tokens";
 import type { Expense, Role, Tree, Vendor } from "@/types/domain";
 
 export function ExpenseDetailSheet({
-  side, expense, role, trees, vendors, categoryLabel, onClose, onEdit, onDelete, onShowVendor, onPrintReceipt, stamped, onStamp, onShowStamped,
+  side, expense, role, trees, vendors, categoryLabel, onClose, onEdit, onDelete, onShowVendor, onPrintReceipt, stamped, stampMore, onStamp, onShowStamped,
 }: {
   side?: boolean;
   expense: Expense;
@@ -21,6 +21,8 @@ export function ExpenseDetailSheet({
   onPrintReceipt?: () => void;
   /** A stamped "paid" copy of this receipt is already kept in the app. */
   stamped?: boolean;
+  /** Pages were added after stamping, so not all of them carry the stamp. */
+  stampMore?: boolean;
   onStamp?: () => void;
   onShowStamped?: () => void;
   onClose: () => void;
@@ -30,6 +32,7 @@ export function ExpenseDetailSheet({
   const tree = trees.find((t) => t.id === expense.treeId);
   const vendor = vendors.find((v) => v.id === expense.vendorId);
   const vendorName = vendor?.name ?? expense.vendor;
+  const receipts = receiptsOf(expense);
 
   return (
     <SheetModal title="ព័ត៌មានចំណាយ" onClose={onClose} side={side}>
@@ -70,11 +73,23 @@ export function ExpenseDetailSheet({
         )}
       </div>
 
-      {expense.receiptUrl ? (
-        <a href={expense.receiptUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2.5 rounded-xl p-3 mb-4" style={{ background: tint(C.red, 8), border: `1px solid ${tint(C.red, 20)}` }}>
+      {receipts.length > 1 ? (
+        <div className="mb-4">
+          <div className="text-[0.6875rem] mb-1.5" style={{ color: C.inkSoft }}>វិក័យបត្រ {receipts.length} សន្លឹក — ចុចដើម្បីបើកមើល</div>
+          <div className="grid grid-cols-3 gap-2">
+            {receipts.map((r, i) => (
+              <a key={r.url} href={r.url} target="_blank" rel="noreferrer" aria-label={`សន្លឹកទី ${i + 1}`} className="relative aspect-[3/4] rounded-xl overflow-hidden flex items-center justify-center" style={{ background: C.bgAlt, border: `1px solid ${C.line}` }}>
+                {isPdf(r) ? <FileText size={24} color={C.red} /> : <img src={r.url} alt="" loading="lazy" className="w-full h-full object-cover" />}
+                <span className="absolute bottom-1 left-1 rounded-full px-2 py-0.5 text-[0.6875rem] font-bold" style={{ background: "rgba(0,0,0,0.6)", color: "#fff" }}>{i + 1}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      ) : receipts[0] ? (
+        <a href={receipts[0].url} target="_blank" rel="noreferrer" className="flex items-center gap-2.5 rounded-xl p-3 mb-4" style={{ background: tint(C.red, 8), border: `1px solid ${tint(C.red, 20)}` }}>
           <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: tint(C.red, 15) }}><FileText size={17} color={C.red} /></div>
           <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium truncate" style={{ color: C.ink }}>{expense.receiptName ?? "វិក័យបត្រ/បង្កាន់ដៃ"}</div>
+            <div className="text-xs font-medium truncate" style={{ color: C.ink }}>{receipts[0].name ?? "វិក័យបត្រ/បង្កាន់ដៃ"}</div>
             <div className="text-[0.65625rem] flex items-center gap-1" style={{ color: C.greenMid }}><ExternalLink size={10} /> ចុចដើម្បីបើកមើល</div>
           </div>
         </a>
@@ -97,9 +112,9 @@ export function ExpenseDetailSheet({
           <Stamp size={14} /> មើលរូបបោះត្រា «ទូទាត់រួច»
         </button>
       )}
-      {expense.paid && !stamped && canStamp(expense) && onStamp && (
+      {expense.paid && (!stamped || stampMore) && canStamp(expense) && onStamp && (
         <button onClick={onStamp} className="w-full min-h-11 flex items-center justify-center gap-1.5 rounded-xl mb-2 text-xs font-semibold" style={{ background: tint(C.paid, 12), color: C.paid }}>
-          <Stamp size={14} /> បោះត្រា «ទូទាត់រួច» និងផ្ញើ
+          <Stamp size={14} /> {stampMore ? "បោះត្រាម្តងទៀត (មានសន្លឹកថ្មី)" : "បោះត្រា «ទូទាត់រួច» និងផ្ញើ"}
         </button>
       )}
 

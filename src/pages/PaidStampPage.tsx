@@ -13,8 +13,8 @@ import { fmtDate, uuid } from "@/lib/format";
 import { saveFile } from "@/lib/saveFile";
 import { todayISO } from "@/lib/format";
 import { fmtCurrency } from "@/lib/currency";
-import { isPdfReceipt } from "@/lib/receipts";
-import type { Expense } from "@/types/domain";
+import { photosOf, receiptsOf } from "@/lib/receipts";
+import type { Expense, Receipt } from "@/types/domain";
 import { errorMessage } from "@/lib/errors";
 import { C, T, tint } from "@/lib/tokens";
 import { inputCls, inputStyle } from "@/components/ui/primitives";
@@ -33,9 +33,13 @@ interface Item {
   url?: string;
   /** style + position the current blob was made with */
   key?: string;
-  /** the expense this receipt was attached to */
+  /** the expense this receipt was attached to, and which page of it */
   expense?: Expense;
+  page?: Page;
 }
+
+/** One receipt photo of an expense: page `n` of `of`. */
+interface Page { e: Expense; r: Receipt; n: number; of: number }
 
 /** The receipt as a picture a canvas may read. The extra query keeps it
  * apart from copies the phone cached for display only. */
@@ -115,9 +119,16 @@ function StampTool() {
     (async () => {
       const byId = new Map((expensesRef.current ?? []).map((e) => [e.id, e]));
       const list = wanted.split(",").flatMap((id) => byId.get(id) ?? []).sort((a, b) => a.date.localeCompare(b.date));
-      const usable = list.filter((e) => e.receiptUrl && !isPdfReceipt(e));
-      const batch = usable.slice(0, MAX_PHOTOS);
-      const skipped: { e: Expense; why: string; retry?: boolean }[] = list.filter((e) => !usable.includes(e)).map((e) => ({ e, why: e.receiptUrl ? "ជា PDF" : "គ្មានរូប" }));
+      const usable = list.filter((e) => photosOf(e).length > 0);
+      // Whole expenses only, so the pages of one invoice stay together.
+      let count = 0;
+      const batch = usable.filter((e) => (count += photosOf(e).length) <= MAX_PHOTOS);
+      const pages: Page[] = batch.flatMap((e) => photosOf(e).map((r, i, all) => ({ e, r, n: i + 1, of: all.length })));
+      const skipped: { e: Expense; why: string; retry?: boolean }[] = list.flatMap((e) => {
+        const all = receiptsOf(e).length, pdfs = all - photosOf(e).length;
+        if (!all) return [{ e, why: "គ្មានរូប" }];
+        return pdfs ? [{ e, why: pdfs < all ? `${pdfs} សន្លឹកជា PDF` : "ជា PDF" }] : [];
+      });
       const first = list[0];
       if (loadRound === 0) {
         if (first?.vendorId) setVendorId(first.vendorId);
@@ -125,23 +136,23 @@ function StampTool() {
         setInvoiceNo([...new Set(batch.map((e) => e.invoiceNo?.trim()).filter(Boolean))].join(", "));
       }
       // Already on the page (a retry only fetches what is missing).
-      const have = new Set(itemsRef.current.map((x) => x.expense?.id));
-      const todo = batch.filter((e) => !have.has(e.id));
+      const have = new Set(itemsRef.current.map((x) => x.page?.r.url));
+      const todo = pages.filter((p) => !have.has(p.r.url));
       let done = 0;
       if (todo.length) setBusy(`កំពុងទាញរូប 0/${todo.length}...`);
       const imgs = new Map<string, HTMLImageElement>();
       const queue = [...todo];
       await Promise.all(Array.from({ length: 4 }, async () => {
-        for (let e = queue.shift(); e && alive; e = queue.shift()) {
-          try { imgs.set(e.id, await loadReceipt(e.receiptUrl!)); }
-          catch { skipped.push({ e, why: "ទាញរូបមិនបាន", retry: true }); }
+        for (let p = queue.shift(); p && alive; p = queue.shift()) {
+          try { imgs.set(p.r.url, await loadReceipt(p.r.url)); }
+          catch { skipped.push({ e: p.e, why: p.of > 1 ? `ទាញសន្លឹក ${p.n} មិនបាន` : "ទាញរូបមិនបាន", retry: true }); }
           if (alive) setBusy(`កំពុងទាញរូប ${++done}/${todo.length}...`);
         }
       }));
       if (!alive) return;
-      const added = todo.flatMap((e) => { const img = imgs.get(e.id); return img ? [{ id: nextId.current++, img, pos: "br" as StampPos, expense: e }] : []; });
+      const added = todo.flatMap((p) => { const img = imgs.get(p.r.url); return img ? [{ id: nextId.current++, img, pos: "br" as StampPos, expense: p.e, page: p }] : []; });
       setItems((l) => [...l, ...added]);
-      setSource({ total: list.length, vendor: first?.vendor ?? null, skipped, rest: usable.slice(MAX_PHOTOS).map((e) => e.id) });
+      setSource({ total: list.length, vendor: first?.vendor ?? null, skipped, rest: usable.slice(batch.length).map((e) => e.id) });
       setBusy("");
     })();
     return () => { alive = false; };
@@ -316,7 +327,7 @@ function StampTool() {
           <div className="rounded-2xl p-3 mb-3 text-xs" style={{ background: tint(C.paid, 10), border: `1px solid ${tint(C.paid, 25)}`, color: C.ink }}>
             {expensesQ.isError ? <>ទាញចំណាយមិនបាន — {errorMessage(expensesQ.error)}</> : !source ? (busy || "កំពុងទាញរូបពីចំណាយ...") : (
               <>
-                <b>{vendors.find((v) => v.id === vendorId)?.name ?? source.vendor ?? "ចំណាយ"}</b> · បង់ថ្ងៃ {stampDateLabel(date)} · {khmerDigits(`${items.length}/${source.total}`)} រូប
+                <b>{vendors.find((v) => v.id === vendorId)?.name ?? source.vendor ?? "ចំណាយ"}</b> · បង់ថ្ងៃ {stampDateLabel(date)} · {khmerDigits(String(source.total))} ចំណាយ · {khmerDigits(String(items.length))} រូប
                 <div className="mt-0.5" style={{ color: C.inkSoft }}>សូមមើលថាត្រាមិនបាំងលេខ ឬចំនួនលុយ។ បើបាំង ចុចព្រួញក្រោមរូបនោះ។</div>
               </>
             )}
@@ -324,14 +335,14 @@ function StampTool() {
         )}
         {source && source.skipped.length > 0 && (
           <div className="rounded-2xl p-3 mb-3 text-[0.6875rem]" style={{ background: tint(C.goldDeep, 10), border: `1px solid ${tint(C.goldDeep, 30)}`, color: C.ink }}>
-            <b>មិនបានបោះត្រា {khmerDigits(String(source.skipped.length))} ចំណាយ</b>
-            {source.skipped.map(({ e, why }) => <div key={e.id} className="mt-1">{fmtDate(e.date)} · {fmtCurrency(e.amount, e.currency)}{e.invoiceNo ? ` · #${e.invoiceNo}` : ""} — {why}</div>)}
+            <b>មិនបានបោះត្រា៖</b>
+            {source.skipped.map(({ e, why }) => <div key={e.id + why} className="mt-1">{fmtDate(e.date)} · {fmtCurrency(e.amount, e.currency)}{e.invoiceNo ? ` · #${e.invoiceNo}` : ""} — {why}</div>)}
             {source.skipped.some((s) => s.retry) && <button onClick={() => setLoadRound((n) => n + 1)} disabled={!!busy} className="mt-2 min-h-11 px-4 rounded-xl font-semibold" style={{ background: C.card, color: C.ink }}>ទាញម្តងទៀត</button>}
           </div>
         )}
         {source && source.rest.length > 0 && (
           <div className="rounded-2xl p-3 mb-3 text-[0.6875rem]" style={{ background: C.bgAlt, color: C.ink }}>
-            នៅសល់ {khmerDigits(String(source.rest.length))} រូបទៀត (ម្តងបាន {khmerDigits(String(MAX_PHOTOS))})។ ផ្ញើរូបខាងក្រោមជាមុនសិន។
+            នៅសល់ {khmerDigits(String(source.rest.length))} ចំណាយទៀត (ម្តងបាន {khmerDigits(String(MAX_PHOTOS))} រូប)។ ផ្ញើរូបខាងក្រោមជាមុនសិន។
             <button onClick={() => setParams({ expenses: source.rest.join(",") }, { replace: true })} disabled={!saveState || saveState === "error" || saveState === "saving"} className="mt-2 w-full min-h-11 rounded-xl font-semibold disabled:opacity-50" style={{ background: C.card, color: C.ink }}>បន្តទៅរូបដែលនៅសល់</button>
           </div>
         )}
@@ -399,6 +410,7 @@ function StampTool() {
                 <div className="px-2 pt-1.5 text-[0.6875rem] leading-snug" style={{ color: C.inkSoft }}>
                   <b style={{ color: C.ink }}>{fmtCurrency(it.expense.amount, it.expense.currency)}</b> · {fmtDate(it.expense.date)}
                   {it.expense.invoiceNo && <div className="truncate">#{it.expense.invoiceNo}</div>}
+                  {it.page && it.page.of > 1 && <div>សន្លឹក {khmerDigits(`${it.page.n}/${it.page.of}`)}</div>}
                 </div>
               )}
               <div className="flex">

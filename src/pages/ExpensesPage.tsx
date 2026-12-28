@@ -14,7 +14,7 @@ import { duplicatePairs } from "@/lib/duplicates";
 import { MultiSelectFilter } from "@/components/ui/MultiSelectFilter";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePaidStamps } from "@/hooks/usePaidStamps";
-import { canStamp, stampOf } from "@/lib/receipts";
+import { canStamp, photosOf, receiptsOf, stampOf } from "@/lib/receipts";
 import { useExpenses, useCreateExpense, useUpdateExpense, useDeleteExpense, useSettleExpenses } from "@/hooks/useExpenses";
 import { useCategoryOptions, useDeleteVendor, useVendors } from "@/hooks/useVendors";
 import { useTrees } from "@/hooks/useTrees";
@@ -388,7 +388,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
               { key: "date", label: "ថ្ងៃទី", className: "whitespace-nowrap", cell: (e) => (e.periodStart ? `សរុប ${fmtPeriod(e.periodStart, e.periodEnd)}` : fmtDate(e.date)) },
               { key: "cat", label: "ប្រភេទ", className: "whitespace-nowrap", cell: (e) => <b className="font-semibold">{catLabel(e.category)}</b> },
               { key: "vendor", label: "អ្នកលក់/ដេប៉ូ", className: docked ? "w-full max-w-0 truncate" : "whitespace-nowrap max-[1099px]:w-full max-[1099px]:max-w-0 max-[1099px]:min-w-24 max-[1099px]:truncate", cell: (e) => vendorName(e) || "—" },
-              { key: "inv", label: "វិក្កយបត្រ", className: "whitespace-nowrap", cell: (e) => <span className="inline-flex items-center gap-1">{e.invoiceNo || "—"}{e.receiptUrl && <FileText size={12} color={C.inkSoft} aria-label="មានរូប" className="shrink-0" />}</span> },
+              { key: "inv", label: "វិក្កយបត្រ", className: "whitespace-nowrap", cell: (e) => <span className="inline-flex items-center gap-1">{e.invoiceNo || "—"}{e.receiptUrl && <FileText size={12} color={C.inkSoft} aria-label="មានរូប" className="shrink-0" />}{receiptsOf(e).length > 1 && <span className="text-[0.6875rem]" style={{ color: C.inkSoft }}>{receiptsOf(e).length}</span>}</span> },
               // Takes only the width the other columns leave over; no room for it on an upright tablet.
               { key: "note", label: "ចំណាំ", className: "w-full max-w-0 min-w-28 truncate max-[1099px]:hidden", cell: (e) => <span title={e.note ?? undefined} style={{ color: C.inkSoft }}>{e.note}</span> },
               { key: "status", label: "ស្ថានភាព", className: "whitespace-nowrap", cell: (e) => <PayBadge paid={e.paid} /> },
@@ -410,7 +410,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                         <span className="line-clamp-2 break-words">
                           {e.periodStart ? `សរុប ${fmtPeriod(e.periodStart, e.periodEnd)}` : fmtDate(e.date)}{vn ? ` · ${vn}` : ""}{e.invoiceNo ? ` · #${e.invoiceNo}` : ""}{e.note ? ` · ${e.note}` : ""}
                         </span>
-                        {e.receiptUrl && <FileText size={11} className="shrink-0" />}
+                        {e.receiptUrl && <FileText size={11} className="shrink-0" />}{receiptsOf(e).length > 1 && receiptsOf(e).length}
                       </div>
                     </div>
                     <div className="text-sm font-bold shrink-0" style={{ color: e.paid ? C.paid : C.owed }}>{fmtCurrency(e.amount, e.currency)}</div>
@@ -631,6 +631,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
           categoryLabel={catLabel}
           onShowVendor={(id) => { setVendorFilter(new Set([id])); setDetailExpense(null); setSub("list"); }}
           stamped={!!stampOf(stamps, detailExpense.id)}
+          stampMore={(stampOf(stamps, detailExpense.id)?.count ?? Infinity) < photosOf(detailExpense).length}
           onStamp={can(role, "editExpense") ? () => stampExpenses([detailExpense.id]) : undefined}
           onShowStamped={() => showStamped(detailExpense.id)}
           onPrintReceipt={() => detailExpense.paidDate && openReceipt(vendorKey(detailExpense), { mode: "paid", date: detailExpense.paidDate })}
@@ -681,7 +682,7 @@ export function ExpensesPage({ role, farm }: { role: Role; farm: FarmSettings })
                   <div className="text-[0.6875rem] mb-2" style={{ color: C.inkSoft }}>{g.ids.length} ធាតុ · {fmtTotals(g.total)}{photos.length < g.ids.length ? ` · គ្មានរូបសម្រាប់បោះត្រា ${g.ids.length - photos.length}` : ""}</div>
                   <div className="flex gap-2 text-xs font-semibold">
                     {toStamp.length > 0 ? (
-                      <button onClick={() => stampExpenses(g.ids.filter((id) => !stampOf(stamps, id)))} className="flex-[1.6] min-h-11 rounded-xl flex items-center justify-center gap-1.5" style={{ background: "var(--grad-primary)", color: "#fff" }}><Stamp size={15} /> បោះត្រា និងផ្ញើ ({toStamp.length})</button>
+                      <button onClick={() => stampExpenses(g.ids.filter((id) => !stampOf(stamps, id)))} className="flex-[1.6] min-h-11 rounded-xl flex items-center justify-center gap-1.5" style={{ background: "var(--grad-primary)", color: "#fff" }}><Stamp size={15} /> បោះត្រា និងផ្ញើ ({toStamp.reduce((n, e) => n + photosOf(e).length, 0)} រូប)</button>
                     ) : photos.length > 0 && (
                       <button onClick={() => showStamped(photos[0].id)} className="flex-[1.6] min-h-11 rounded-xl flex items-center justify-center gap-1.5" style={{ background: tint(C.paid, 14), color: C.paid }}><CheckCircle2 size={15} /> បានបោះត្រា — មើល</button>
                     )}

@@ -139,6 +139,9 @@ export interface YieldEvent {
   photo?: string | null;
 }
 
+/** One page of an invoice: a photo or a PDF. */
+export interface Receipt { url: string; name?: string | null }
+
 export interface Expense {
   id: string;
   category: ExpenseCategory;
@@ -154,6 +157,7 @@ export interface Expense {
   invoiceNo?: string | null; // supplier's invoice / receipt number
   receiptUrl?: string | null;  // scanned receipt/invoice (PDF or image)
   receiptName?: string | null; // original filename, for display
+  moreReceipts?: Receipt[];  // further pages; read them all with receiptsOf()
   treeId?: string | null;
   note?: string | null;
   dueDate?: string | null;   // when we promised to pay (unpaid only)

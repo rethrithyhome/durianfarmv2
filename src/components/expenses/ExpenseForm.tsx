@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AlertTriangle, CalendarRange, CheckCircle2, Clock, ReceiptText, Settings2 } from "lucide-react";
-import type { Currency, Expense, Tree, Vendor } from "@/types/domain";
+import type { Currency, Expense, Receipt, Tree, Vendor } from "@/types/domain";
 import { SheetModal } from "@/components/ui/SheetModal";
 import { Badge, Field, PrimaryButton, inputCls, inputStyle } from "@/components/ui/primitives";
 import { CurrencyInput } from "@/components/ui/CurrencyInput";
@@ -8,7 +8,8 @@ import type { CategoryOption } from "@/hooks/useVendors";
 import { fmtCurrency, toKhr } from "@/lib/currency";
 import type { budgetImpact } from "@/lib/budget";
 import { C, tint } from "@/lib/tokens";
-import { DocumentPicker } from "@/components/ui/DocumentPicker";
+import { ReceiptPicker } from "@/components/ui/ReceiptPicker";
+import { receiptFields, receiptsOf } from "@/lib/receipts";
 import { fmtPeriod, localISO, todayISO } from "@/lib/format";
 import { DUP_LABEL, findDuplicates, inPeriod, type DupMatch } from "@/lib/duplicates";
 import { errorMessage } from "@/lib/errors";
@@ -45,8 +46,8 @@ export function ExpenseForm({ initial, expenses, trees, vendors, categories, exc
   const [vendorId, setVendorId] = useState(initial?.vendorId ?? "");
   const [dueDate, setDueDate] = useState(initial?.dueDate ?? "");
   const [invoiceNo, setInvoiceNo] = useState(initial?.invoiceNo ?? "");
-  const [receiptUrl, setReceiptUrl] = useState<string | null>(initial?.receiptUrl ?? null);
-  const [receiptName, setReceiptName] = useState<string | null>(initial?.receiptName ?? null);
+  const [receipts, setReceipts] = useState<Receipt[]>(initial ? receiptsOf(initial) : []);
+  const [uploading, setUploading] = useState(false);
   const [treeId, setTreeId] = useState(initial?.treeId ?? "");
   const [note, setNote] = useState(initial?.note ?? "");
   const [busy, setBusy] = useState(false);
@@ -89,7 +90,7 @@ export function ExpenseForm({ initial, expenses, trees, vendors, categories, exc
       if (!from || !to || from > to) { setError("សូមពិនិត្យ «ពីថ្ងៃ» និង «ដល់ថ្ងៃ»"); return; }
       if (net <= 0) { setError("ចំនួនសរុបនេះត្រូវបានកត់រួចអស់ហើយ — មិនចាំបាច់កត់ទៀតទេ"); return; }
     } else if (!date) { setError("សូមជ្រើសរើសកាលបរិច្ឆេទ"); return; }
-    else if (!initial && !invoiceNo.trim() && !note.trim() && !receiptUrl) {
+    else if (!initial && !invoiceNo.trim() && !note.trim() && !receipts.length) {
       setError("សូមបំពេញលេខវិក្កយបត្រ ចំណាំ ឬភ្ជាប់រូប មួយយ៉ាងណា — ដើម្បីដឹងថាចំណាយនេះជាអ្វី"); return;
     }
     const vendorLabel = vendor?.name ?? (vendorId ? initial?.vendor ?? null : null);
@@ -116,7 +117,7 @@ export function ExpenseForm({ initial, expenses, trees, vendors, categories, exc
         vendorId: vendorId || null,
         vendor: vendorLabel,
         invoiceNo: invoiceNo.trim() || null,
-        receiptUrl, receiptName,
+        ...receiptFields(receipts),
         treeId: treeId || null, note: [note.trim(), sumNote].filter(Boolean).join(" · "),
       });
       onClose();
@@ -237,13 +238,7 @@ export function ExpenseForm({ initial, expenses, trees, vendors, categories, exc
       <Field label={isPeriod ? "លេខវិក័យបត្រ (ស្រេចចិត្ត)" : "លេខវិក័យបត្រ (បើគ្មាន សូមសរសេរចំណាំ ឬភ្ជាប់រូប)"}>
         <input value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} placeholder="ឧ. INV-00123" className={inputCls} style={inputStyle} />
       </Field>
-      <DocumentPicker
-        url={receiptUrl}
-        name={receiptName}
-        onChange={(u, n) => { setReceiptUrl(u); setReceiptName(n); }}
-        label="រូបវិក័យបត្រ/បង្កាន់ដៃ"
-        folder="expense-receipts"
-      />
+      <ReceiptPicker receipts={receipts} onChange={setReceipts} onBusy={setUploading} />
       <Field label="ភ្ជាប់ជាមួយដើម (ស្រេចចិត្ត)">
         <select value={treeId} onChange={(e) => setTreeId(e.target.value)} className={inputCls} style={inputStyle}>
           <option value="">មិនភ្ជាប់</option>
@@ -262,7 +257,7 @@ export function ExpenseForm({ initial, expenses, trees, vendors, categories, exc
       </div>
       <div className="tablet:sticky tablet:bottom-0 tablet:z-10 tablet:-mx-5 tablet:-mb-5 tablet:px-5 tablet:py-3 tablet:border-t" style={{ background: C.card, borderColor: C.line }}>
       {error && <div className="text-[0.6875rem] mb-3" style={{ color: C.red }}>{error}</div>}
-      <PrimaryButton full onClick={() => submit()} disabled={busy}>{busy ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : paid === null ? "កត់ត្រាចំណាយ" : paid ? "កត់ត្រា — បង់រួច" : "កត់ត្រា — ជំពាក់"}</PrimaryButton>
+      <PrimaryButton full onClick={() => submit()} disabled={busy || uploading}>{uploading ? "កំពុងផ្ទុករូប..." : busy ? "កំពុងរក្សាទុក..." : initial ? "រក្សាទុកការផ្លាស់ប្តូរ" : paid === null ? "កត់ត្រាចំណាយ" : paid ? "កត់ត្រា — បង់រួច" : "កត់ត្រា — ជំពាក់"}</PrimaryButton>
       </div>
 
       {matches && (
