@@ -20,7 +20,7 @@ import { C, T, tint } from "@/lib/tokens";
 import { inputCls, inputStyle } from "@/components/ui/primitives";
 import {
   ensureStampFont, fileToImage, loadStampLogo, stampPhoto, khmerDigits, stampDateLabel,
-  STAMP_POSITIONS, type StampPos, type StampStyle,
+  DEFAULT_STAMP_POS, STAMP_POSITIONS, type StampPos, type StampStyle,
 } from "@/lib/paidStamp";
 
 const MAX_PHOTOS = 30;
@@ -89,7 +89,7 @@ function StampTool() {
   const [saveState, setSaveState] = useState<"" | "saving" | "saved" | "queued" | "error">("");
 
   const [date, setDate] = useState(todayISO());
-  const [allPos, setAllPos] = useState<StampPos>("br");
+  const [allPos, setAllPos] = useState<StampPos>(DEFAULT_STAMP_POS);
   const [items, setItems] = useState<Item[]>([]);
   const [logo, setLogo] = useState<HTMLImageElement | null | undefined>(undefined);
   const [busy, setBusy] = useState("");
@@ -150,7 +150,7 @@ function StampTool() {
         }
       }));
       if (!alive) return;
-      const added = todo.flatMap((p) => { const img = imgs.get(p.r.url); return img ? [{ id: nextId.current++, img, pos: "br" as StampPos, expense: p.e, page: p }] : []; });
+      const added = todo.flatMap((p) => { const img = imgs.get(p.r.url); return img ? [{ id: nextId.current++, img, pos: DEFAULT_STAMP_POS, expense: p.e, page: p }] : []; });
       setItems((l) => [...l, ...added]);
       setSource({ total: list.length, vendor: first?.vendor ?? null, skipped, rest: usable.slice(batch.length).map((e) => e.id) });
       setBusy("");
