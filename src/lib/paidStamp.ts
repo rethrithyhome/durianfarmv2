@@ -6,8 +6,10 @@
 import { KH_MONTHS } from "@/lib/format";
 
 export type StampPos = "br" | "bl" | "tr" | "tl" | "c";
+/** Where the stamp goes unless the user moves it. */
+export const DEFAULT_STAMP_POS: StampPos = "c";
 export const STAMP_POSITIONS: { key: StampPos; label: string }[] = [
-  { key: "br", label: "↘" }, { key: "bl", label: "↙" }, { key: "c", label: "◉" }, { key: "tr", label: "↗" }, { key: "tl", label: "↖" },
+  { key: "c", label: "◉" }, { key: "br", label: "↘" }, { key: "bl", label: "↙" }, { key: "tr", label: "↗" }, { key: "tl", label: "↖" },
 ];
 
 export interface StampStyle {
